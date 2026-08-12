@@ -42,7 +42,7 @@ def main() -> int:
     print(
         f"{PACKAGE} {have} is installed but the schema pins {want}, so a spec can pass here and "
         f"fail in CI.\nEither `uv pip install '{PACKAGE}=={want}'`, or regenerate the schema with "
-        f"`sourcelib schema -o {SCHEMA}` if {have} is the version you mean to adopt.",
+        f"`sourcelib spec schema -o {SCHEMA}` if {have} is the version you mean to adopt.",
         file=sys.stderr,
     )
     return 1

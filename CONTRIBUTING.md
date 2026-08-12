@@ -59,8 +59,8 @@ $EDITOR specs/<host>.yaml
 ## Before you open the PR
 
 ```bash
-sourcelib check                                          # resolve and validate, offline
-sourcelib try specs/<host>.yaml <a novel url on that host>
+sourcelib spec check                                     # resolve and validate, offline
+sourcelib run try specs/<host>.yaml <a novel url on that host>
 ```
 
 Paste the `try` output into the PR. It is what a reviewer reads first. Every line names the
@@ -69,7 +69,7 @@ field it came from and the line it lives on, so a failure says where to look.
 Once it passes, record the pages so CI can notice a future change breaking it:
 
 ```bash
-sourcelib record specs/<host>.yaml <the same url>
+sourcelib run record specs/<host>.yaml <the same url>
 ```
 
 A recording is checked in and replayed offline on every pull request. It cannot be made from a
@@ -136,7 +136,7 @@ child adds its own without losing what the base knew.
 When a spec extends something, read what it actually resolves to before hunting a bug:
 
 ```bash
-sourcelib resolve specs/<host>.yaml
+sourcelib spec resolve specs/<host>.yaml
 ```
 
 ## When a site dies

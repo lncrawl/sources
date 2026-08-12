@@ -43,7 +43,7 @@ pip install lncrawl-sourcelib   # or use `lncrawl dev …` if you already have t
 
 sourcelib explain https://example.com/novel/some-book   # what the page looks like
 $EDITOR specs/example.com.yaml
-sourcelib try specs/example.com.yaml https://example.com/novel/some-book
+sourcelib run try specs/example.com.yaml https://example.com/novel/some-book
 ```
 
 `explain` prints a short structural summary of a page, including candidate selectors and how

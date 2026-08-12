@@ -6,7 +6,7 @@
 
 <!--
 Paste the output of:
-    sourcelib try specs/<host>.yaml <a novel url on that host>
+    sourcelib run try specs/<host>.yaml <a novel url on that host>
 -->
 
 ```
@@ -16,7 +16,7 @@ Paste the output of:
 
 - [ ] The chapter count looks right, and I read a few titles rather than trusting the number
 - [ ] I opened one chapter and the text is complete, with no adverts or translator notes
-- [ ] `sourcelib check` passes
+- [ ] `sourcelib spec check` passes
 - [ ] Filename matches the normalised host, and `base_url` agrees with it
 
 ## Notes

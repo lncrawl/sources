@@ -61,7 +61,7 @@ def queries(title: str) -> list[str]:
 def searchable(host: str) -> bool:
     """Whether this spec resolves to a search stage it claims to support."""
     result = subprocess.run(
-        [str(CLI), "resolve", str(ROOT / "specs" / f"{host}.yaml")],
+        [str(CLI), "spec", "resolve", str(ROOT / "specs" / f"{host}.yaml")],
         capture_output=True,
         text=True,
         cwd=str(ROOT),
@@ -75,7 +75,7 @@ def searchable(host: str) -> bool:
 def ask(host: str, query: str, timeout: int) -> tuple[int, str]:
     try:
         result = subprocess.run(
-            [str(CLI), "try-search", str(ROOT / "specs" / f"{host}.yaml"), query, "--json"],
+            [str(CLI), "run", "search", str(ROOT / "specs" / f"{host}.yaml"), query, "--json"],
             capture_output=True,
             text=True,
             timeout=timeout,

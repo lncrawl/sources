@@ -51,7 +51,7 @@ set) to delete the inherited one. `uv run poe resolve` shows what actually merge
 metadata had nothing either. Check the page is what you think: a parked domain and a Cloudflare
 challenge both answer `200` with a plausible-looking document.
 
-**`is out of date; run sourcelib schema -o …`** — the committed schema does not match the model of
+**`is out of date; run sourcelib spec schema -o …`** — the committed schema does not match the model of
 the installed interpreter. Usually the interpreter is a different version than the schema pins; run
 `uv run poe pin`.
 

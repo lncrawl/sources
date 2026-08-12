@@ -22,7 +22,7 @@ jobs:
 
       # The interpreter comes from .python-version, which names the floor rather than the newest
       # release. A hook has to run on the oldest Python lncrawl-sourcelib supports, and the floor
-      # is where a 3.10-only spelling shows up.
+      # is where a 3.11-only spelling shows up.
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
@@ -89,7 +89,7 @@ jobs:
 
       - name: Assert the committed schema is what the model generates
         if: steps.pin.outputs.published == 'true'
-        run: uv run sourcelib schema -o schema/source.v1.json --check
+        run: uv run sourcelib spec schema -o schema/source.v1.json --check
 
       - name: Report an unpublished interpreter
         if: steps.pin.outputs.published != 'true'

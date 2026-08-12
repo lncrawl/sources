@@ -75,7 +75,7 @@ spends its time, and the report says the count was truncated. `--sample 25` read
 you believe it: samples are spread evenly across the list, and a theme's oddities come in runs, so the
 last bug found this way showed up in exactly one of three sampled chapters.
 
-`poe try-search specs/<host>.yaml "a title the host carries"` runs the search stage. It takes no novel
+`poe search specs/<host>.yaml "a title the host carries"` runs the search stage. It takes no novel
 URL, and it is the only thing that reaches search at all.
 
 ## When it will not cooperate

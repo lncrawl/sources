@@ -8,7 +8,7 @@ version = "0"
 description = "Declarative source definitions for Lightnovel Crawler, per RFC-0001."
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 
 [dependency-groups]
 dev = [
@@ -31,8 +31,8 @@ package = false
 # The gates. CI runs these same tasks, so nothing gates a pull request that a
 # contributor cannot reproduce with one command.
 # ---------------------------------------------------------------------------- #
-check = { cmd = "sourcelib check specs disabled base --strict", help = "Resolve and validate every document" }
-fixtures = { cmd = "sourcelib check --fixtures --strict", help = "Replay recorded pages, offline" }
+check = { cmd = "sourcelib spec check specs disabled base --strict", help = "Resolve and validate every document" }
+fixtures = { cmd = "sourcelib run replay --strict", help = "Replay recorded pages, offline" }
 schema = { cmd = "python .github/scripts/check_schema.py", help = "Check every document against the committed schema" }
 layout = { cmd = "python .github/scripts/check_layout.py", help = "Check the filename, folder and reference invariants" }
 pin = { cmd = "python .github/scripts/check_pin.py", help = "Check the installed interpreter is the one the schema pins" }
@@ -49,10 +49,10 @@ all = { sequence = [
 # Writing a source
 # ---------------------------------------------------------------------------- #
 explain = { cmd = "sourcelib explain", help = "Digest a page, to write a spec against it. Takes a URL" }
-resolve = { cmd = "sourcelib resolve", help = "Print one spec with its ancestors merged. Takes a path" }
-try = { cmd = "sourcelib try", help = "Run a spec against a live URL. Takes a path and a novel URL" }
-try-search = { cmd = "sourcelib try-search", help = "Run a spec's search stage. Takes a path and a query" }
-record = { cmd = "sourcelib record", help = "Save a site's responses as a fixture. Takes a path and a novel URL" }
+resolve = { cmd = "sourcelib spec resolve", help = "Print one spec with its ancestors merged. Takes a path" }
+try = { cmd = "sourcelib run try", help = "Run a spec against a live URL. Takes a path and a novel URL" }
+search = { cmd = "sourcelib run search", help = "Run a spec's search stage. Takes a path and a query" }
+record = { cmd = "sourcelib run record", help = "Save a site's responses as a fixture. Takes a path and a novel URL" }
 
 # ---------------------------------------------------------------------------- #
 # Housekeeping
@@ -76,7 +76,7 @@ cmd = "uv pip install -e"
 
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py310"
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]

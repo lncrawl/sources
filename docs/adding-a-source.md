@@ -118,7 +118,7 @@ takes a novel URL, a fixture records a novel crawl, and `check` only validates s
 search had never answered a single query and every gate was green.
 
 ```bash
-uv run poe try-search specs/example.com.yaml "a title the host carries"
+uv run poe search specs/example.com.yaml "a title the host carries"
 ```
 
 Read the result titles rather than the count.
