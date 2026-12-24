@@ -8,8 +8,8 @@ This repository is **data**. It contains no application, and the only Python in 
 scripts. That is the point: a definition can be validated, diffed and form-edited, and tested without
 being executed, so authoring needs no sandbox and no privileged account.
 
-The format is defined elsewhere.
-[RFC-0001](https://github.com/lncrawl/sourcelib/blob/main/docs/0001-source-definition.md) is
+The format is defined elsewhere. The
+[Source Definition Format](https://github.com/lncrawl/sourcelib/blob/main/docs/format.md) is
 normative and lives with the interpreter, because one grammar version covers the model, the step
 registry and the hook points together and all three are implemented there. Read it when the answer
 has to be exact; [docs/](docs/) is the shorter path for getting a source written.

@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "schema" / "source.v1.json"
 FOLDERS = ("specs", "disabled", "base")
 
-# RFC-0001 specifies YAML 1.2. PyYAML implements 1.1, where `on`, `off`, `yes` and `no` are
+# The format specifies YAML 1.2. PyYAML implements 1.1, where `on`, `off`, `yes` and `no` are
 # booleans, so `on: url` would parse as `True: "url"` and a var would lose its scope.
 _BOOL_1_2 = re.compile(r"^(?:true|false|True|False|TRUE|FALSE)$")
 

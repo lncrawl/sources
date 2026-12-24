@@ -18,7 +18,7 @@ from pathlib import Path
 
 REPO = "https://github.com/lncrawl/sources"
 #: The format is normative in the interpreter's repository, not this one.
-RFC = "https://github.com/lncrawl/sourcelib/blob/main/docs/0001-source-definition.md"
+FORMAT = "https://github.com/lncrawl/sourcelib/blob/main/docs/format.md"
 
 PAGE = """<!doctype html>
 <html lang="en">
@@ -65,7 +65,7 @@ only the files whose digest moved. Every path in it resolves under this same ori
 <pre>curl {site}/manifest.json</pre>
 
 <p>A source describes how to read one website as data: where the title is, how to find the
-chapter list, which element holds the chapter text. <a href="{rfc}">RFC-0001</a> is the
+chapter list, which element holds the chapter text. <a href="{format}">Source Definition Format</a> is the
 normative definition of that format.</p>
 
 <footer>
@@ -94,7 +94,7 @@ def main() -> int:
         PAGE.format(
             release=release,
             repo=REPO,
-            rfc=RFC,
+            format=FORMAT,
             site=html.escape(args.site.rstrip("/")),
             rev=html.escape(str(manifest.get("rev", "unknown"))),
             specs=len(manifest.get("specs") or {}),

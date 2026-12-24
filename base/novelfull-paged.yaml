@@ -9,6 +9,13 @@ vars:
     css: "#list-chapter[data-novel-id]"
     attr: data-novel-id
 
+search:
+  css: ".li > .con"
+  fields:
+    title: { css: "h3.tit > a", attr: [title, text] }
+    url: { css: "h3.tit > a", attr: href }
+    info: { css: "a.chapter" }
+
 novel:
   title: { css: "h1.tit" }
   cover: { css: ".m-imgtxt .pic img", attr: [data-src, src] }
