@@ -13,7 +13,17 @@ toc:
   request:
     get: "{novel_url}"
   items:
-    css: ".entry-content a[href], .single-entry-content a[href], article.hentry .post-content a[href]"
+    # A post also links to share buttons, shops, tip jars and its own pictures, and each would arrive
+    # as a chapter. They are excluded by address and not by host: a blog's later chapters often sit
+    # on a sister blog.
+    css: >-
+      :is(.entry-content, .single-entry-content, article.hentry .post-content)
+      a[href]:not(
+        [href^='#'], [href^='mailto:'], [href*='?share='], [href*='/share'], [href*='/wp-content/'],
+        [href*='//amzn.to/'], [href*='//link.amazon'], [href*='//www.amazon.'], [href*='//twitter.com/'],
+        [href*='tumblr.com/'], [href*='facebook.com/'], [href*='patreon.com/'], [href*='//ko-fi.com/'],
+        [href*='paypal.'], [href*='//discord.'], [href*='novelupdates.com/'], [href*='//mangadex.org/']
+      )
     fields:
       title: {}
       url: { attr: href }

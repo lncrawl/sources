@@ -1,3 +1,29 @@
+# Kol Novel, on a theme of its own since 2026. It ran MangaStream before that.
 spec: 1
-extends: base/mangastream.yaml
 base_url: https://kolnovel.com/
+
+novel:
+  title: { css: "h1.kol-series-dossier__title" }
+  cover: { css: "[class*=cover] img", attr: [data-src, src] }
+  tags: { css: "a[href*='/genre/'].kol-ui-link", all: true }
+  synopsis: { css: "[data-kol-synopsis-body]" }
+
+toc:
+  request:
+    # The page also renders each volume as a list of its own, so the walk is told which one it is
+    # paging and the selectors below read only that one.
+    get: "{novel_url}?chapter_volume=__kol_all__&chapter_page={page}"
+    paginate:
+      last: { css: "[data-kol-chapter-volume='__kol_all__']", attr: data-kol-volume-pages }
+  items:
+    css: "[data-kol-chapter-volume='__kol_all__'] li.kol-series-chapter"
+    # Newest first, on every page and across them.
+    reverse: true
+    fields:
+      number: { css: ".kol-series-chapter__numeral" }
+      name: { css: "[data-kol-chapter-title]" }
+      title: "{item.number} {item.name}"
+      url: { css: "a.kol-series-chapter__link", attr: href }
+
+chapter:
+  body: { css: "#kol_content" }

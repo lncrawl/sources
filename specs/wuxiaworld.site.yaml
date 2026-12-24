@@ -1,4 +1,25 @@
 spec: 1
-extends: base/madara.yaml
 base_url: https://wuxiaworld.site/
 language: en
+
+novel:
+  title: { css: h1 }
+  cover: { css: 'meta[property="og:image"]', attr: content }
+  authors: { css: "a[href*='/novels-list?author=']", all: true }
+  tags: { css: "a[href*='genre']", all: true }
+
+toc:
+  request:
+    # The novel page shows the newest ten; the list has a page of its own, fifty rows at a time.
+    get: "{novel_url}/chapters?page={page}"
+    paginate:
+      last: { css: "a[href*='page=']", attr: href, all: true, pipe: [{ regex: { pattern: "page=(\\d+)" } }] }
+  items:
+    css: "a[href*='/chapter-']"
+    fields:
+      # The row also prints the number and the date.
+      title: { css: "span.font-medium" }
+      url: { attr: href }
+
+chapter:
+  body: { css: ".content-rendered" }

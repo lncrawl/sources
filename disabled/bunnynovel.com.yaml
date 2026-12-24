@@ -1,6 +1,7 @@
 spec: 1
 extends: base/mangastream.yaml
 base_url: https://bunnynovel.com/
+disabled: "The site answers every page with a notice that it has moved to novelrest.com. Checked 2026-12-24."
 language: en
 
 toc:

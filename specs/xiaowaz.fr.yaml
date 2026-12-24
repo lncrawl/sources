@@ -4,7 +4,10 @@ base_url: https://xiaowaz.fr/
 novel:
   # The detail block is prose: each fact is a bolded French label followed by its value, and the
   # genre list is one comma-separated line rather than links.
-  authors: { regex: "Auteur(?:&nbsp;|\\s)*:</strong>\\s*([^<\\n]{2,60})" }
+  authors:
+    regex: "Auteur(?:&nbsp;|\\s)*:</strong>\\s*([^<\\n]{2,60})"
+    # The pattern reads the page as served, where the name carries an `&nbsp;`.
+    pipe: [parse_html, text, trim, collapse_spaces]
   tags:
     regex: "Genres\\s*:\\s*([^<\\n]{2,120})"
     pipe: [{ split: "," }, trim, drop_empty]

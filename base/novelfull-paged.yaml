@@ -1,0 +1,28 @@
+# The theme most of the NovelFull family moved to in 2026. The novel page holds one window of the
+# list, and the rest comes from an endpoint answering each page as markup inside JSON.
+spec: 1
+extends: base/novelfull.yaml
+
+vars:
+  novel_id:
+    on: novel
+    css: "#list-chapter[data-novel-id]"
+    attr: data-novel-id
+
+novel:
+  title: { css: "h1.tit" }
+  cover: { css: ".m-imgtxt .pic img", attr: [data-src, src] }
+  authors: { css: ".m-imgtxt a[href*='/author/']", all: true }
+  tags: { css: ".m-imgtxt a[href*='/genre/']", all: true }
+  synopsis: { css: "#novel-summary-inner" }
+
+toc:
+  request:
+    from: null
+    get: "{origin}/ajax-chapter-list?novelId={vars.novel_id}&page={page}"
+    paginate:
+      # A page past the end answers with the last one again, so a walk until empty never stops.
+      last: { json: totalPage }
+  items:
+    json: html
+    css: "li > a[href]"

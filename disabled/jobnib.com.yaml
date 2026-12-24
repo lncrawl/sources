@@ -1,6 +1,7 @@
 spec: 1
 extends: base/mangastream.yaml
 base_url: https://jobnib.com/
+disabled: "The reader now serves a preview and locks the rest of each chapter behind an unlock step, on a new theme that nothing below matches. Checked 2026-12-24."
 
 search:
   # This deployment renders its results as its own cards rather than the theme's `.bsx` grid, so

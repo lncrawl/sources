@@ -3,8 +3,19 @@ extends: base/wp-blog.yaml
 base_url: https://wujizun.com/
 
 novel:
-  tags:
-    css: 'a[href*="/category/"]'
-    all: true
+  # Every category link on the page is the site's own menu.
+  tags: { const: [] }
   synopsis:
     css: ".entry-content"
+
+toc:
+  items:
+    # A chapter is a dated post. The same block links to the raws, the manhua and a shop.
+    css: ".entry-content a[href*='wujizun.com/20']"
+
+chapter:
+  body:
+    pipe:
+      # An early chapter answers with a notice to back the site on Patreon in the body's place.
+      - paragraphs
+      - { reject: { pattern: "only for my backers at Patreon" } }
