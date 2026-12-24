@@ -174,7 +174,7 @@
             }
           ],
           "default": null,
-          "description": "A dotted path into a JSON body, or into the element css selected. '$' denotes the whole body; segments may be keys or numeric indices.",
+          "description": "A dotted path into a JSON body, or into the element css selected. '$' denotes the whole body; segments may be keys, numeric indices, or '*' for every entry, as in 'genres.*.name'.",
           "title": "Json"
         },
         "pipe": {
@@ -214,7 +214,7 @@
             }
           ],
           "default": null,
-          "description": "A regular expression applied to the document's raw text, or to the element css selected.",
+          "description": "A regular expression applied to the document's raw text, or to the element css selected. With json, it marks where the JSON starts: the value decoded is the one following the match, as in 'window.__DATA__ = {...};'.",
           "title": "Regex"
         }
       },
@@ -273,17 +273,18 @@
           "description": "A dotted path to an array of rows. With 'script', a path inside that element's JSON rather than into the response body.",
           "title": "Json"
         },
-        "request": {
+        "regex": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Request"
+              "type": "string"
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "description": "The request producing the document these rows come from."
+          "description": "Marks where the JSON starts, for a payload inside a statement such as 'window.__DATA__ = {...};'. The value decoded is the one following the match, in the element 'script' names or else in the page's raw text. 'json' then walks inside it.",
+          "title": "Regex"
         },
         "require": {
           "anyOf": [
@@ -524,7 +525,7 @@
             }
           ],
           "default": null,
-          "description": "Produces the pages after the first. Required with 'while' and 'last', invalid with 'next', which takes its address from the link.",
+          "description": "Produces the pages after the first, with a GET. Left out, the stage's own request repeats with '{page}' advanced, which is how a POST is paged. Invalid with 'next', which takes its address from the link.",
           "title": "Url"
         },
         "while": {
@@ -764,6 +765,19 @@
           "description": "A dotted path to an array of rows. With 'script', a path inside that element's JSON rather than into the response body.",
           "title": "Json"
         },
+        "regex": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Marks where the JSON starts, for a payload inside a statement such as 'window.__DATA__ = {...};'. The value decoded is the one following the match, in the element 'script' names or else in the page's raw text. 'json' then walks inside it.",
+          "title": "Regex"
+        },
         "request": {
           "anyOf": [
             {
@@ -774,7 +788,7 @@
             }
           ],
           "default": null,
-          "description": "The request producing the document these rows come from."
+          "description": "The request producing the results."
         },
         "require": {
           "anyOf": [
@@ -991,7 +1005,7 @@
             }
           ],
           "default": null,
-          "description": "A dotted path into a JSON body, or into the element css selected. '$' denotes the whole body; segments may be keys or numeric indices.",
+          "description": "A dotted path into a JSON body, or into the element css selected. '$' denotes the whole body; segments may be keys, numeric indices, or '*' for every entry, as in 'genres.*.name'.",
           "title": "Json"
         },
         "on": {
@@ -1056,7 +1070,7 @@
             }
           ],
           "default": null,
-          "description": "A regular expression applied to the document's raw text, or to the element css selected.",
+          "description": "A regular expression applied to the document's raw text, or to the element css selected. With json, it marks where the JSON starts: the value decoded is the one following the match, as in 'window.__DATA__ = {...};'.",
           "title": "Regex"
         },
         "renew": {
@@ -1378,5 +1392,5 @@
   ],
   "title": "Source definition",
   "type": "object",
-  "x-generator": "lncrawl-sourcelib==0.1.10"
+  "x-generator": "lncrawl-sourcelib==0.2.0"
 }
