@@ -1094,7 +1094,7 @@
   "$id": "https://raw.githubusercontent.com/lncrawl/sources/main/schema/source.v1.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "A declarative description of how to read one website, as defined by RFC-0001.",
+  "description": "A declarative description of how to read one website, as defined by the Source Definition Format.",
   "properties": {
     "base_url": {
       "anyOf": [
@@ -1392,5 +1392,5 @@
   ],
   "title": "Source definition",
   "type": "object",
-  "x-generator": "lncrawl-sourcelib==0.2.0"
+  "x-generator": "lncrawl-sourcelib==0.3.0"
 }
