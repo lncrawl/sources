@@ -1,0 +1,21 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://tigertranslations.org/
+
+toc:
+  items:
+    # Every chapter is a dated post.
+    css: ".entry-content a[href*='tigertranslations.org/20']:not([href*='?share='])"
+
+chapter:
+  request:
+    # A chapter is split over two posts joined only by a `PAGE 2` link in the text. The second is not
+    # in the list, so without this half of every chapter is missing and nothing reports it.
+    paginate:
+      next: { css: ".entry-content a:-soup-contains('PAGE 2'), .entry-content a:-soup-contains('PAGE 3')", attr: href }
+  body:
+    css: ".entry-content"
+    pipe:
+      - strip_matching: { pattern: '^\s*PAGE \d\s*$', tags: [p, h1, h2, h3, h4] }
+      - strip_css: ["div[class$='-navigation']"]
+      - clean_body

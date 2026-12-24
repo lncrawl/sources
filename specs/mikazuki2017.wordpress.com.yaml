@@ -1,0 +1,9 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://mikazuki2017.wordpress.com/
+
+toc:
+  items:
+    # The blog was on crescentmoon.blog for a while. That address redirects here now, and most of
+    # the lists still link to it.
+    css: ".entry-content a[href*='mikazuki2017.wordpress.com/20'], .entry-content a[href*='crescentmoon.blog/20']"

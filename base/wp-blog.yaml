@@ -28,6 +28,20 @@ toc:
       title: {}
       url: { attr: href }
 
+pipes:
+  clean_body:
+    # Jetpack puts its share buttons, its like box and its related posts inside the post, where they
+    # read as a last paragraph of `Share this: ... Loading... Related` on every chapter.
+    - strip_css: ["#jp-post-flair", ".sharedaddy", ".jp-relatedposts"]
+    # `Previous | TOC | Next`, at the top and the bottom of the post on most of these blogs. Quotes,
+    # `!` and `?` rule a line out, so that somebody saying "Next!" is kept.
+    - strip_matching:
+        pattern: "(?i)^[^\\w\"“”‘’'!?]*(?:(?:previous|prev|next|toc|table of contents?|contents?|index|home|glossary|chapter)[^\\w\"“”‘’'!?]*)+$"
+        tags: [p, h1, h2, h3, h4, h5, h6]
+    - unwrap: [a, abbr, acronym, label, span, time]
+    - paragraphs
+
 chapter:
   body:
     css: ".entry-content, .single-entry-content, article.hentry .post-content"
+    pipe: [clean_body]

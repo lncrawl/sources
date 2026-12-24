@@ -1,0 +1,19 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://americanfaux.com/
+
+novel:
+  # The page carries no OpenGraph, and the document title ends in the site's name.
+  title: { css: "h1.entry-title" }
+  synopsis: { const: "" }
+
+toc:
+  items:
+    css: ".entry-content a[href*='americanfaux.com/20']:not([href*='/wp-content/'])"
+
+chapter:
+  body:
+    css: ".entry-content"
+    pipe:
+      - strip_css: [".code-block"]
+      - clean_body

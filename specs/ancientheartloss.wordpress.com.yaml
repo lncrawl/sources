@@ -1,0 +1,11 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://ancientheartloss.wordpress.com/
+
+toc:
+  items:
+    # The blog once had a domain of its own, which no longer answers. The lists still link to it, and
+    # the same paths work here.
+    css: ".entry-content a[href*='ancientheartloss.']:not([href*='?share='], [href*='/wp-content/'], [href*='/light-novels'])"
+    fields:
+      url: { attr: href, pipe: [trim, { replace: { pattern: "^https?://(www\\.)?ancientheartloss\\.com/", with: "https://ancientheartloss.wordpress.com/" } }] }

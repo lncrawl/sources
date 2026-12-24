@@ -1,0 +1,20 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://tomotranslations.com/
+
+toc:
+  items:
+    # Every chapter is a dated post. The older half of a list still names the blog's first address,
+    # tomotranslations.wordpress.com, which redirects here.
+    css: "section.entry a[href*='tomotranslations.com/20'], section.entry a[href*='tomotranslations.wordpress.com/20']"
+
+chapter:
+  body:
+    css: "section.entry"
+    # An ad script pasted into the post was turned into visible text, and the theme prints the
+    # post's categories and tags inside the entry.
+    pipe:
+      - strip_css: [".taxonomies"]
+      - strip_matching: { pattern: "adsbygoogle", tags: [p, a] }
+      - clean_body
+      - { replace: { pattern: "<p>[^<]*adsbygoogle[^<]*</p>", with: "" } }

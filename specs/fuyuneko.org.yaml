@@ -1,0 +1,27 @@
+spec: 1
+base_url: https://www.fuyuneko.org/
+
+novel:
+  title:
+    css: 'meta[property="og:title"]'
+    attr: content
+    pipe: [{ replace: { pattern: "\\s+—\\s+Fuyu Neko's Translations$", with: "" } }]
+  cover: { css: 'meta[property="og:image"]', attr: content }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    css: ".sqs-html-content a[href*='/ch-']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "article .entry-content"
+    pipe:
+      - strip_matching:
+          pattern: "(?i)^[^\\w\"“”!?]*(?:(?:previous|back|next|table of contents?|index|glossary|glosary)\\b[^\\w\"“”!?]*)+$"
+          tags: [p, h1, h2, h3, h4]
+      - paragraphs

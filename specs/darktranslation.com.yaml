@@ -1,0 +1,15 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://darktranslation.com/
+
+toc:
+  items:
+    # The share buttons carry this host in their query string, so the address has to start with it.
+    css: ".entry-content a[href^='https://darktranslation.com/']:not([href*='/content/'])"
+
+chapter:
+  body:
+    css: ".entry-content"
+    pipe:
+      - strip_css: [".post-share-wrap"]
+      - clean_body

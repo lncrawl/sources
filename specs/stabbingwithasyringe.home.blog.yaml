@@ -1,0 +1,8 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://stabbingwithasyringe.home.blog/
+
+toc:
+  items:
+    # Chapters are nested under the novel's own page or are dated posts, depending on their age.
+    css: ".entry-content a[href*='stabbingwithasyringe.home.blog/']:not([href*='/wp-content/'], [href*='?share='])"

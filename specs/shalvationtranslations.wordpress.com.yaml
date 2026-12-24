@@ -1,0 +1,11 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://shalvationtranslations.wordpress.com/
+
+novel:
+  title: { css: 'meta[property="og:title"]', attr: content, pipe: [{ strip_suffix: "Table of Contents" }, { replace: { pattern: "[〈〉]", with: "" } }, trim] }
+
+toc:
+  items:
+    # Every chapter is a dated post; the page also links to raws, glossaries and other blogs.
+    css: ".entry-content a[href*='shalvationtranslations.wordpress.com/20']:not([href*='?share='])"

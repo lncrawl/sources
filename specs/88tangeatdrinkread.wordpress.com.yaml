@@ -1,0 +1,11 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://88tangeatdrinkread.wordpress.com/
+
+toc:
+  items:
+    # A contents post links each chapter by the full name of its post, or on the older novels by the
+    # bare address, so the chapter is cut out of whichever it is.
+    css: ".entry-content a[href*='88tangeatdrinkread.wordpress.com/20']:not([href*='?share='])"
+    fields:
+      title: { pipe: [trim, collapse_spaces, { replace: { pattern: "^.*[~～]\\s*(?=\\S)", with: "" } }, { replace: { pattern: "^https?://\\S*?(chapter-\\d+|synopsis)\\S*$", with: "\\1" } }, { replace: { pattern: "-", with: " " } }, title_case] }

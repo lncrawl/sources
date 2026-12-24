@@ -1,0 +1,8 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://lazybirdtranslations.wordpress.com/
+
+toc:
+  items:
+    # Every chapter is a dated post; the page also links to raws, glossaries and other blogs.
+    css: ".entry-content a[href*='lazybirdtranslations.wordpress.com/20']:not([href*='?share='])"

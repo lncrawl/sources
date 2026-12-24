@@ -1,0 +1,16 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://infinitenoveltranslations.net/
+
+novel:
+  title: { css: "h1.entry-title" }
+
+toc:
+  items:
+    # The same block also links to glossaries, character sheets and other groups. The newer volumes
+    # of some novels live on a .com twin of this host and nowhere else, so both spellings are read.
+    css: "div[id^='post-'] > div.bs-card-box a[href*='infinitenoveltranslations.']:not([href*='/wp-content/'], [href*='glossary'], [href*='illustrations'], [href*='characters'])"
+
+chapter:
+  # The first is this host's theme and the second is the twin's.
+  body: { css: "div[id^='post-'] > div.bs-card-box, .page > .entry-content" }

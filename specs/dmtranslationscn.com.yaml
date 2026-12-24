@@ -1,0 +1,11 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://dmtranslationscn.com/
+
+novel:
+  # The page carries no OpenGraph, and the document title ends in the site's name.
+  title: { css: "h1.entry-title" }
+
+toc:
+  items:
+    css: ".entry-content li a[href*='dmtranslationscn.com/']"

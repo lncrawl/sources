@@ -1,0 +1,25 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://faqwiki.xyz/
+
+novel:
+  title:
+    css: "h1.entry-title"
+    pipe: [trim, { replace: { pattern: "\\s*(Novel)?\\s*[-–]\\s*All Chapters.*$", with: "" } }]
+  # The site opens every description with a notice about novels it removed.
+  synopsis:
+    css: 'meta[property="og:description"]'
+    attr: content
+    pipe: [{ replace: { pattern: "^.*not aware of earlier\\.\\s*(Description:)?\\s*", with: "" } }]
+
+toc:
+  items:
+    css: ".entry-content ul.lcp_catlist a"
+
+chapter:
+  body:
+    css: ".entry-content"
+    pipe:
+      # The site's notices, resize buttons and pager are all inside the entry.
+      - strip_css: [".code-block", ".post-navigation-buttons-top", ".post-navigation-buttons-bottom"]
+      - clean_body

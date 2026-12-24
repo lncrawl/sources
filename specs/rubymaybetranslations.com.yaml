@@ -1,0 +1,13 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://rubymaybetranslations.com/
+
+novel:
+  # The document title ends in the site's name.
+  title: { css: "h1.entry-title" }
+
+toc:
+  items:
+    # A chapter is a dated post or, just as often, a page of its own, so the links that are not
+    # chapters are named instead: the synopsis, and a list of the blog's newest posts.
+    css: ".entry-content a[href*='rubymaybetranslations.com/']:not([href*='?share='], [href*='/wp-content/'], [href*='/chapters/random'], [href$='.com/lucia/'], .wp-block-latest-posts__post-title)"

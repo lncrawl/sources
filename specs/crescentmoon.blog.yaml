@@ -1,0 +1,5 @@
+spec: 1
+# The blog's own domain for a while, now a redirect back to its WordPress address.
+# Declared so a reader pasting the old URL is served rather than missed by host matching.
+extends: specs/mikazuki2017.wordpress.com.yaml
+base_url: https://crescentmoon.blog/

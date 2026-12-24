@@ -1,0 +1,17 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://vistranslations.wordpress.com/
+
+novel:
+  # The blog's front page is the contents page of its one novel, so its title is the blog's and the
+  # novel's is only given by this name and by the initials on each chapter.
+  title: { css: ".entry-content h5:-soup-contains('Associated Names') + p" }
+
+toc:
+  items:
+    css: ".entry-content a[href*='vistranslations.wordpress.com/20']:not([href*='?share='])"
+    # The page links the newest chapter above the list, spelled with a leading colon, and some rows
+    # carry a second, blank anchor.
+    require: [title]
+    fields:
+      title: { pipe: [trim, collapse_spaces, { reject: { pattern: "^:" } }] }

@@ -1,0 +1,31 @@
+spec: 1
+base_url: https://puretl.com/
+
+novel:
+  title:
+    css: 'meta[property="og:title"]'
+    attr: content
+    pipe: [{ replace: { pattern: "\\s+[—-]\\s+Pure Love Translations.*$", with: "" } }]
+  cover: { css: 'meta[property="og:image"]', attr: content }
+  synopsis: { css: 'meta[property="og:description"], meta[name="description"]', attr: content }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    css: "li.archive-item a"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "article .blog-item-content"
+    pipe:
+      # The support notice, and a widget listing the novel's posts, sit inside the chapter.
+      - strip_css: [".sqs-block-summary-v2", ".sqs-block-archive", ".sqs-block-button"]
+      - strip_matching: { pattern: "please consider turning off adblock", tags: [p, h1, h2, h3, h4] }
+      - strip_matching:
+          pattern: "(?i)^[^\\w\"“”!?]*(?:(?:previous|back|next|table of contents?|index|glossary|glosary)\\b[^\\w\"“”!?]*)+$"
+          tags: [p, h1, h2, h3, h4]
+      - paragraphs

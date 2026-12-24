@@ -1,0 +1,30 @@
+spec: 1
+base_url: https://www.fringecapybara.com/
+
+novel:
+  # The contents page is the novel's page. There is another page of teasers per novel, with no list.
+  title:
+    css: 'meta[property="og:title"]'
+    attr: content
+    pipe: [{ replace: { pattern: "\\s+—\\s+fringecapybara$", with: "" } }]
+  cover: { css: 'meta[property="og:image"]', attr: content }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    # The addresses are spelled three ways (`ch-001`, `ch271`, `ast-001`); the titles are not.
+    css: "main .sqs-html-content a[href*='/www.fringecapyb']:-soup-contains('Chapter ')"
+    fields:
+      title: {}
+      # A few links misspell the host.
+      url: { attr: href, pipe: [{ replace: { pattern: "fringecapybra\\.com", with: "fringecapybara.com" } }] }
+
+chapter:
+  body:
+    css: "article .blog-item-content"
+    pipe:
+      - strip_matching:
+          pattern: "(?i)^[^\\w\"“”!?]*(?:(?:previous|back|next|table of contents?|index|glossary|glosary)\\b[^\\w\"“”!?]*)+$"
+          tags: [p, h1, h2, h3, h4]
+      - paragraphs
