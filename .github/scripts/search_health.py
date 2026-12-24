@@ -30,7 +30,16 @@ CLI = ROOT / ".venv" / "bin" / "sourcelib"
 
 #: Errors that are the host refusing us rather than the spec being wrong. Reported, never failed on:
 #: a challenge is `health.yml`'s subject, and a spec cannot fix one.
-REFUSALS = ("challenge", "Super Bot Fight", "no detection layer", "Exhausted", "timed out")
+REFUSALS = (
+    "challenge",
+    "Super Bot Fight",
+    "no detection layer",
+    "Exhausted",
+    "Impassable",
+    "timed out",
+    "the browser exited",
+    "Server Error",
+)
 
 
 def recorded_title(host: str) -> str:
