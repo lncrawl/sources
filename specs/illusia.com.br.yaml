@@ -4,7 +4,7 @@ base_url: https://illusia.com.br/
 
 # This deployment runs an older build of the theme: the chapter list, the genre pills and the
 # chapter body all match the base, but it carries neither `story__identity-title` nor
-# `story__thumbnail-image`. Both fall through to the OpenGraph chain of section 3.8, which reads
+# `story__thumbnail-image`. Both fall through to the OpenGraph chain of format section 7.4, which reads
 # them correctly. Verified through a browser on 2026-08-07, since the host cannot be fetched.
 #
 # No title rule of its own: the crawler took the og:title minus its last space-separated token,

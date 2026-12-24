@@ -9,7 +9,7 @@ language: zh
 encoding: gbk
 
 # No search stage yet, and only because of the interpreter. The site's form reads its query as GBK,
-# and a payload was sent as UTF-8 whatever `encoding` said — against RFC-0001 section 3.6, which
+# and a payload was sent as UTF-8 whatever `encoding` said — against format section 6.5, which
 # requires `form` values to be encoded with it. Posted as UTF-8 the endpoint answers 1,336 bytes and
 # no rows; as GBK, 3,954 and the novel. Nothing raises either way, so a search here would just
 # return nothing.

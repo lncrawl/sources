@@ -147,6 +147,6 @@ plausible one without it.
 Some sites cannot be described as data: a chapter body behind encryption, a list paged in a way
 arithmetic-free templates cannot address, a refusal that has to be recognised. Those get a hook, one
 Python function in `hooks/`, and that is the only escape hatch. Read
-[the RFC's hook section](https://github.com/lncrawl/sourcelib/blob/main/docs/0001-source-definition.md#7-hooks)
+[the format's section on hooks](https://github.com/lncrawl/sourcelib/blob/main/docs/format.md#9-hooks)
 before writing one, and check whether `hooks/shared/` already has it: a hook shared by five hosts is
 better than five copies, and that duplication is exactly what the old Python sources accumulated.

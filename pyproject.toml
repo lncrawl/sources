@@ -5,7 +5,7 @@
 [project]
 name = "lncrawl-sources"
 version = "0"
-description = "Declarative source definitions for Lightnovel Crawler, per RFC-0001."
+description = "Declarative source definitions for Lightnovel Crawler, in the Source Definition Format."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -87,6 +87,6 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 # A hook's parameters are duck-typed by contract: the value, `document` and `ctx` are whatever the
-# interpreter passes, and a hook must work against any implementation of RFC-0001 rather than
+# interpreter passes, and a hook must work against any implementation of the format rather than
 # against one library's classes. So a signature names arguments it does not always read.
 "hooks/**/*.py" = ["ARG001"]

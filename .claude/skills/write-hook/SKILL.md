@@ -9,8 +9,8 @@ A hook is the **only** escape hatch. There is no way for a spec to name an arbit
 and that is what lets the format be authored without a sandbox. So a hook is Python in a data
 repository, and it keeps a review gate the specs do not have.
 
-Section 7 of
-[RFC-0001](https://github.com/lncrawl/sourcelib/blob/main/docs/0001-source-definition.md) is the
+Section 9 of the
+[Source Definition Format](https://github.com/lncrawl/sourcelib/blob/main/docs/format.md) is the
 contract. Read it before writing one.
 
 ## First, be sure it is needed
@@ -41,12 +41,7 @@ needs a `vars` or `query` value *inside* a step argument, since steps take liter
 arrived; recognising the novel's own info post compares a row against the label name; and matching a
 search query compares a label against `{query}`.
 
-One limit is worth knowing before you conclude a spec cannot do something. A row that is a JSON
-object honours only `json`, `const`, `pipe`, `default` and `all` — a `regex`, `attr` or `fallback` on
-such a field is ignored rather than refused. That is an interpreter defect against RFC-0001 rather
-than a format decision, so check whether it is still true before writing Python around it.
-
-What is *not* a limit, and reads like one: `const` interpolates. A row can therefore be given a field
+One thing reads like a limit and is not: `const` interpolates. A row can therefore be given a field
 the response never carried, built from a var and from a sibling field declared above it, as
 `{origin}/novel/{vars.dir}/{item.id}`. That covers the common API shape where the list returns ids and
 the addresses have to be composed, and `specs/renovels.org.yaml` builds both its chapter titles and its
@@ -96,7 +91,7 @@ scope.
 The same licence rule as everywhere here: nothing may be copied or adapted from the crawler's Python.
 Implement the site's observable behaviour, which is a fact and not anyone's copyright.
 
-Type the parameters as `Any`. A hook must work against any implementation of the RFC rather than
+Type the parameters as `Any`. A hook must work against any implementation of the format rather than
 against one library's classes, which is why `hooks/**` ignores the unused-argument rule.
 
 ## Say why in the file

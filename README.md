@@ -54,7 +54,7 @@ Open a pull request with one host per PR. See [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## The format
 
-[RFC-0001](https://github.com/lncrawl/sourcelib/blob/main/docs/0001-source-definition.md) is the normative
+The [Source Definition Format](https://github.com/lncrawl/sourcelib/blob/main/docs/format.md) is the normative
 definition: every field, the evaluation rules, the transform steps, and the hook contract. It
 lives with the interpreter, because a grammar version covers the model, the step registry and
 the hook points together and all three are implemented there.
