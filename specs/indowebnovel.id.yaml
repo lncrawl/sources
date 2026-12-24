@@ -11,9 +11,15 @@ toc:
   request:
     get: "{novel_url}"
   items:
-    css: "ul.series-chapterlist a[href]"
+    css: "ul[class*=series-chapterlist] a[href]"
+    reverse: true
     fields:
-      title: {}
+      # The link is titled with the novel's name before the chapter and the language after it.
+      title:
+        attr: title
+        pipe:
+          - collapse_spaces
+          - replace: { pattern: "^.*?– (?=Chapter)|\\s*Bahasa Indonesia\\s*$", with: "" }
       url: { attr: href }
 
 chapter:

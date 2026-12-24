@@ -32,6 +32,7 @@ import base64
 import json
 import re
 from typing import Any
+from urllib.parse import urljoin
 
 READER = "https://wtr-lab.com/api/reader/get"
 
@@ -64,6 +65,12 @@ def chapter_body(value: Any, document: Any, ctx: Any) -> str:
     answer = json.loads(ctx.session.fetch("POST", READER, json=payload).text)
     if not answer.get("success"):
         raise ValueError(_refusal(answer))
+
+    # The POST answers with a signed address for the text rather than the text, where it once
+    # carried both the refusal and the body itself.
+    if answer.get("content_url"):
+        address = urljoin(READER, str(answer["content_url"]))
+        answer = json.loads(ctx.session.fetch("GET", address).text)
 
     body = (((answer.get("data") or {}).get("data")) or {}).get("body")
     if body is None:

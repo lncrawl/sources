@@ -1,5 +1,6 @@
 spec: 1
 base_url: https://chrysanthemumgarden.com/
+disabled: "The site has shut down after a cease and desist notice from RIDI, and serves only that announcement. Checked 2026-12-24."
 
 novel:
   # The summary block prints the author inline between `<br />` breaks; the theme gives it no

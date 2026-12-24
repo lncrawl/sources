@@ -1,6 +1,7 @@
 spec: 1
 extends: base/novelfull.yaml
 base_url: https://novel-bin.com/
+disabled: "The domain is parked: every address answers `This domain is for sale` with HTTP 200. Checked 2026-12-24."
 
 rate_limit: 1
 
