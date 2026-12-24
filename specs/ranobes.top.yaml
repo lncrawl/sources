@@ -1,11 +1,8 @@
 # Ranobes. A DLE installation with a Vue reader in front of it. The novel and chapter pages are
-# ordinary markup; the chapter list is a payload, which is what hooks/sites/ranobes.top.py is for.
+# ordinary markup; the chapter list is a payload the page assigns to `window.__DATA__`.
 spec: 1
 base_url: https://ranobes.top/
 language: en
-
-hooks:
-  toc.items: hooks/sites/ranobes.top.py
 
 vars:
   book_id: { on: url, regex: "/novels/(\\d+)-" }
@@ -35,9 +32,19 @@ novel:
 
 toc:
   request:
-    # The novel page shows a twenty-five row window of the list; this is the list itself. The hook
-    # walks the rest from the page count the first page reports.
+    # The novel page shows a twenty-five row window of the list; this is the list itself.
     get: "{origin}/chapters/{vars.book_id}/"
+    paginate:
+      last: { regex: 'window\.__DATA__\s*=', json: pages_count }
+      url: "{origin}/chapters/{vars.book_id}/page/{page}/"
+  items:
+    regex: 'window\.__DATA__\s*='
+    json: chapters
+    # Newest first, on every page and across them.
+    reverse: true
+    fields:
+      title: { json: title }
+      url: { json: link }
 
 chapter:
   body:

@@ -106,7 +106,7 @@ check what it calls itself.
 yields nothing, so `title`, `authors` and `synopsis` go green off the page's OpenGraph tags whether or
 not the selector behind them ever resolved. `chapter.body` has no such fallback. A run where the novel
 reads perfectly and only the body fails is the shape of an extractor that never worked at all — on
-`novelmtl.app` a `json:` path pointed into a script the interpreter could not parse, and the three
+`novelmtl.app` a `json:` path pointed into a script that was a statement rather than JSON, and the three
 novel fields hid it. Change one to something deliberately wrong: if it still reports the same value,
 the chain is answering, not the spec.
 

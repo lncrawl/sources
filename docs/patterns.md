@@ -220,12 +220,10 @@ and read it with a dotted path — `wuxia.click` keeps its whole novel under
 `props.pageProps.dehydratedState.queries.0.state.data`, so its spec needs no second request at all.
 `ItemList.script` reads rows out of such an element when the list is in there too.
 
-**The payload is there, but behind an assignment.** `script` and a `json:` path both need the
-element's text to *be* JSON. A page that writes `window.__INITIAL_STATE__ = {…};` or
-`window.__DATA__ = {…};` is a statement with JSON inside it, and neither key can reach in. That is a
-hook — `ranobes.top` and `novelmtl.app` both decode theirs with a raw JSON decoder rather than a
-pattern, because the object holds chapter titles and prose and a brace in either would end a
-brace-matching pattern early.
+**The payload is there, but behind an assignment.** A page that writes `window.__DATA__ = {…};` holds a
+statement with JSON inside it, not JSON. Add `regex` to mark where the value starts, on a field or on an
+item list, and `json` walks what follows: `ranobes.top` reads its rows and its page count this way. The
+pattern never needs to find the end, which the decoder does.
 
 **The site calls an API you can call.** Watch the network while the page loads rather than reading the
 DOM afterwards. A public read endpoint is common, and then the spec is ordinary: a `get` for the
@@ -517,3 +515,14 @@ can_search: false
 ```
 
 You can force a capability off. You cannot claim one that does not resolve, and CI rejects it.
+
+## Page a POST or an API
+
+Name `{page}` in the stage's own request and leave `paginate.url` out. The request repeats with the
+number advanced, so a payload, a form or a long query string is written once.
+[base/novelfull-paged.yaml](../base/novelfull-paged.yaml) does it with a GET. Bound it with `last` where
+the answer carries a total: some endpoints answer a page past the end with the last page again, and
+`while: has_items` never stops on those.
+
+A list of objects in an answer is read with `*`: `genres.*.name`, or `volumes.*.chapters` for chapters
+grouped by volume.
