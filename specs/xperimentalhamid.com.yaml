@@ -28,7 +28,10 @@ chapter:
     pipe:
       # The post opens by naming what it is and closes with the theme's navigation, both as blocks
       # of their own. `wp-block-buttons` is the Prev/Next/Chapters row.
-      - strip_css: [".wp-block-buttons", ".sharedaddy", ".code-block"]
+      - strip_css: [".wp-block-buttons", ".sharedaddy", ".code-block", ".wp-block-jetpack-subscriptions"]
+      - strip_matching:
+          pattern: '(?i)^\s*(?:this chapter has been read \(please click|subscribe our official youtube channel)'
+          tags: [p, h3]
       # A newsletter sign-up sits loose in the post with no wrapper of its own, so its controls go
       # by tag and its heading by what it says.
       - strip_tags: [form, label, button, input, script, style]

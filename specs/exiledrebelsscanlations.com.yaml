@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wp-blog.yaml
 base_url: https://exiledrebelsscanlations.com/
+
+chapter:
+  body:
+    pipe:
+      # Links to other chapters, and a line such as `13 min read`.
+      - strip_css: [".wp-post-navigation", ".wtr-time-wrap"]
+      - clean_body

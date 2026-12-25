@@ -27,7 +27,13 @@ chapter:
   body:
     css: 'div[class*="max-w-[65ch]"]'
     pipe:
-      - strip_css: [h1, hr]
+      # The end mark, and the block of links to the chapters beside this one, which is known by its
+      # button to report a problem.
+      - strip_css:
+          - h1
+          - hr
+          - 'div[class*="max-w-[65ch]"] > div:has(button)'
+          - 'div[class*="max-w-[65ch]"] > div:-soup-contains("End of Chapter")'
       # Some novels draw their dividers with a row of signs.
-      - strip_matching: { pattern: "^\\s*[=_*~-]{10,}\\s*$", tags: [p] }
+      - strip_matching: { pattern: "^\\s*[=_*~-]{10,}\\s*$", tags: [p, span] }
       - paragraphs

@@ -12,5 +12,7 @@ toc:
 chapter:
   body:
     pipe:
+      # The links to other chapters are buttons on some posts and a line of text on others.
+      - strip_css: [".wp-block-buttons"]
       - strip_matching: { pattern: '(?i)^(?:\W*(?:table of contents|previous chapter|next chapter)\W*)+$', tags: [p] }
       - clean_body

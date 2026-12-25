@@ -17,7 +17,7 @@ chapter:
   body:
     pipe:
       - strip_matching: { pattern: "^\\W*(Previous Chapter|Table of Contents|Next Chapter)\\b", tags: [p] }
-      - strip_css: ["[class*='patreon_button']"]
+      - strip_css: ["[class*='patreon_button']", ".sharedaddy", ".jp-relatedposts"]
       - paragraphs
       # An early chapter answers with a notice to back the site on Patreon in the body's place.
       - { reject: { pattern: "only for my backers at Patreon" } }

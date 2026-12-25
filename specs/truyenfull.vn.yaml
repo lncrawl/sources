@@ -51,4 +51,6 @@ chapter:
     css: "#chapter-c"
     pipe:
       - strip_tags: [script, style, ins, div]
+      # Two lines of search keywords, all spellings of the site's name, close every chapter.
+      - strip_matching: { pattern: '(?i)^\s*truyen\s?full\s*,', tags: [p] }
       - paragraphs

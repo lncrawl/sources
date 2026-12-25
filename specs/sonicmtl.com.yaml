@@ -16,5 +16,6 @@ chapter:
             ".body-top-ads",
             ".before-content-ad",
             ".autors-widget",
+            "#text-chapter-toolbar",
           ]
       - clean_body

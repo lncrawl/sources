@@ -20,4 +20,9 @@ toc:
       url: { attr: href }
 
 chapter:
-  body: { css: "#primary-content > article > div > div" }
+  body:
+    css: "#primary-content > article > div > div"
+    pipe:
+      - strip_css: [".jp-relatedposts"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

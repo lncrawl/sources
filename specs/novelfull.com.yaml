@@ -2,3 +2,10 @@ spec: 1
 extends: base/novelfull.yaml
 base_url: https://novelfull.com/
 language: en
+
+chapter:
+  body:
+    pipe:
+      # The last block of every chapter asks readers to report errors.
+      - strip_matching: { pattern: '^\s*If you find any errors \( ?Ads popup', tags: [div, p] }
+      - clean_body

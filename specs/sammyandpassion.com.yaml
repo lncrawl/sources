@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wpcategory.yaml
 base_url: https://sammyandpassion.com/
+
+chapter:
+  body:
+    pipe:
+      # The theme sets its links to other chapters inside the text.
+      - strip_css: ["[class*='post-navigation-link']"]
+      - clean_body

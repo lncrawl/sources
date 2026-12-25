@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wp-blog.yaml
 base_url: https://maplesantl.com/
+
+chapter:
+  body:
+    pipe:
+      # The links to other chapters are buttons that name the chapter.
+      - strip_css: [".wp-block-buttons"]
+      - clean_body

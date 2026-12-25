@@ -6,3 +6,10 @@ toc:
   items:
     # Chapters are nested under the novel's own page or are dated posts, depending on their age.
     css: ".entry-content a[href*='stabbingwithasyringe.home.blog/']:not([href*='/wp-content/'], [href*='?share='])"
+
+chapter:
+  body:
+    pipe:
+      # The links to other chapters are buttons, and the adverts are labelled.
+      - strip_css: [".wp-block-buttons", ".wpcnt"]
+      - clean_body

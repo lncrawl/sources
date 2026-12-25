@@ -53,6 +53,7 @@ chapter:
     css: "div.overflow-hidden"
     pipe:
       - strip_tags: [script, style, ins]
+      - strip_css: [".chapter-end-mark", ".chapter-section-report"]
       # The page opens by repeating the row's own title, which is the novel's name followed by the
       # chapter's. Matched on the word rather than on "whatever is first": a pattern that matches
       # anything deletes the opening paragraph of any chapter that does not carry the repeat, and

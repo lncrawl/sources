@@ -1,3 +1,11 @@
 spec: 1
 extends: base/blogger.yaml
 base_url: https://kaoritranslation.blogspot.com/
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".related-middle"]
+      - strip_matching: { pattern: '(?i)^\s*toc\s*$', tags: [p, div] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs
