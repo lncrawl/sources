@@ -1,3 +1,10 @@
 spec: 1
 extends: base/blogger.yaml
 base_url: https://miraisaesang.blogspot.com/
+
+chapter:
+  body:
+    pipe:
+      # The blog's own pager, which the theme sets inside the post.
+      - strip_css: [".flexsliderwrapbox", ".blog-pager"]
+      - clean_body

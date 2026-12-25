@@ -17,6 +17,6 @@ chapter:
   body:
     css: ".wp-block-column:has(> p:nth-of-type(5))"
     pipe:
-      - strip_matching: { pattern: '(?i)^If you enjoyed our translation|^We don.t use ads|^Become a Patron|^Thanks!!!$|^Previous chapter|\| TOC \|', tags: [p, div] }
+      - strip_matching: { pattern: '(?i)^\s*(?:If you enjoyed our translation|We don.t use ads|Become a Patron|Thanks!!!\s*$|Previous chapter|TOC\s*\|)|\| TOC \|', tags: [p, div, h3] }
       - unwrap: [a, abbr, acronym, label, span, time]
       - paragraphs

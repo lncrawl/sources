@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wpcom-category.yaml
 base_url: https://slimeytranslations.wordpress.com/
+
+chapter:
+  body:
+    pipe:
+      # Buttons that name the chapters beside this one.
+      - strip_css: [".wp-block-buttons"]
+      - clean_body

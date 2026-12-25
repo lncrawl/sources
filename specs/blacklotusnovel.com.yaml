@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wpcategory.yaml
 base_url: https://blacklotusnovel.com/
+
+chapter:
+  body:
+    pipe:
+      # A list of other novels, and the links to other chapters.
+      - strip_css: [".blacklotus-recommendations", ".synopsis-link", ".blacklotus-chapter-navigation", ".blp-next-wrap"]
+      - clean_body

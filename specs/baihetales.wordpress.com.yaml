@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wpcom-category.yaml
 base_url: https://baihetales.wordpress.com/
+
+chapter:
+  body:
+    pipe:
+      # A footer on every chapter: offers of e-books, and the links to other chapters.
+      - strip_css: [".baihe-footer"]
+      - clean_body

@@ -59,7 +59,7 @@ pipes:
     # The whole line has to be such words, with one that can only be a link among them. Quotes, `!`
     # and `?` rule a line out, so that somebody saying "Next!" is kept, and so does a picture.
     - replace:
-        pattern: '(?is)<p>(?=(?:(?!</p>).)*\b(?:previous|prev|next|toc|table of contents?|index|chapters?)\b)(?:<(?!/?p\b|img\b)[^>]*>|&\w+;|[^\w<&"“”‘’''!?]|_|(?:previous|prev|back|last|next|toc|table of contents?|index|main|home|page|all|chapters?|ch|end|novelupdates)\b)+</p>'
+        pattern: '(?is)<p>(?=(?:(?!</p>).)*\b(?:previous|prev|next|toc|table of contents?|index|main page|home page|chapters?)\b)(?:<(?!/?p\b|img\b)[^>]*>|<(?=\s)|&\w+;|[^\w<&"“”‘’''!?]|_|(?:previous|prev|back|last|next|toc|table of contents?|contents?|index|glossary|main|home|page|list|all|chapters?|ch|end|novelupdates)\b)+</p>'
         with: ""
 
 chapter:

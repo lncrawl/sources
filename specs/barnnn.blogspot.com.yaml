@@ -7,5 +7,6 @@ chapter:
   body:
     pipe:
       - strip_matching: { pattern: '(?i)^\W*(?:(?:previous|prev|next|contents|toc|table of contents|first|last|chapters?|track|story|series info)\b\W*)+$', tags: [p, div] }
-      - unwrap: [a, abbr, acronym, label, span, time]
-      - paragraphs
+      - clean_body
+      # Its chapters are days, and the links to them are loose lines under the text.
+      - replace: { pattern: '(?i)<p>(?:<(?!/?p\b)[^>]*>|\s)*(?:Previous Day|Next Day|Back to Final Chapter)(?:<(?!/?p\b)[^>]*>|\s)*</p>', with: "" }

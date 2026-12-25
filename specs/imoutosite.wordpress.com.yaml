@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wpcom-category.yaml
 base_url: https://imoutosite.wordpress.com/
+
+chapter:
+  body:
+    pipe:
+      # The links to other chapters are the caption of a picture, which stays.
+      - strip_matching: { pattern: '(?i)^\W*previous\W*table of contents\W*next\W*$', tags: [figcaption, p] }
+      - clean_body

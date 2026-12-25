@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wpcom-category.yaml
 base_url: https://pengsocietyofdanmei.wordpress.com/
+
+chapter:
+  body:
+    pipe:
+      # Buttons that name the chapters beside this one, and the novel's tag.
+      - strip_css: [".wp-block-buttons", ".wp-block-post-terms"]
+      - clean_body

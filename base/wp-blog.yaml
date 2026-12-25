@@ -40,6 +40,11 @@ pipes:
         tags: [p, h1, h2, h3, h4, h5, h6]
     - unwrap: [a, abbr, acronym, label, span, time]
     - paragraphs
+    # The same line where it is no paragraph of its own: a row of buttons, a `nav`, or loose text
+    # beside the story. By now it is one, whatever it was. A picture in it keeps it.
+    - replace:
+        pattern: '(?is)<p>(?=(?:(?!</p>).)*\b(?:previous|prev|next|toc|table of contents?|index|main page|home page|chapters?)\b)(?:<(?!/?p\b|img\b)[^>]*>|<(?=\s)|&\w+;|[^\w<&"“”‘’''!?]|_|(?:previous|prev|back|last|next|toc|table of contents?|contents?|index|glossary|main|home|page|list|all|chapters?|ch|end|novelupdates)\b)+</p>'
+        with: ""
 
 chapter:
   body:
