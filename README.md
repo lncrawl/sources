@@ -23,7 +23,7 @@ To add a new site, pick whichever of these suits you:
 - **Request it.** Open a [request](https://github.com/lncrawl/sources/issues/new?template=new-source.yml)
   with a link to one novel. A workflow tries the known site templates on it and drafts the definition if one
   of them works.
-- **Use the app.** From version 4.14.1, an admin of a Lightnovel Crawler server can write a source in the web
+- **Use the app.** From version 4.15.0, an admin of a Lightnovel Crawler server can write a source in the web
   editor, test it, and send it here as a pull request.
 - **Use a dev container.** Open this repository in [Codespaces](https://codespaces.new/lncrawl/sources), or in
   VS Code with Docker. The tools come installed.
