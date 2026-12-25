@@ -33,6 +33,10 @@ jobs:
           enable-cache: true
       - run: uv sync
 
+      # Ubuntu does not let an ordinary program start the sandbox a browser needs.
+      - name: Let the browser start
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Run them
         env:
           PR_BODY: ${{ github.event.pull_request.body }}

@@ -32,6 +32,10 @@ jobs:
           enable-cache: true
       - run: uv sync
 
+      # Ubuntu does not let an ordinary program start the sandbox a browser needs.
+      - name: Let the browser start
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       # Through the environment: the text of an issue is anybody's, and would run if it were
       # pasted into the command.
       - name: Try every base
