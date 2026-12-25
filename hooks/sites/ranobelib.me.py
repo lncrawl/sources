@@ -5,8 +5,8 @@ chapter. A reader follows one of them, so the list keeps to the translation with
 and falls back to another where it has a gap. That is a count and a comparison, which no selector
 makes.
 
-The text and the synopsis come in one of two shapes: markup, or the site editor's own tree of nodes, in which a
-paragraph can stand at any depth.
+The text and the synopsis come in one of two shapes: markup, or the site editor's own tree of nodes,
+in which a paragraph can stand at any depth.
 """
 
 from __future__ import annotations
