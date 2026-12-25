@@ -29,6 +29,8 @@ novel:
   # The block holds the description twice, collapsed and full, and a selector on the block itself
   # returns the truncated copy followed by the whole one.
   synopsis: { css: "div.moreless__full" }
+  status: { css: 'a[href*="/status-end/"]' }
+  translators: { css: 'a[href*="/tags/translater/"]', all: true }
 
 toc:
   request:

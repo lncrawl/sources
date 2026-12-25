@@ -4,6 +4,7 @@ language: en
 
 novel:
   title: { css: "h1" }
+  status: { css: ".novel-hero__badges .status-badge" }
 
 toc:
   request:

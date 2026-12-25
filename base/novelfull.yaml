@@ -28,6 +28,10 @@ novel:
     all: true
   tags: { css: ".info a[href*='/genre'], div.genre a", all: true }
   synopsis: { css: .desc-text }
+  status: { css: 'h3:-soup-contains("Status") + *' }
+  alt_titles:
+    css: 'li:has(> h3:-soup-contains("Alternative")), div:has(> h3:-soup-contains("Alternative"))'
+    pipe: [split_titles]
 
 toc:
   request:
@@ -43,6 +47,15 @@ toc:
       url: { attr: [href, value] }
 
 pipes:
+  # Sites put every title in one line, with whichever separator they like.
+  split_titles:
+    - replace: { pattern: '(?i)^\s*alternat(iv)?e names?\s*:' }
+    - reject: '(?i)^\s*(n/?a|updating|none|-)?\s*$'
+    - replace: { pattern: '\s*[;,|/]\s+|\s*[;|]', with: "\n" }
+    - split: "\n"
+    - trim
+    - drop_empty
+    - unique
   clean_body:
     # The heading the body repeats sits behind several empty ad slots, so the empties go first and
     # it becomes the leading block. Counting a window past them instead would encode however many

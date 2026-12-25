@@ -11,6 +11,7 @@ novel:
     attr: onclick
     pipe: [{ regex: { pattern: "innerHTML = '(.*)';" } }, parse_html, paragraphs]
     fallback: [{ css: "div.descr-ranobe" }]
+  translators: { css: '.data-ranobe:has(b:-soup-contains("Переводчик")) .data-value a', all: true }
 
 toc:
   request:

@@ -28,6 +28,7 @@ novel:
   # No genres. Every `/category/` link on the page belongs to the site's own navigation; the entry's
   # own genres are not published in the markup.
   tags: { const: [] }
+  status: { css: ".bk-cate-type1 a" }
 
 toc:
   request:

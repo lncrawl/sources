@@ -4,6 +4,7 @@ base_url: https://raindroptranslations.blogspot.com/
 
 novel:
   title: { css: ".entry-content h1, .post-body h1" }
+  status: { css: ".status-badge" }
 
 chapter:
   body:

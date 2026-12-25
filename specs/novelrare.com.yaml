@@ -15,6 +15,7 @@ novel:
   authors: { css: ".ne-novel-details a[href*='/author/']", all: true }
   tags: { css: ".ne-tax a", all: true }
   synopsis: { css: ".ne-panel.ne-prose p", all: true, pipe: [lines_to_html] }
+  status: { css: '.ne-novel-details span:has(> b:-soup-contains("Status"))' }
 
 toc:
   request:

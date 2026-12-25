@@ -4,6 +4,7 @@ language: en
 
 novel:
   title: { css: "h1" }
+  status: { css: 'a.ac-meta-chip[href*="/status/"]' }
 
 toc:
   request: { page: novel }

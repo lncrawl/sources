@@ -7,6 +7,8 @@ novel:
   authors: { css: ".info-row:has(> .label:-soup-contains('Author')) > .value", all: true }
   tags: { css: ".info-row:has(> .label:-soup-contains('Genres')) > .value, #tags-container .tag", all: true }
   synopsis: { css: ".description-content" }
+  status: { css: '.info-row:has(.label:-soup-contains("Status")) .value' }
+  translators: { css: '.info-row:has(.label:-soup-contains("Translator")) .value', all: true }
 
 toc:
   request:

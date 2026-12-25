@@ -31,6 +31,7 @@ novel:
   authors:
     css: "p.booktag"
     pipe: [{ regex: { pattern: "^\\s*(\\S+)" } }]
+  status: { css: ".booktag .red", all: true }
 
 toc:
   request:

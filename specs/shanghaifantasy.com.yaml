@@ -14,6 +14,7 @@ novel:
   # detail block beside it.
   authors: { regex: "Author:\\s*</span>\\s*([^<\\n]{1,60})" }
   synopsis: { css: "div.md\\:max-w-3xl.mt-5" }
+  translators: { css: 'span:-soup-contains("Translator") + a' }
 
 toc:
   request:

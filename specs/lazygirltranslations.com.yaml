@@ -8,6 +8,8 @@ novel:
   tags: { css: "div.sertogenre a[href*='/genre/']", all: true }
   # The document title appends the site's name, and the metadata chain would record it.
   title: { css: "h1.entry-title" }
+  status: { css: ".sertostat span" }
+  alt_titles: { css: ".alter" }
 
 toc:
   # An eplister list, as the mangastream family uses, but this deployment's rows sit under the

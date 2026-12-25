@@ -5,6 +5,8 @@ language: en
 novel:
   title: { css: "h1" }
   authors: { css: "a[href^='/authors/']" }
+  status: { css: 'strong:-soup-contains("Status") + span' }
+  translators: { css: 'a[href*="/translators/"]', all: true }
 
 toc:
   request:

@@ -6,6 +6,7 @@ novel:
   tags: { css: "a[href*='/genre/']:not([href$='/genre/']), a[href*='/tag/']", all: true }
   # Every page is titled 'Baca Novel <name> Bahasa Indonesia - Indowebnovel'.
   title: { css: "div.series-title h2" }
+  status: { css: ".series-infoz .status" }
 
 toc:
   request:

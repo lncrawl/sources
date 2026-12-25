@@ -22,6 +22,7 @@ novel:
   authors: { css: "a[href*='/novel?author=']", all: true }
   tags: { css: "a[href*='/novel?genre=']", all: true }
   synopsis: { css: "div.description" }
+  status: { css: 'dt:-soup-contains("Current status") + dd' }
 
 toc:
   request:

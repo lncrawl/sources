@@ -5,6 +5,7 @@ language: zh
 novel:
   title: { css: "h1", pipe: [text, trim, { strip_prefix: "《" }, { strip_suffix: "》" }] }
   authors: { css: "span.author > a" }
+  status: { css: 'td:-soup-contains("連載狀態") + td' }
 
 toc:
   request: { page: novel }

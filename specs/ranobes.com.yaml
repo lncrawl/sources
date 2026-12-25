@@ -29,6 +29,7 @@ novel:
     all: true
   authors: { css: "a[href*='/tags/authors/']", all: true }
   synopsis: { css: "div.moreless__full" }
+  status: { css: 'a[href*="/status-end/"]' }
 
 toc:
   request:

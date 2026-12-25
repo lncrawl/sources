@@ -5,6 +5,7 @@ language: en
 novel:
   title: { css: "h1" }
   authors: { css: "dl.mt-2 > dd" }
+  status: { css: ".badge.bg-info" }
 
 toc:
   request: { page: novel }

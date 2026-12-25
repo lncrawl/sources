@@ -29,6 +29,9 @@ novel:
   # Two spellings across the family: a tag list at the bottom on some, a genre block on others.
   tags: { css: ".bottom.tags a[href*='/tag/'], div.sertogenre a", all: true }
   synopsis: { css: .entry-content }
+  status:
+    css: '.sertostat span, .spe span:has(b:-soup-contains("Status")), .spe span:has(b:-soup-contains("Durum"))'
+  alt_titles: { css: ".alter, .alternative", pipe: [split_titles] }
 
 toc:
   request:
@@ -43,6 +46,14 @@ toc:
       url: { css: a, attr: href }
 
 pipes:
+  # Sites put every title in one line, with whichever separator they like.
+  split_titles:
+    - reject: '(?i)^\s*(n/?a|updating|none|-)?\s*$'
+    - replace: { pattern: '\s*[;,|/]\s+|\s*[;|]', with: "\n" }
+    - split: "\n"
+    - trim
+    - drop_empty
+    - unique
   clean_body:
     # The theme prints the chapter heading inside the body, and which element it uses varies:
     # h3 on some deployments, h2 on others. Prose does not use headings, so all three go.

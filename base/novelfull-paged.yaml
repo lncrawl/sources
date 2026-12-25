@@ -21,6 +21,8 @@ novel:
   cover: { css: ".m-imgtxt .pic img", attr: [data-src, src] }
   authors: { css: ".m-imgtxt a[href*='/author/']", all: true }
   tags: { css: ".m-imgtxt a[href*='/genre/']", all: true }
+  status: { css: '.m-imgtxt .item:has([title="Status"]) .right' }
+  alt_titles: { css: '.m-imgtxt .item:has([title="Alternative names"]) .right' }
   synopsis: { css: "#novel-summary-inner" }
 
 toc:

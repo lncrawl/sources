@@ -19,6 +19,7 @@ novel:
   authors: { css: ".author span[itemprop=author]", all: true }
   tags: { css: ".categories a", all: true }
   synopsis: { css: ".summary .content" }
+  status: { css: '.header-stats span:has(small:-soup-contains("Status")) strong' }
 
 toc:
   request:

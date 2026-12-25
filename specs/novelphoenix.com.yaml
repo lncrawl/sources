@@ -18,6 +18,7 @@ novel:
   title: { css: "h1.novel-title" }
   cover: { css: ".novel-cover img, .book img", attr: [data-src, src] }
   synopsis: { css: ".summary" }
+  status: { css: '.header-stats span:has(small:-soup-contains("Status")) strong' }
 
 toc:
   request:

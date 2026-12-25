@@ -5,6 +5,7 @@ language: en
 novel:
   title: { css: "h1.bn-series-title" }
   authors: { css: ".bn-series-author", pipe: [text, { strip_prefix: "by " }, trim] }
+  status: { css: ".bn-series-status-card--publication .bn-series-status-value" }
 
 toc:
   request: { page: novel }

@@ -20,6 +20,8 @@ novel:
   tags: { css: "a[href*='/browse?genres=']", all: true }
   # The whole block's text, not its anchors: this site writes the author as plain text.
   authors: { css: ".author-content" }
+  status: { css: 'span:-soup-contains("Status") + span' }
+  translators: { css: 'span:-soup-contains("Translator") + span' }
 
 toc:
   request:

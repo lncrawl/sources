@@ -22,6 +22,8 @@ novel:
   # nothing is declared and the metadata chain fills what the page happens to publish.
   tags: { css: ".series-gernes a", all: true }
   synopsis: { css: ".summary-content" }
+  status: { css: '.info-name:-soup-contains("Tình trạng") + .info-value' }
+  translators: { css: ".fantrans-value a" }
 
 toc:
   request:

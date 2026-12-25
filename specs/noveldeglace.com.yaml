@@ -6,6 +6,8 @@ novel:
   tags: { css: "a[href*='/genre/']", all: true }
   # The document title appends the site name.
   title: { css: "h1.entry-title" }
+  status: { css: 'strong:-soup-contains("Statut") + span' }
+  alt_titles: { css: 'strong:-soup-contains("Autres Noms") + ul li', all: true }
 
 toc:
   request:

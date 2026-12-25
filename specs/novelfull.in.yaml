@@ -11,6 +11,7 @@ novel:
   tags: { css: "div.meta-row a[href]", all: true }
   title:
     css: "h1"
+  status: { css: ".status-row .status-badge" }
 
 toc:
   request:

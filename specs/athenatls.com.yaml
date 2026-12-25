@@ -5,6 +5,7 @@ language: en
 novel:
   title: { css: "h1" }
   authors: { css: "dt:-soup-contains('Story') + dd" }
+  translators: { css: 'a[href*="/profile/?user="]' }
 
 toc:
   request: { page: novel }

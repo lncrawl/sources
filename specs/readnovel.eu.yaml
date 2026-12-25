@@ -16,6 +16,7 @@ novel:
   tags: { css: "a.rounded-full[href^='/category/']", all: true }
   # The JSON-LD holds the whole synopsis; the description tag is the site's own sales line.
   synopsis: { css: "section:has(> h2:-soup-contains('Synopsis')) p", all: true, pipe: [lines_to_html] }
+  status: { css: 'dt:-soup-contains("Status") + dd' }
 
 toc:
   request:

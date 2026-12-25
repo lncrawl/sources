@@ -5,6 +5,8 @@ language: en
 novel:
   title: { css: "h1" }
   synopsis: { css: ".synopsis" }
+  status: { css: 'span:-soup-contains("Status:") + span' }
+  translators: { css: ".jt-tr-byline strong", all: true }
 
 toc:
   request: { page: novel }

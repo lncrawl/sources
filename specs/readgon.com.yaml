@@ -4,6 +4,7 @@ language: en
 
 novel:
   authors: { css: "a[href*='/author/']" }
+  status: { css: ".wn-story-panel__status-badge" }
 
 toc:
   request: { page: novel }

@@ -21,6 +21,10 @@ novel:
   authors: { css: ".info a[href*='/tac-gia/']", all: true }
   tags: { css: ".info a[href*='/the-loai/']", all: true }
   synopsis: { css: ".desc-text" }
+  status:
+    css: 'h3:-soup-contains("Trạng thái") + span'
+    # What the site writes for a finished novel.
+    pipe: [trim, { replace: { pattern: "^Full$", with: completed } }]
 
 toc:
   request:

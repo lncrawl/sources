@@ -10,6 +10,7 @@ hooks:
 novel:
   title: { css: "main h1" }
   authors: { css: 'script[type="application/ld+json"]', json: "author.name" }
+  alt_titles: { css: 'span:-soup-contains("Associated Name") + span' }
 
 toc:
   request:

@@ -27,6 +27,7 @@ novel:
   # The label and the name are separated by a link, so the name is the anchor rather than the
   # text after the colon.
   authors: { css: "div.bK_C a[href*='/channel/']", all: true }
+  status: { css: ".novel_status" }
 
 toc:
   request:

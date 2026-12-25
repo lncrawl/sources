@@ -26,6 +26,7 @@ novel:
     attr: style
     pipe: [{ regex: { pattern: "url\\(['\"]?(.+?)['\"]?\\)" } }]
   synopsis: { css: ".noveils-current-synopsis p", all: true, pipe: [{ reject: { pattern: "^_+$" } }, lines_to_html] }
+  status: { css: ".noveils-current-status" }
 
 toc:
   request:

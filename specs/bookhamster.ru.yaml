@@ -10,6 +10,7 @@ novel:
     pipe: [trim, { reject: "Не указан" }]
   synopsis:
     css: "div.descr-ranobe"
+  translators: { css: '.data-ranobe:has(b:-soup-contains("Переводчик")) .data-value a', all: true }
 
 toc:
   request:

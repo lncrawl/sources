@@ -3,6 +3,7 @@ base_url: https://www.royalroad.com/
 
 novel:
   tags: { css: "span.tags a", all: true }
+  status: { css: ".fiction-info span.label-default", all: true }
 
 toc:
   request:

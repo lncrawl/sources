@@ -27,6 +27,10 @@ novel:
   authors: { css: ".author-content a", all: true }
   tags: { css: ".genres-content a", all: true }
   synopsis: { css: ".description-summary" }
+  status: { css: ".post-status .summary-content", all: true }
+  alt_titles:
+    css: '.post-content_item:has(h5:-soup-contains("Alternative")) .summary-content'
+    pipe: [split_titles]
 
 toc:
   request:
@@ -52,6 +56,14 @@ toc:
       url: { attr: href }
 
 pipes:
+  # Sites put every title in one line, with whichever separator they like.
+  split_titles:
+    - reject: '(?i)^\s*(n/?a|updating|none|-)?\s*$'
+    - replace: { pattern: '\s*[;,|/]\s+|\s*[;|]', with: "\n" }
+    - split: "\n"
+    - trim
+    - drop_empty
+    - unique
   clean_body:
     # The heading the body repeats is an h3 on some deployments and an h1 on others, and prose
     # does not use headings, so all three go. Not `drop_leading`: only `p` counts as a block

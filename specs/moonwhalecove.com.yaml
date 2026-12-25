@@ -2,7 +2,8 @@ spec: 1
 base_url: https://moonwhalecove.com/
 language: en
 
-novel: {}
+novel:
+  status: { css: 'dt:-soup-contains("Status") + dd' }
 
 toc:
   request: { page: novel }

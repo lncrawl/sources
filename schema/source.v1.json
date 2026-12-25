@@ -397,6 +397,18 @@
       "additionalProperties": false,
       "description": "The novel's own metadata.",
       "properties": {
+        "alt_titles": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Extractor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Other titles of the novel, such as the original one."
+        },
         "authors": {
           "anyOf": [
             {
@@ -445,6 +457,18 @@
           "default": null,
           "description": "Defaults to a GET of the novel URL."
         },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Extractor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether the novel is ongoing, completed, on hiatus or cancelled, in the words of the site."
+        },
         "synopsis": {
           "anyOf": [
             {
@@ -480,6 +504,18 @@
           ],
           "default": null,
           "description": "The novel title."
+        },
+        "translators": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Extractor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The translators' names."
         }
       },
       "title": "NovelStage",
@@ -1601,6 +1637,9 @@
                 "login": {
                   "type": "string"
                 },
+                "novel.alt_titles": {
+                  "type": "string"
+                },
                 "novel.authors": {
                   "type": "string"
                 },
@@ -1613,6 +1652,9 @@
                 "novel.request": {
                   "type": "string"
                 },
+                "novel.status": {
+                  "type": "string"
+                },
                 "novel.synopsis": {
                   "type": "string"
                 },
@@ -1620,6 +1662,9 @@
                   "type": "string"
                 },
                 "novel.title": {
+                  "type": "string"
+                },
+                "novel.translators": {
                   "type": "string"
                 },
                 "search.items": {
@@ -1774,7 +1819,7 @@
   ],
   "title": "Source definition",
   "type": "object",
-  "x-generator": "lncrawl-sourcelib==0.4.3",
+  "x-generator": "lncrawl-sourcelib==0.5.0",
   "x-templates": {
     "fields": [
       "item"

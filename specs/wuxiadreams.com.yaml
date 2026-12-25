@@ -5,6 +5,7 @@ language: en
 novel:
   authors: { css: "a[href^='/author/'] > span:first-child", all: true }
   title: { css: "h1" }
+  status: { css: 'span:-soup-contains("Status") + span' }
 
 toc:
   request: { page: novel }

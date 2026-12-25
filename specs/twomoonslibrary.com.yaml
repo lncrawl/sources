@@ -5,6 +5,7 @@ language: en
 novel:
   title: { css: "h1" }
   authors: { css: "a[href*='/author/']" }
+  status: { css: ".story__status" }
 
 toc:
   request: { page: novel }

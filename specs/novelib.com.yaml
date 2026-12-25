@@ -5,6 +5,7 @@ language: en
 novel:
   title: { css: "h1" }
   authors: { css: "div.story-author-meta" }
+  status: { css: ".story-status-badge" }
 
 toc:
   request: { page: novel }

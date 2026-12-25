@@ -6,6 +6,7 @@ language: en
 
 novel:
   title: { css: "h1[class*='book-info_title']" }
+  status: { css: '[class*="book-info_feature-item"]', all: true }
 
 toc:
   request:

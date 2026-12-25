@@ -5,6 +5,7 @@ language: en
 novel:
   title: { css: "h1.wn-title" }
   authors: { regex: "(?i)Authors?(?:\\s|&nbsp;|<[^>]+>|[:：])*([^<\\n]{1,80})" }
+  status: { css: ".wn-status-pill" }
 
 toc:
   request: { page: novel }

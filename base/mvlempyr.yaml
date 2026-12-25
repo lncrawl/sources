@@ -20,6 +20,7 @@ novel:
   # in the site's genre menu as well. The inner element under `.novelpage` is what belongs to
   # this novel and appears once.
   tags: { css: "a.g-t-link.novelpage div.genre-tags", all: true }
+  status: { css: .novelstatustextlarge }
 
 toc:
   request:

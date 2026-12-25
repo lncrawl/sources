@@ -20,6 +20,7 @@ novel:
     fallback:
       - { css: 'meta[property="og:image"]', attr: content }
   tags: { css: "a.tag-pill._taxonomy-genre", all: true }
+  status: { css: ".story__status" }
 
 toc:
   request:
