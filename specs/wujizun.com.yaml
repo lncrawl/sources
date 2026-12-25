@@ -5,8 +5,8 @@ base_url: https://wujizun.com/
 novel:
   # Every category link on the page is the site's own menu.
   tags: { const: [] }
-  synopsis:
-    css: ".entry-content"
+  # The chapter list shares the block, so a paragraph that links anywhere is left out.
+  synopsis: { css: ".entry-content p:not(:has(a))", all: true, pipe: [lines_to_html] }
 
 toc:
   items:
@@ -16,6 +16,8 @@ toc:
 chapter:
   body:
     pipe:
-      # An early chapter answers with a notice to back the site on Patreon in the body's place.
+      - strip_matching: { pattern: "^\\W*(Previous Chapter|Table of Contents|Next Chapter)\\b", tags: [p] }
+      - strip_css: ["[class*='patreon_button']"]
       - paragraphs
+      # An early chapter answers with a notice to back the site on Patreon in the body's place.
       - { reject: { pattern: "only for my backers at Patreon" } }

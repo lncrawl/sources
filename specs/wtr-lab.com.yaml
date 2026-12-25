@@ -21,6 +21,18 @@ vars:
     css: "script#__NEXT_DATA__"
     json: "props.pageProps.serie.serie_data.chapter_count"
 
+search:
+  request:
+    post: "{origin}/api/search"
+    payload: { text: "{query}" }
+  json: "data"
+  fields:
+    title: { json: "data.title" }
+    raw_id: { json: raw_id }
+    slug: { json: slug }
+    url: "{origin}/en/novel/{item.raw_id}/{item.slug}"
+    info: { json: "data.author" }
+
 novel:
   # The site keeps its own English title and synopsis even where it will not translate the body.
   title: { css: "script#__NEXT_DATA__", json: "props.pageProps.serie.serie_data.data.title" }
