@@ -23,9 +23,14 @@ toc:
   request:
     get: "{novel_url}/chapters"
     paginate:
-      # The pager prints a window, an ellipsis and then the last page, so the highest number on it
-      # is the total whichever page it is read from.
-      last: { css: "a.page-link", all: true, pipe: [max] }
+      # The range picker has one option per page.
+      last:
+        css: "select[aria-label='Chapter range'] option"
+        attr: value
+        all: true
+        pipe: [{ regex: 'page=(\d+)' }, max]
+        fallback:
+          - { css: "a.page-link", attr: text, all: true, pipe: [max] }
       url: "{novel_url}/chapters?page={page}"
   items:
     # Scoped to the list. The page's header also links the newest chapter, which would otherwise
@@ -39,7 +44,9 @@ toc:
 
 chapter:
   body:
-    css: ".d-chapter-content"
+    css: "#content"
+    fallback:
+      - { css: ".d-chapter-content" }
     pipe:
       - strip_tags: [script, style, ins]
       # Ad slots, the reader's own "restore scroll position" control and a share box, all siblings

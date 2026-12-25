@@ -2,6 +2,7 @@ spec: 1
 base_url: https://noveldeglace.com/
 
 novel:
+  authors: { css: ".line_roman:-soup-contains('Auteur')", pipe: [{ regex: 'Auteur[^:]*:\s*(.+)' }, trim] }
   tags: { css: "a[href*='/genre/']", all: true }
   # The document title appends the site name.
   title: { css: "h1.entry-title" }

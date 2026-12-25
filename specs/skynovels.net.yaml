@@ -14,9 +14,18 @@ vars:
   # in that order, and answers 404 for the name alone.
   cover_file: { on: novel, json: "novel.0.image" }
 
-# No search stage. `/api/novels` is the home page's selection, not an index: it answers with twenty
-# novels however it is called, `limit` caps at a hundred, and the novel measured here is in neither.
-# A search that cannot see most of the catalogue is worse than none.
+search:
+  request:
+    # A hundred rows is the most it gives, whatever `limit` asks for.
+    get: "https://api.skynovels.net/api/novels?limit=100&q={query|urlencode}"
+  json: novels
+  fields:
+    title: { json: nvl_title }
+    # Not `id`, for the reason given under `toc`.
+    novel_id: { json: id }
+    slug: { json: nvl_name }
+    url: "{origin}/novelas/{item.novel_id}/{item.slug}"
+    info: { json: nvl_writer }
 
 novel:
   request:

@@ -2,6 +2,12 @@ spec: 1
 base_url: https://bookhamster.ru/
 
 novel:
+  # The document title appends the site name.
+  title: { css: "h1.entry-title" }
+  cover: { css: ".img-ranobe img", attr: src }
+  authors:
+    css: ".data-ranobe:has(.dashicons-admin-users) .data-value"
+    pipe: [trim, { reject: "Не указан" }]
   synopsis:
     css: "div.descr-ranobe"
 
@@ -9,7 +15,9 @@ toc:
   request:
     get: "{novel_url}"
   items:
-    css: ".menu-ranobe a"
+    # Newest first. A chapter still on sale links to the site's wallet instead of to itself.
+    css: ".menu-ranobe a:not([href*='/koshelek/'])"
+    reverse: true
     fields:
       title: {}
       url: { attr: href }

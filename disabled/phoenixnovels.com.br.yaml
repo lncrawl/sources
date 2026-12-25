@@ -1,6 +1,7 @@
 spec: 1
 extends: base/wordpress.yaml
 base_url: https://phoenixnovels.com.br/
+disabled: "Copy protected. A visitor gets every chapter as pictures of the text under a watermark, with a capture blocker, so there is no text to read. Seen 2026-12-25."
 
 search:
   request:

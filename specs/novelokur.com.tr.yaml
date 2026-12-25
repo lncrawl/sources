@@ -12,9 +12,11 @@ toc:
   request:
     get: "{novel_url}"
   items:
-    css: "a[href*='/chapter/']"
+    # Newest first, and a locked chapter has to be bought.
+    css: "#chapter-list a.chapter-item:not(.locked)"
+    reverse: true
     fields:
-      title: {}
+      title: { css: .chapter-title }
       url: { attr: href }
 
 chapter:

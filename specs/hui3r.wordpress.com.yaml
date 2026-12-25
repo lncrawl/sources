@@ -1,3 +1,8 @@
 spec: 1
 extends: base/wp-blog.yaml
 base_url: https://hui3r.wordpress.com/
+
+toc:
+  items:
+    # A chapter is a dated post. The list opens with a link to the original on another site.
+    css: ".single-entry-content li a[href*='hui3r.wordpress.com/20']"

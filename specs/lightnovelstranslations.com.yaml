@@ -3,15 +3,20 @@ base_url: https://lightnovelstranslations.com/
 
 novel:
   authors:
-    css: 'a[href*="/author/"]'
-    all: true
+    css: ".entry-content > p:-soup-contains('Author:')"
+    pipe: [{ strip_prefix: "Author:" }, trim]
   cover:
     css: ".novel-image img"
     attr: [content, data-src, src]
 
 toc:
   request:
-    get: "{novel_url}"
+    get: "{novel_url}?tab=table_contents"
+    paginate:
+      # A page holds the chapters of one volume, the one that is expanded.
+      next:
+        css: 'section.lnt-volume:has(a[aria-expanded="true"]) + section.lnt-volume a.lnt-volume-link'
+        attr: href
   items:
     css: ".novel_list_chapter_content li.unlock a"
     fields:

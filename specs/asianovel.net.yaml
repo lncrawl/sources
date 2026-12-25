@@ -1,3 +1,6 @@
 spec: 1
 extends: base/fictioneer.yaml
 base_url: https://www.asianovel.net/
+
+novel:
+  authors: { css: ".story__identity-meta a.author", all: true }

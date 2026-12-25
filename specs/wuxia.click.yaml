@@ -6,6 +6,17 @@ base_url: https://wuxia.click/
 vars:
   slug: { on: url, regex: "/novel/([^/?#]+)" }
 
+search:
+  request: { get: "{origin}/search/{query|urlencode}" }
+  script: "script#__NEXT_DATA__"
+  json: props.pageProps.result.items
+  fields:
+    title: { json: title }
+    slug: { json: slug }
+    latest: { json: latestChapterNumber }
+    url: "{origin}/novel/{item.slug}"
+    info: "Latest: {item.latest}"
+
 novel:
   # The page's own metadata is marketing copy, "Renegade Immortal - Read Wuxia Novels at
   # WuxiaClick", so every field is declared rather than left to it.

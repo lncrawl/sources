@@ -1,21 +1,15 @@
 spec: 1
+extends: base/wp-blog.yaml
 base_url: https://oniichanyamete.moe/
 
 novel:
-  synopsis:
-    css: ".entry-content"
   title:
     css: "h1.entry-title"
 
 toc:
-  request:
-    get: "{novel_url}"
   items:
-    css: "a[href]"
-    fields:
-      title: {}
-      url: { attr: href }
-
-chapter:
-  body:
-    css: ".entry-content"
+    # A chapter is a dated post, some of them on the blog's old address. The rest of the links are
+    # credits, other translations and pictures.
+    css: >-
+      .entry-content a:is([href*='oniichanyamete.moe/20'],
+      [href*='oniichanyamete.wordpress.com/20']):not([href*='/wp-content/'], [href*='?share='])
