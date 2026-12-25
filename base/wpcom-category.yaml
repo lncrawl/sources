@@ -1,0 +1,30 @@
+# wpcategory for a blog hosted by WordPress.com, on its own domain or not.
+#
+# These do not answer on `/wp-json`. The same API is served centrally, addressed by the blog's host.
+spec: 1
+extends: base/wpcategory.yaml
+
+vars:
+  site:
+    on: url
+    regex: "^https?://([^/?#]+)"
+  # A search has no novel URL to read the host from, and nothing turns an origin into a host.
+  search_site:
+    on: { get: "{origin}/" }
+    css: 'link[type="application/rss+xml"]'
+    attr: href
+    pipe: [{ regex: { pattern: "^https?://([^/?#]+)" } }]
+
+search:
+  request:
+    get: "https://public-api.wordpress.com/wp/v2/sites/{vars.search_site}/categories?search={query|urlencode}&per_page=20&_fields=id,name,slug,count,parent,link"
+
+novel:
+  request:
+    get: "https://public-api.wordpress.com/wp/v2/sites/{vars.site}/categories?slug={vars.slug}&_fields=id,name,count,description"
+
+toc:
+  request:
+    get: "https://public-api.wordpress.com/wp/v2/sites/{vars.site}/posts?categories={vars.category_id}&per_page=100&page=1&orderby=date&order=asc&_fields=link,title,content.protected"
+    paginate:
+      url: "https://public-api.wordpress.com/wp/v2/sites/{vars.site}/posts?categories={vars.category_id}&per_page=100&page={page}&orderby=date&order=asc&_fields=link,title,content.protected"

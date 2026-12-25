@@ -28,7 +28,10 @@ toc:
   items:
     # Scoped to the chapters tab: the theme repeats a "latest chapters" strip elsewhere on the page
     # and a looser selector takes those rows twice.
-    css: "section.story__chapters li.chapter-group__list-item > a[href]"
+    #
+    # `_password` is the theme's own mark for a chapter kept for supporters. Its page answers with
+    # a form, which would be saved as the text.
+    css: "section.story__chapters li.chapter-group__list-item:not(._password) > a[href]"
     fields:
       title: {}
       url: { attr: href }
