@@ -66,6 +66,9 @@ jobs:
             --manifest dist/manifest.json \
             --release "${{ steps.ref.outputs.name }}" \
             -o dist/index.html
+          # Everything an app downloads, in one file. App builds carry it, so that a new install
+          # has its sources before it has been online.
+          (cd dist && zip -qr sources.zip manifest.json VERSION specs base hooks)
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
