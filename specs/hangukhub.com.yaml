@@ -1,0 +1,32 @@
+spec: 1
+base_url: https://hangukhub.com/
+language: en
+
+vars:
+  slug: { on: url, regex: "/series/([^/?#]+)" }
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "p:-soup-contains('by ') > span.font-medium" }
+
+toc:
+  request:
+    get: "{origin}/series/{vars.slug}/chapters?sortOrder=desc&page=1"
+    paginate:
+      while: has_items
+      url: "{origin}/series/{vars.slug}/chapters?sortOrder=desc&page={page}"
+  items:
+    css: "a[href*='/chapter-']:has(span.truncate)"
+    reverse: true
+    fields:
+      title: { css: null, pipe: [text, { replace: { pattern: "^(Ch\\.\\s*[\\d.]+?)(?=[A-Z\"\u201c\u2018])", with: "\\1 " } }, trim] }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "div.content-rendered"
+    pipe:
+      - strip_css: ["h3:first-of-type"]
+      - strip_matching: { pattern: '(?i)^TL:\s*Hanguk|^Advertisements?$|^Join our Discord|^https://discord', tags: [p, div] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

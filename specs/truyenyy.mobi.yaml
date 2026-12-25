@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://truyenyy.mobi/
+language: vi
+
+novel:
+  title: { css: "h1, h3.title" }
+  authors: { css: "a[href*='tac-gia/'] > span[itemprop='name']" }
+
+
+toc:
+  request:
+    page: novel
+    paginate:
+      last: { css: "a[href*='trang=']:-soup-contains('Last')", attr: href, pipe: [{ regex: { pattern: "trang=(\\d+)" } }] }
+      url: "{novel_url}?trang={page}"
+  items:
+    css: "#list-chapter .list-chapter a[href]"
+    fields:
+      title: { pipe: [text, trim] }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#chapter-c" }

@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://pienovels.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a[href*='/chapters/']:not(:has(.paid-span)):has(li)"
+    reverse: true
+    fields:
+      title: { css: "p" }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#chapterText"
+    pipe:
+      - strip_matching: { pattern: '(?i)NHV Novels|^Read Now|^Recommended Novel|^Not interested|see this next!|^Read : ', tags: [p, div, a, button, h3, h4] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

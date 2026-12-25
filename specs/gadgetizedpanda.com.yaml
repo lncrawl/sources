@@ -1,0 +1,4 @@
+# An older address of gadgetizedpanda.net, which now redirects there.
+spec: 1
+extends: specs/gadgetizedpanda.net.yaml
+base_url: https://gadgetizedpanda.com/

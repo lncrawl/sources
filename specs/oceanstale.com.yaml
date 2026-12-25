@@ -1,0 +1,20 @@
+spec: 1
+base_url: https://oceanstale.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request:
+    get: "{novel_url}"
+    paginate:
+      next: { css: "#novel-toc a[title='Next page']", attr: href }
+  items:
+    css: "#novel-toc-list .chapter-item-improved > a[href]"
+    fields:
+      title: { css: "h4" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.protected-content" }

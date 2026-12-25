@@ -1,0 +1,36 @@
+# Moonlight Tea Time. The list comes from the site's own data; the text sits in the page's script.
+spec: 1
+base_url: https://moonlightteatime.com/
+language: en
+
+hooks:
+  chapter.body: hooks/shared/next_flight.py
+
+vars:
+  slug: { on: url, regex: "/novel/([^/?#]+)" }
+
+novel:
+  request:
+    get: "https://moonlight-teatime-production.up.railway.app/api/novels/{vars.slug}"
+  title: { json: novel.title }
+  cover: { json: novel.cover_url }
+  authors: { json: novel.author }
+  synopsis: { json: novel.synopsis }
+
+toc:
+  request:
+    get: "https://moonlight-teatime-production.up.railway.app/api/novels/{vars.slug}/chapters"
+  items:
+    json: chapters
+    reverse: true
+    require: [free]
+    fields:
+      number: { json: chapter_number }
+      name: { json: title }
+      # Chapters with a coin price show a purchase box instead of the text.
+      free: { json: coin_price, pipe: [{ regex: { pattern: "^(0)$" } }] }
+      title: "Chapter {item.number}: {item.name}"
+      url: "{origin}/novel/{vars.slug}/chapter-{item.number}"
+
+chapter:
+  body: { css: "main", pipe: [text] }

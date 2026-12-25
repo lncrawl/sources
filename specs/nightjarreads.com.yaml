@@ -1,0 +1,28 @@
+spec: 1
+base_url: https://nightjarreads.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "dt:-soup-contains('Author') + dd" }
+
+toc:
+  request:
+    page: novel
+    paginate:
+      last: { css: "a[aria-label^='Free page']", attr: aria-label, all: true, pipe: [{ regex: { pattern: "(\\d+)" } }, max] }
+      url: "{novel_url}?page={page}"
+  items:
+    # Recently unlocked chapters are listed a second time, on every page.
+    css: "a.nj-row[href*='/novel/']:not(:-soup-contains('Unlocked'))"
+    fields:
+      title: { css: "span.block" }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#main > article"
+    pipe:
+      - strip_matching: { pattern: '(?i)^Advance chapters at Nightjar', tags: [p, div] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

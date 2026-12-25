@@ -1,0 +1,4 @@
+# An older address of dreamsofjianghu.ca, which now redirects there.
+spec: 1
+extends: specs/dreamsofjianghu.ca.yaml
+base_url: https://wwyxhqc.wordpress.com/

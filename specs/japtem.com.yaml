@@ -1,0 +1,28 @@
+spec: 1
+base_url: https://japtem.com/
+language: en
+
+novel:
+  title: { css: "h1", pipe: [text, { strip_prefix: "[JP] " }, trim] }
+
+toc:
+  request:
+    page: novel
+    paginate:
+      last: { css: ".pagination a.inactive, .pagination a", all: true, pipe: [{ regex: { pattern: "^(\\d+)$" } }, max] }
+      url: "{novel_url}page/{page}/"
+  items:
+    css: "h2.entry-title a, h2 a[href*='japtem.com/']"
+    reverse: true
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "div.post-content"
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching: { pattern: '(?i)^This chapter was brought to you by|^<< previous|^previous chapter|next chapter >>$', tags: [p] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

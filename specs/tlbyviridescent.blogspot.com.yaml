@@ -1,0 +1,11 @@
+extends: base/blogger.yaml
+spec: 1
+base_url: https://tlbyviridescent.blogspot.com/
+language: en
+
+chapter:
+  body:
+    pipe:
+      - strip_matching: { pattern: '(?i)^\W*(?:(?:previous|prev|next|contents|toc|table of contents|first|last|chapters?|track|story|series info)\b\W*)+$', tags: [p, div] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

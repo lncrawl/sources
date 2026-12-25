@@ -1,0 +1,11 @@
+extends: base/blogger.yaml
+spec: 1
+base_url: https://bella-novels.blogspot.com/
+language: en
+
+chapter:
+  body:
+    pipe:
+      - strip_matching: { pattern: '(?i)^\W*(?:(?:previous|prev|next|contents|toc|table of contents|first|last|chapters?|track|story|series info)\b\W*)+$|Join Bella Novels|^receive an email|Bella Novels Discord|over to my Patreon|instant access to up to', tags: [p] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

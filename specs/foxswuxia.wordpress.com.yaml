@@ -1,0 +1,10 @@
+extends: base/wp-blog.yaml
+spec: 1
+base_url: https://foxswuxia.wordpress.com/
+language: en
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - clean_body

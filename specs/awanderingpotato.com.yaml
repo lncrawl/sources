@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://awanderingpotato.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: ".entry-content a[href*='awanderingpotato.com/20']:not([href='{novel_url}'])"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "div.entry-content"
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching: { pattern: '(?i)^\W*(?:(?:previous|prev|next|contents|toc|table of contents|first|last|chapters?|track|story|series info)\b\W*)+$', tags: [p] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

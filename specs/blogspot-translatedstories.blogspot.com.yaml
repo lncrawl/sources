@@ -1,0 +1,11 @@
+extends: base/blogger.yaml
+spec: 1
+base_url: https://blogspot-translatedstories.blogspot.com/
+language: en
+
+chapter:
+  body:
+    pipe:
+      - strip_matching: { pattern: '(?i)^Read at:|^\W*previous chapter\W*next chapter\W*$', tags: [p, div, span] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

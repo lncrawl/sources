@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://www.esjzone.cc/
+language: zh
+
+novel:
+  title: { css: "h2.text-normal" }
+  authors: { css: "li:has(> strong:-soup-contains(作者)) a" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "#chapterList a[href*='/forum/']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: ".forum-content" }

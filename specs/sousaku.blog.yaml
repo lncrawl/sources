@@ -1,0 +1,11 @@
+extends: base/wp-blog.yaml
+spec: 1
+base_url: https://sousaku.blog/
+language: en
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching: { pattern: '(?i)^If you enjoy the translations, you can support|^Disabling your ad blocker', tags: [p, i, em] }
+      - clean_body

@@ -1,0 +1,4 @@
+# An older address of piperpickups.wpcomstaging.com, which now redirects there.
+spec: 1
+extends: specs/piperpickups.wpcomstaging.com.yaml
+base_url: https://piperpickups.com/

@@ -1,0 +1,40 @@
+# CinderTL. The pages are built by a script, so everything is read from the site's own data.
+spec: 1
+base_url: https://www.cindertl.com/
+language: en
+
+vars:
+  slug: { on: url, regex: "/novels?/([^/?#]+)" }
+  novel_id: { on: novel, json: novel.id }
+
+novel:
+  request:
+    get: "{origin}/api/novels/{vars.slug}"
+  title: { json: novel.title }
+  cover: { json: novel.cover_image }
+  authors: { json: novel.author_name }
+  synopsis: { json: novel.synopsis, pipe: [parse_html, paragraphs] }
+
+toc:
+  request:
+    get: "{origin}/api/chapters/published/{vars.novel_id}"
+  items:
+    json: chapters
+    require: [free]
+    fields:
+      chapter_id: { json: id }
+      number: { json: chapter_number }
+      # A premium chapter answers with a login message, so only free ones are listed.
+      free: { json: is_premium, pipe: [{ regex: { pattern: "^(0)$" } }] }
+      title: { json: title }
+      url: "{origin}/read/{vars.slug}/{item.number}"
+
+chapter:
+  request:
+    get: "{origin}/api/chapters/content/{chapter.chapter_id}"
+  body:
+    json: content
+    pipe:
+      - parse_html
+      - { strip_matching: { pattern: "(?i)^\\(end of the chapter\\)$|^translator:\\s*cinder\\s*tl", tags: [p] } }
+      - paragraphs

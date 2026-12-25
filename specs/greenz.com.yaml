@@ -1,0 +1,51 @@
+# Greenz. The pages are built by a script, so everything is read from the site's own data.
+spec: 1
+base_url: https://greenz.com/
+language: en
+
+vars:
+  slug: { on: url, regex: "/novels?/([^/?#]+)" }
+  novel_id: { on: novel, json: data.id }
+
+search:
+  request:
+    get: "https://api.greenz.com/api/v1/novels?page=1&limit=20&search={query|urlencode}"
+  json: data.items
+  fields:
+    title: { json: name }
+    slug: { json: slug }
+    info: { json: author }
+    url: "{origin}/novels/{item.slug}"
+
+novel:
+  request:
+    get: "https://api.greenz.com/api/v1/novels/slug/{vars.slug}"
+  title: { json: data.name }
+  authors: { json: data.author }
+  synopsis: { json: data.description }
+
+toc:
+  request:
+    get: "https://api.greenz.com/api/v1/chapters?novelId={vars.novel_id}&page=1&limit=100"
+    paginate:
+      last: { json: data.meta.totalPages }
+      url: "https://api.greenz.com/api/v1/chapters?novelId={vars.novel_id}&page={page}&limit=100"
+  items:
+    json: data.items
+    sort_by: position
+    require: [free]
+    fields:
+      chapter_id: { json: id }
+      position: { json: position }
+      number: { json: chapterNumber }
+      name: { json: name }
+      slug: { json: slug }
+      # A premium chapter comes back without its text, so only free ones are listed.
+      free: { json: isPremium, pipe: [{ regex: { pattern: "(?i)^(false)$" } }] }
+      title: "Chapter {item.number}: {item.name}"
+      url: "{origin}/novels/{vars.slug}/{item.slug}"
+
+chapter:
+  request:
+    get: "https://api.greenz.com/api/v1/chapters/{chapter.chapter_id}"
+  body: { json: data.content }

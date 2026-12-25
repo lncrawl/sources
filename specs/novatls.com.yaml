@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://www.novatls.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.ch-row[href]:has(.ch-free)"
+    fields:
+      title: { css: ".ch-title" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.dark\\:text-white > main > article" }

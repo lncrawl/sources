@@ -1,0 +1,22 @@
+spec: 1
+base_url: https://kaystls.site/
+language: en
+
+novel:
+  title: { css: "h1.has-text-align-center.alignwide" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "nav a.wp-block-navigation-item__content[href*='/chapter-']:not([href*='{origin}/chapter-'])"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: ".wp-block-column:has(> p:nth-of-type(5))"
+    pipe:
+      - strip_matching: { pattern: '(?i)^If you enjoyed our translation|^We don.t use ads|^Become a Patron|^Thanks!!!$|^Previous chapter|\| TOC \|', tags: [p, div] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

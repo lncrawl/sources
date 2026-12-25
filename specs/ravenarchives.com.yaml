@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://ravenarchives.com/
+language: en
+
+novel:
+  title: { css: "h1:not(:-soup-contains('JavaScript'))" }
+
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.chapter-item[href][data-locked='false']"
+    fields:
+      title: { attr: data-title }
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.chapter-content" }

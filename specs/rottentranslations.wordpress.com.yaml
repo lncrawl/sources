@@ -1,0 +1,4 @@
+# An older address of rottentranslations.com, which now redirects there.
+spec: 1
+extends: specs/rottentranslations.com.yaml
+base_url: https://rottentranslations.wordpress.com/

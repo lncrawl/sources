@@ -1,0 +1,38 @@
+# Lunox Scans. The novel page carries only a dozen chapters, so the list comes from the site's data.
+spec: 1
+base_url: https://lunoxscans.com/
+language: en
+
+vars:
+  slug: { on: url, regex: "/series/novels/([^/?#]+)" }
+
+novel:
+  request:
+    get: "https://api.lunoxscans.com/series/{vars.slug}"
+  title: { json: title }
+  cover: { json: thumbnail }
+  authors: { json: author }
+  tags: { json: tags.*.name }
+  synopsis: { json: description }
+
+toc:
+  request:
+    get: "https://api.lunoxscans.com/chapter/all/{vars.slug}"
+  items:
+    json: "$"
+    reverse: true
+    require: [free]
+    fields:
+      slug: { json: chapter_slug }
+      # Chapters with a price show a purchase box instead of the text.
+      free: { json: price, pipe: [{ regex: { pattern: "^(0)$" } }] }
+      title: { json: chapter_name }
+      url: "{origin}/series/novels/{vars.slug}/{item.slug}/"
+
+chapter:
+  body:
+    css: "div.pt-6 > div"
+    pipe:
+      - strip_matching: { pattern: '(?i)^This chapter was translated by Lunox', tags: [p, div] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

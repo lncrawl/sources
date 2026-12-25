@@ -1,0 +1,43 @@
+# Novel Angel. The pages are built by a script, so everything is read from the site's own data.
+spec: 1
+base_url: https://novelangel.com/
+language: en
+
+vars:
+  slug: { on: url, regex: "/(?:novels?|books?)/([^/?#]+)" }
+
+search:
+  request:
+    get: "https://api.novelangel.com/api/v1/books?search={query|urlencode}&limit=20"
+  json: data
+  fields:
+    title: { json: title }
+    slug: { json: slug }
+    info: { json: status }
+    url: "{origin}/novel/{item.slug}"
+
+novel:
+  request:
+    get: "https://api.novelangel.com/api/v1/books/{vars.slug}"
+  title: { json: data.title }
+  cover: { json: data.bookImage }
+  authors: { json: data.author }
+  tags: { json: data.tags }
+  synopsis: { json: data.description }
+
+toc:
+  request: { page: novel }
+  items:
+    json: data.chapters
+    require: [open]
+    fields:
+      number: { json: chapterNo }
+      name: { json: title }
+      open: { json: isLocked, pipe: [{ regex: { pattern: "(?i)^(false)$" } }] }
+      title: "Chapter {item.number}: {item.name}"
+      url: "{origin}/novel/{vars.slug}/{item.number}"
+
+chapter:
+  request:
+    get: "https://api.novelangel.com/api/v1/books/{vars.slug}/chapters/{chapter.number}"
+  body: { json: data.chapter.content }

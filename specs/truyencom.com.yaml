@@ -1,0 +1,4 @@
+# An older address of wetruyen.com, which now redirects there.
+spec: 1
+extends: specs/wetruyen.com.yaml
+base_url: https://truyencom.com/

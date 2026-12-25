@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://razure.org/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.cn-chapter-row[href][data-premium='0']"
+    fields:
+      title: { css: ".cn-chapter-title" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#cr-prose-body" }

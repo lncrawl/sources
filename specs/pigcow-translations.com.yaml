@@ -1,0 +1,11 @@
+extends: base/wp-blog.yaml
+spec: 1
+base_url: https://pigcow-translations.com/
+language: en
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching: { pattern: '(?i)^\W*(?:(?:previous|prev|next|contents|toc|table of contents|first|last|chapters?|track|story|series info)\b\W*)+$', tags: [p] }
+      - clean_body

@@ -1,0 +1,30 @@
+spec: 1
+base_url: https://inoveltranslation.com/
+language: en
+
+vars:
+  novel_id: { on: url, regex: "/novels/([0-9a-f-]+)" }
+
+novel:
+  request:
+    get: "{origin}/api/novels/{vars.novel_id}"
+  title: { json: title }
+  cover: { json: cover.url }
+  authors: { json: author.name }
+  tags: { json: tags.*.name }
+
+toc:
+  request:
+    # A chapter with a tier is for supporters only, so the list asks for those without one.
+    get: "{origin}/api/chapters?where[novel][equals]={vars.novel_id}&where[tier][exists]=false&sort=chapter&depth=0&limit=0"
+  items:
+    json: docs
+    fields:
+      chapter_id: { json: id }
+      number: { json: chapter }
+      name: { json: title }
+      title: "Chapter {item.number}: {item.name}"
+      url: "{origin}/chapters/{item.chapter_id}"
+
+chapter:
+  body: { css: "section:has(> p:nth-of-type(3))" }

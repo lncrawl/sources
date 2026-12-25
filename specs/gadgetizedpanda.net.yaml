@@ -1,0 +1,11 @@
+extends: base/wpcategory.yaml
+spec: 1
+base_url: https://gadgetizedpanda.net/
+language: en
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching: { pattern: '(?i)gadgetizedpanda\.net|^Previous Chapters$|^Additionally, I am now accepting|joining my Ko-Fi|^Also check out my friend|^Donation for faster|^Kindly click on the green|^Buy the source material|^\W*(?:next|previous) chapter\W*$', tags: [p, strong, h2, h3, h4] }
+      - clean_body

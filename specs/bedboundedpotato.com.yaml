@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://bedboundedpotato.com/
+language: en
+
+novel:
+  title: { css: "h1.bn-series-title" }
+  authors: { css: ".bn-series-author", pipe: [text, { strip_prefix: "by " }, trim] }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "li:not(.is-locked) a.bn-chapter-list__title[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: ".bn-chapter-reader", pipe: [{ strip_css: ["button", "svg"] }, paragraphs] }

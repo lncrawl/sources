@@ -1,0 +1,27 @@
+spec: 1
+base_url: https://hangulplanet.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request:
+    page: novel
+    paginate:
+      while: has_items
+      url: "{novel_url}?cpage={page}"
+  items:
+    css: "a.flex[href*='/chapter-']:has(span.line-clamp-1)"
+    reverse: true
+    fields:
+      title: { css: "span.line-clamp-1" }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#main-content > article > div"
+    pipe:
+      - strip_matching: { pattern: '(?i)^TL\W+(?:ED)?\W*Miso|^Join our discord', tags: [p, div] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

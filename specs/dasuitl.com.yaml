@@ -1,0 +1,12 @@
+extends: base/wpcom-category.yaml
+spec: 1
+base_url: https://dasuitl.com/
+language: en
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching: { pattern: '(?i)^source$|^https?://\S+$|^\W*(?:next|toc|previous|\|)\W*(?:(?:next|toc|previous)\W*)*$', tags: [p, a, div, li] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

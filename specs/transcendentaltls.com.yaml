@@ -1,0 +1,36 @@
+# Transcendental TLs. The pages are built by a script, so everything is read from the site's data.
+spec: 1
+base_url: https://transcendentaltls.com/
+language: en
+
+vars:
+  tag: { on: url, regex: "novelTag=([^&#]+)" }
+
+novel:
+  request:
+    get: "{origin}/api/general/novelDetails?novelTag={vars.tag}"
+  title: { json: novel.name }
+  cover: { json: novel.coverImage }
+  authors: { json: novel.author }
+  tags: { json: novel.genres.*.name }
+  synopsis: { json: novel.description }
+
+toc:
+  request: { page: novel }
+  items:
+    json: chapters
+    reverse: true
+    require: [ready, open]
+    fields:
+      number: { json: chapterNumber }
+      name: { json: title }
+      # The list also carries chapters that are only scheduled, and ones that need a purchase.
+      ready: { json: status.type, pipe: [{ regex: { pattern: "^(PUBLISHED)$" } }] }
+      open: { json: isLocked, pipe: [{ regex: { pattern: "(?i)^(false)$" } }] }
+      title: "Chapter {item.number} {item.name}"
+      url: "{origin}/chapter?novelTag={vars.tag}&chapterNumber={item.number}"
+
+chapter:
+  request:
+    get: "{origin}/api/general/chapter?novelTag={vars.tag}&chapterNumber={chapter.number}"
+  body: { json: chapter.content.html }

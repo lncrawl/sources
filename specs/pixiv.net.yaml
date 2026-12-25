@@ -1,0 +1,46 @@
+# Pixiv novel series. The pages are built by a script, so everything is read from the site's data.
+spec: 1
+base_url: https://www.pixiv.net/
+language: ja
+
+vars:
+  series: { on: url, regex: "/novel/series/(\\d+)" }
+
+novel:
+  request:
+    get: "{origin}/ajax/novel/series/{vars.series}"
+  title: { json: body.title }
+  cover: { json: body.cover.urls.original }
+  authors: { json: body.userName }
+  tags: { json: body.tags }
+  synopsis: { json: body.caption }
+
+toc:
+  request:
+    get: "{origin}/ajax/novel/series_content/{vars.series}?limit=30&last_order=0&order_by=asc"
+    paginate:
+      first: 0
+      step: 30
+      while: has_items
+      url: "{origin}/ajax/novel/series_content/{vars.series}?limit=30&last_order={page}&order_by=asc"
+  items:
+    json: body.page.seriesContents
+    fields:
+      novel_id: { json: id }
+      title: { json: title }
+      url: "{origin}/novel/show.php?id={item.novel_id}"
+
+chapter:
+  request:
+    get: "{origin}/ajax/novel/{chapter.novel_id}"
+  # Plain text with the site's own marks: `[newpage]`, `[chapter:name]` and `[[rb:word > reading]]`.
+  body:
+    json: body.content
+    pipe:
+      - { replace: { pattern: "\\[newpage\\]|\\[(?:uploadedimage|pixivimage|jump):[^\\]]*\\]", with: "" } }
+      - { replace: { pattern: "\\[chapter:([^\\]]*)\\]", with: "\\1" } }
+      - { replace: { pattern: "\\[\\[rb:\\s*(.+?)\\s*>\\s*(.+?)\\s*\\]\\]", with: "\\1(\\2)" } }
+      - { replace: { pattern: "\\[\\[jumpuri:\\s*(.+?)\\s*>[^\\]]*\\]\\]", with: "\\1" } }
+      - { split: { separator: "\n" } }
+      - drop_empty
+      - lines_to_html

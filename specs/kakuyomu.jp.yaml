@@ -1,0 +1,25 @@
+spec: 1
+base_url: https://kakuyomu.jp/
+language: ja
+
+novel:
+  title: { css: "h1 a", attr: title }
+  authors: { css: "script#__NEXT_DATA__", json: props.pageProps.additionalDataLayer.workAuthorName }
+
+toc:
+  request: { page: novel }
+  items:
+    script: "script#__NEXT_DATA__"
+    json: "props.pageProps.__APOLLO_STATE__.*"
+    require: [kind]
+    sort_by: published
+    fields:
+      # The data holds every record of the page; the chapters are the ones marked `Episode`.
+      kind: { json: __typename, pipe: [{ regex: { pattern: "^(Episode)$" } }] }
+      episode: { json: id }
+      published: { json: publishedAt }
+      title: { json: title }
+      url: "{novel_url}/episodes/{item.episode}"
+
+chapter:
+  body: { css: ".widget-episodeBody" }

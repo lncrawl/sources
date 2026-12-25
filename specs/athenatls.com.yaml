@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://athenatls.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "dt:-soup-contains('Story') + dd" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.i2-ch[href]"
+    fields:
+      title: { css: ".i2-ch__t" }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#chapter-content"
+    pipe:
+      - strip_matching: { pattern: '^Advertisements?(?:広告)?$', tags: [p, div, span] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

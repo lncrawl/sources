@@ -1,0 +1,19 @@
+spec: 1
+base_url: https://novelbun.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "a[href^='/authors/']" }
+
+toc:
+  request:
+    get: "{novel_url}chapters/"
+  items:
+    css: "ul:last-of-type > li.link-card a[href*='/chapters/chapter-']"
+    fields:
+      title: { css: "h2", pipe: [text, { strip_suffix: "→" }, trim] }
+      url: { attr: href }
+
+chapter:
+  body: { css: "main > div" }

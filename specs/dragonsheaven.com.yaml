@@ -1,0 +1,22 @@
+spec: 1
+base_url: https://dragonsheaven.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "p.eyebrow:-soup-contains('Author') + a" }
+
+toc:
+  request:
+    get: "{novel_url}"
+    paginate:
+      last: { css: "a[href*='/chapters/']", attr: href, all: true, pipe: [{ regex: { pattern: "/chapters/(\\d+)" } }, max] }
+      url: "{novel_url}/chapters/{page}"
+  items:
+    css: "main a.group.items-center.border-b[href*='/novel/']"
+    fields:
+      title: { css: "span.block" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#reader-body" }

@@ -1,0 +1,11 @@
+extends: base/wpcategory.yaml
+spec: 1
+base_url: https://mattreadingtranslations.com/
+language: en
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching: { pattern: '(?i)^Hope you enjoyed this chapter|^Join my Discord|^\W*TL Notes\W*$', tags: [p, div, strong, em, h1, h2, h3, h4, h5, h6] }
+      - clean_body

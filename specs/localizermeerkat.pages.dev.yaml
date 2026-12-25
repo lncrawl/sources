@@ -1,0 +1,4 @@
+# An older address of localizermeerkat.github.io, which now redirects there.
+spec: 1
+extends: specs/localizermeerkat.github.io.yaml
+base_url: https://localizermeerkat.pages.dev/

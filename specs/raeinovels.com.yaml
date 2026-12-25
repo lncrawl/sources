@@ -1,0 +1,34 @@
+# Raei Novels. The pages are built by a script, so everything is read from the site's own data.
+spec: 1
+base_url: https://raeinovels.com/
+language: en
+
+vars:
+  slug: { on: url, regex: "/(?:novel|series)s?/([^/?#]+)" }
+
+novel:
+  request:
+    get: "https://api.raeinovels.com/novels/{vars.slug}?public=true"
+  title: { json: data.novelTitle }
+  authors: { json: data.novelAuthor }
+  tags: { json: data.novelTags }
+  synopsis: { json: data.novelSummary }
+
+toc:
+  request:
+    get: "https://api.raeinovels.com/novels/{vars.slug}/chapters?public=true&page=1&limit=50"
+    paginate:
+      while: has_items
+      url: "https://api.raeinovels.com/novels/{vars.slug}/chapters?public=true&page={page}&limit=50"
+  items:
+    json: data.chapters
+    fields:
+      number: { json: chapterNumber }
+      name: { json: chapterTitle }
+      title: "Chapter {item.number} {item.name}"
+      url: "{origin}/novel/{vars.slug}/{item.number}"
+
+chapter:
+  request:
+    get: "https://api.raeinovels.com/novels/{vars.slug}/chapters/{chapter.number}?public=true"
+  body: { json: data.chapterContentHtml }

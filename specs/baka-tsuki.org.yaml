@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://baka-tsuki.org/
+language: en
+
+novel:
+  title: { css: "h1#firstHeading" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: ".mw-parser-output li a[href*='title='][href*='Volume'], .mw-parser-output dd a[href*='title='][href*='Volume'], .mw-parser-output p a[href*='title='][href*='Volume']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: ".mw-parser-output"
+    pipe:
+      - strip_css: [".mw-editsection", "table.wikitable:has(a[href*='title='])", ".toc"]
+      - strip_matching: { pattern: '^(?:Back|Return|Forward) to ', tags: [td, th] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

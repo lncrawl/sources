@@ -1,0 +1,41 @@
+# Starlit Tales. The pages are built by a script, so everything is read from the site's own data.
+spec: 1
+base_url: https://starlit-tales.com/
+language: en
+
+vars:
+  slug: { on: url, regex: "/novels?/([^/?#]+)" }
+
+search:
+  request:
+    get: "https://api.starlit-tales.com/api/novels?page=1&pageSize=20&search={query|urlencode}"
+  json: items
+  fields:
+    title: { json: title }
+    slug: { json: slug }
+    info: { json: status }
+    url: "{origin}/novels/{item.slug}"
+
+novel:
+  request:
+    get: "https://api.starlit-tales.com/api/novels/{vars.slug}"
+  title: { json: title }
+  authors: { json: author }
+  tags: { json: genres }
+  synopsis: { json: synopsis, pipe: [parse_html, paragraphs] }
+
+toc:
+  request: { page: novel }
+  items:
+    json: chapters
+    require: [free]
+    fields:
+      number: { json: chapterNumber, pipe: [{ replace: { pattern: "\\.0$", with: "" } }] }
+      free: { json: isFree, pipe: [{ regex: { pattern: "(?i)^(true)$" } }] }
+      title: { json: title }
+      url: "{origin}/novels/{vars.slug}/{item.number}"
+
+chapter:
+  request:
+    get: "https://api.starlit-tales.com/api/chapters/{vars.slug}/{chapter.number}"
+  body: { json: content }

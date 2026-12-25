@@ -1,0 +1,25 @@
+spec: 1
+base_url: https://truyenhoan.com/
+language: vi
+
+novel:
+  title: { css: "h1, h3.title" }
+  authors: { css: "a[itemprop='author']" }
+
+
+toc:
+  request:
+    page: novel
+    paginate:
+      last: { css: "ul.pagination a:-soup-contains('Last')", attr: href, pipe: [{ regex: { pattern: "/trang-(\\d+)" } }] }
+      url: "{origin}/{vars.slug}/trang-{page}/"
+  items:
+    css: "#list-chapter .list-chapter a[href*='/chuong-']"
+    fields:
+      title: { pipe: [text, trim] }
+      url: { attr: href }
+vars:
+  slug: { on: url, regex: "//[^/]+/([^/?#]+)" }
+
+chapter:
+  body: { css: "#chapter-c" }
