@@ -48,6 +48,7 @@ all = { sequence = [
 # ---------------------------------------------------------------------------- #
 # Writing a source
 # ---------------------------------------------------------------------------- #
+new = { cmd = "sourcelib new", help = "Find the base that reads a site and save its spec. Takes a novel URL" }
 explain = { cmd = "sourcelib explain", help = "Digest a page, to write a spec against it. Takes a URL" }
 resolve = { cmd = "sourcelib spec resolve", help = "Print one spec with its ancestors merged. Takes a path" }
 try = { cmd = "sourcelib run try", help = "Run a spec against a live URL. Takes a path and a novel URL" }

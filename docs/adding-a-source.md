@@ -18,7 +18,20 @@ A file in `disabled/` is a host that was deliberately turned off, and it says wh
 back, the fix is to `git mv` it into `specs/` and delete the `disabled:` line, not to write a new
 one.
 
-## 2. Read the page before writing a selector
+## 2. Let a base do it
+
+```bash
+uv run poe new https://example.com/novel/some-title
+```
+
+This tries every base in `base/` on that novel. If one reads the novel and most of the chapters it
+looks at, it saves the spec, three lines long, and runs it. Read the titles it prints and one chapter,
+then go to step 7.
+
+It saves nothing when no base fits, and it cannot get past a page that asks for a person. The rest of
+this guide is for those sites.
+
+## 3. Read the page before writing a selector
 
 ```bash
 uv run poe explain https://example.com/novel/some-title
@@ -33,7 +46,7 @@ Two things to look for. If the digest says the chapter list may be built by scri
 probably behind a second request rather than in the page. And if it names a data script, the site is
 a JSON shell and `json:` will be shorter and steadier than any selector.
 
-## 3. Try an existing base first
+## 4. Try an existing base first
 
 Most sites are not unique. If the digest looks like one of the shapes in
 [patterns.md](patterns.md), a spec is three lines:
@@ -47,7 +60,7 @@ base_url: https://example.com/
 Run it before writing anything else. Half of new sources need nothing more, and the ones that do
 usually need one field overridden rather than a whole document.
 
-## 4. Write it
+## 5. Write it
 
 The filename is the host and nothing else: `specs/example.com.yaml`, lowercase, no scheme, no
 `www.`, no port. `base_url` inside must agree, and CI checks that it does.
@@ -87,7 +100,7 @@ a chapter body get their inline wrappers flattened and are split into paragraphs
 and deduplicated. A declared pipe **replaces** the default rather than extending it, so what runs is
 always visible in the file.
 
-## 5. Run it against the live site
+## 6. Run it against the live site
 
 ```bash
 uv run poe try specs/example.com.yaml https://example.com/novel/some-title
@@ -129,7 +142,7 @@ When it passes, record it so CI can notice the site changing under the spec:
 uv run poe record specs/example.com.yaml https://example.com/novel/some-title
 ```
 
-## 6. Check what CI checks
+## 7. Check what CI checks
 
 ```bash
 uv run poe all
@@ -137,7 +150,7 @@ uv run poe all
 
 That is the same task list the pull request runs, so there is no gate here you cannot see first.
 
-## 7. Open the pull request
+## 8. Open the pull request
 
 One host per pull request, and paste the `try` output. A reviewer cannot tell a working spec from a
 plausible one without it.

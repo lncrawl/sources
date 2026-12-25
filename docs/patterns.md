@@ -248,8 +248,8 @@ Three things to check before counting such a host converted:
   paywalled is telling you something a chapter sample of one would miss.
 - **Check the totals the API gives you.** A response carrying `chapters_pagination.total` lets you
   prove the rows you read are all of them, which no selector-based list can do.
-- **A `json` path has no wildcard.** `tags` and `genres` usually arrive as lists of objects, and a stage
-  field cannot map one key across them, so those stay empty even though the payload holds them.
+- **Read lists of objects with `*`.** `tags` and `genres` usually arrive as `{id, name}` entries, and
+  `genres.*.name` is every name.
 
 ## The data is JSON, not HTML
 

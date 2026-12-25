@@ -1,26 +1,31 @@
 ---
 name: add-source
-description: Write or fix one host's source definition — reading a page with explain, picking an existing base, the fields that are actually required, verifying against the live site, and recording a fixture. Use when adding a host, repairing a broken spec, or working in specs/ or disabled/.
+description: Write a source definition for a host nobody has yet — letting `poe new` find the base, reading a page with explain when none fits, the fields that are actually required, verifying against the live site, and recording a fixture. Use when adding a host or writing in specs/. For a spec that exists and misbehaves, use fix-source.
 ---
 
 # Writing one host's spec
 
 Read [docs/adding-a-source.md](../../../docs/adding-a-source.md) for the walkthrough and
 [docs/patterns.md](../../../docs/patterns.md) for the shape catalogue. This file is what those do not
-say: how to work efficiently and where the time goes.
+say: how to work efficiently and where the time goes. If the host already has a spec, read the
+`fix-source` skill instead.
 
 ## Order of operations
 
 1. **Check `disabled/` and `specs/` first.** A file in `disabled/` says why it was turned off. If the
    site is back, `git mv` it and delete the `disabled:` line. Writing a fresh spec throws away the
    reason someone recorded.
-2. **`poe explain <novel-url>`.** Never open the raw HTML first: it is hundreds of kilobytes and the
+2. **`poe new <novel-url>`.** It tries every base and saves the spec if one fits. Then read the titles
+   and a body, and skip to `poe record`. It saves nothing when none fits, and then carry on here.
+   Give it a novel's address: a front page works only when its links have one of the usual shapes. It
+   stops at a page that asks for a person, and that is about the host's protection, not its theme.
+3. **`poe explain <novel-url>`.** Never open the raw HTML first: it is hundreds of kilobytes and the
    digest is a few. What it tells you that matters most is whether the chapter list is in the page at
    all, and whether the site is a JSON shell.
-3. **Try an existing base before writing anything.** Three lines, then run it. Around half of new
-   hosts need nothing more, and most of the rest need one field overridden.
-4. **`poe try`, and read the field lines.**
-5. **`poe record`** once it passes, then **`poe all`**.
+4. **Extend the nearest base before writing anything from nothing.** `poe new` prints how many chapters
+   each one found, and one that nearly fits often needs a single field overridden.
+5. **`poe try`, and read the field lines.**
+6. **`poe record`** once it passes, then **`poe all`**.
 
 ## The digest tells you the shape
 
@@ -29,7 +34,12 @@ say: how to work efficiently and where the time goes.
 | repeated `li.wp-manga-chapter`           | `base/wordpress.yaml`         |
 | the same, body is images                 | `base/wordpress-manga.yaml`   |
 | `/category/<slug>/` in the novel URL     | `base/wpcategory.yaml`        |
+| `/tag/<slug>/` in the novel URL          | `base/wptag.yaml`             |
+| the same two on `*.wordpress.com`        | `base/wpcom-category.yaml`, `base/wpcom-tag.yaml` |
+| a WordPress page listing its own chapters | `base/wp-blog.yaml`          |
 | `/search/label/<name>` in the novel URL  | `base/blogger.yaml`           |
+| `fictioneer` in class names or assets    | `base/fictioneer.yaml`        |
+| `eplister`, `listupd`, `bixbox`          | `base/mangastream.yaml`       |
 | a data script, no repeated structure     | `json:`, not selectors        |
 | "the chapter list may be built by scripts" | `toc.request.from`          |
 

@@ -21,7 +21,8 @@ work in its area.**
 
 | Skill         | Use when                                                                |
 | ------------- | ----------------------------------------------------------------------- |
-| `add-source`  | Writing or fixing one host's spec                                       |
+| `add-source`  | Writing a spec for a host that has none                                 |
+| `fix-source`  | A spec that exists and is broken, wrong, moved, or turned off           |
 | `add-base`    | Converting a shared template family into a base that many specs extend  |
 | `write-hook`  | A site that cannot be described as data                                 |
 
@@ -33,6 +34,7 @@ lint rules and the Python floor; `uv run poe` prints every task with what it doe
 ```bash
 uv sync
 uv run poe all       # every gate a pull request has to pass
+uv run poe new <novel-url>       # find the base that reads a site, and save its spec
 uv run poe explain <url>
 uv run poe try specs/<host>.yaml <novel-url>
 uv run poe record specs/<host>.yaml <novel-url>
@@ -63,6 +65,19 @@ fix, so the sequence stays: release it there, then bump the pin here and re-reco
 fixture. A recording made under a different interpreter will not replay, and nothing can make one
 fixture satisfy both.
 
+## What reaches users, and when
+
+Merging to `main` reaches nobody. Installed apps read what the last `v*` tag published to GitHub Pages:
+every live spec, the bases and the hooks, with a manifest of their digests. So fixes go out in batches.
+
+The **Release** workflow makes one: give it a version, and it runs `poe all` on `main`, tags it, and starts
+[publish.yml](.github/workflows/publish.yml). A tag pushed by hand is published as well, checked for
+layout and schema only.
+
+An app uses a spec only for a host that has no Python crawler, unless its owner turned on the setting that
+prefers specs. A fix here for a host that still has a crawler is therefore right and has no effect for most
+people yet.
+
 ## Layout
 
 | Path                    | What it holds                                                       |
@@ -88,6 +103,9 @@ fixture satisfy both.
 - **Overriding an inherited mapping key means deleting it, not adding beside it.** Mappings merge, so
   supplying a second pagination condition leaves both and validation refuses it, naming the child
   rather than the base. Write an explicit `null`.
+- **A declared `pipe` or `require` replaces the inherited one.** They are lists, so neither merges. A
+  child that names its own `require` has dropped the base's, and with it the test that leaves locked
+  chapters out.
 - **The filename is the normalised host and `base_url` must agree.** Lowercase, no scheme, no `www.`,
   no port. CI checks the agreement, and that check is what stops identity drifting.
 - **Abstract means no `base_url`, and nothing else.** The folder is a convention CI enforces on top of

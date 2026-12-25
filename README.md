@@ -39,12 +39,18 @@ unrelated pull request.
 ## Add or fix a source
 
 ```bash
-pip install lncrawl-sourcelib   # or use `lncrawl dev …` if you already have the crawler
+pip install "lncrawl-sourcelib[fetch]"
 
+sourcelib new https://example.com/novel/some-book       # enough for a site on a known platform
+
+# otherwise, by hand
 sourcelib explain https://example.com/novel/some-book   # what the page looks like
 $EDITOR specs/example.com.yaml
 sourcelib run try specs/example.com.yaml https://example.com/novel/some-book
 ```
+
+`new` tries every base on the novel and saves a spec for the one that reads it. It saves nothing
+when none does.
 
 `explain` prints a short structural summary of a page, including candidate selectors and how
 many elements each one matches, which is usually enough to write the spec. `try` runs it and

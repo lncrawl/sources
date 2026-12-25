@@ -6,7 +6,7 @@ description: Convert a shared crawler template into a base spec that many hosts 
 # Writing a base
 
 A base is the only shared bottleneck in this repository. A mistake in `base/wordpress.yaml` reaches
-59 hosts, so bases are written one at a time and each is verified against a live site before the next
+dozens of hosts, so bases are written one at a time and each is verified against a live site before the next
 one starts.
 
 ## Read the template for intent, never for text
@@ -64,6 +64,19 @@ Two orderings that have each cost a hundred chapters:
   `while` to `last` went 120 seconds to 52 for the same 3139 chapters, and novelmtl from `next` to
   `last` with `first: 0` reads the same 1333 while no longer depending on the theme happening to
   render a next link.
+
+## Changing a base that hosts already extend
+
+Run `poe fixtures` first: it replays every recorded child offline, and a changed result names the
+host. A changed *request* cannot be replayed, because the recording holds the old answer, so those
+children have to be tried live and recorded again. Record one only after comparing it with what it
+said before: the same titles, and a count that went up because the site published more.
+
+A child that cannot be reached from here is not evidence either way. Pin the request that was verified
+in that child, with a comment saying so, rather than letting the change reach it untested.
+
+A child that declares its own `require` replaces the base's list rather than adding to it. A new entry
+in the base's `require` therefore misses those children: `grep -l require specs/*.yaml`.
 
 ## Verify, then let hosts depend on it
 

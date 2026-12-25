@@ -26,14 +26,6 @@ The interpreter version matters and `poe pin` reports it. `schema/source.v1.json
 version in its `x-generator` field and CI installs that one, so a fix you rely on has to be
 released and the pin moved. Otherwise the same spec passes for you and fails here.
 
-**If you already have Lightnovel Crawler**, every command also exists as `lncrawl dev …`, so
-there is no second tool to learn:
-
-```bash
-lncrawl dev check
-lncrawl dev try specs/<host>.yaml <a novel url on that host>
-```
-
 **If you are also working on the interpreter**, point this repository at your checkout of it so
 an edit there takes effect here without reinstalling:
 
@@ -42,12 +34,18 @@ uv pip install -e <path-to-your-sourcelib-checkout>
 ```
 
 The rest of this guide writes `sourcelib …`, which is what `poe` runs underneath. Use
-`uv run sourcelib …` in a synced checkout, or prefix with `lncrawl dev` if that is the one you
-have.
+`uv run sourcelib …` in a synced checkout.
 
 ## Writing one
 
-Start from the page rather than from its markup. `explain` prints a few kilobytes describing a
+Let the tool try first. Many sites run a platform that a base here already reads, and then this is
+all there is to do:
+
+```bash
+sourcelib new <a novel url on that host>
+```
+
+When it finds nothing, start from the page rather than from its markup. `explain` prints a few kilobytes describing a
 page that is usually several hundred: what repeats and how many rows, which script carries the
 data, what metadata exists, and where a page count would come from.
 

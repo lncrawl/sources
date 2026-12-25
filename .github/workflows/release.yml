@@ -1,0 +1,54 @@
+name: Release
+
+# Tags main and publishes it. The tag is made with this workflow's own token, and GitHub starts no
+# other workflow from that, so publish.yml is started by name.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, such as 0.0.6"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    name: Tag, release and publish
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check the version
+        run: |
+          if ! printf '%s' "$TAG" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::$TAG is not a version. Write it as 0.0.6, without the v."
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            echo "::error::$TAG already exists."
+            exit 1
+          fi
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync
+      - run: uv run poe all
+
+      - name: Release
+        run: gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "$TAG" --generate-notes
+
+      - name: Publish
+        run: gh workflow run publish.yml --ref "$TAG"
