@@ -3,6 +3,9 @@ extends: base/novelfull.yaml
 base_url: https://novelping.com/
 language: en
 
+hooks:
+  toc.items: hooks/sites/novelping.com.py
+
 vars:
   # The archive takes the slug, and the page carries no id of its own.
   novel_id: { on: url, css: null, attr: null, regex: "/(?:book|novel)/([^/?#]+)" }
@@ -19,6 +22,3 @@ toc:
   request:
     get: "https://novelping.com/ajax/chapter-archive?novelId={vars.novel_id}"
     from: null
-  items:
-    # Chapters with a price badge open on a preview.
-    css: "li[data-chapter-item]:not(:has(.chapter-tier-badge)) a[href]"

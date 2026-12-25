@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://revengernovel.com/
+
+novel:
+  title: { css: ".novel-info h1" }
+  cover: { css: ".novel-cover img", attr: src }
+  authors: { css: ".info-row:has(> .label:-soup-contains('Author')) > .value", all: true }
+  tags: { css: ".info-row:has(> .label:-soup-contains('Genres')) > .value, #tags-container .tag", all: true }
+  synopsis: { css: ".description-content" }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    # A paid chapter has a lock, and asks to sign in.
+    css: "div.chapters-grid a[href]:not(:has(.fa-lock))"
+    fields:
+      title: { css: h3 }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#chapterContent"

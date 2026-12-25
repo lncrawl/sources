@@ -1,0 +1,33 @@
+spec: 1
+base_url: https://litnet.com/
+language: ru
+
+vars:
+  book: { on: url, regex: "/(?:book|reader)/([^/?#]+)" }
+
+search:
+  request:
+    get: "{origin}/ru/search?q={query|urlencode}"
+  css: "h4 a[href*='/ru/book/'], .book-title a[href*='/ru/book/']"
+  fields:
+    title: {}
+    url: { attr: href }
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "title", pipe: [{ regex: { pattern: "автора ([^|]+?) [|]" } }] }
+
+toc:
+  request:
+    # The only full list is the menu of the reader, which opens on the first chapter.
+    get: "{origin}/ru/reader/{vars.book}"
+  items:
+    css: "select[name='chapter'] option[value]"
+    fields:
+      id: { attr: value }
+      title: {}
+      url: "{origin}/ru/reader/{vars.book}?c={item.id}"
+
+chapter:
+  # The page of a paid chapter offers the book for sale and has no text.
+  body: { css: ".reader-text" }

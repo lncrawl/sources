@@ -1,0 +1,41 @@
+spec: 1
+base_url: https://indowebnovel.com/
+language: id
+
+search:
+  request:
+    get: "{origin}/?s={query|urlencode}"
+  css: ".flexbox2-content"
+  fields:
+    title: { css: "a[href*='/series/']", attr: title }
+    url: { css: "a[href*='/series/']", attr: href }
+
+novel:
+  # Every page is titled 'Baca Novel <name> Bahasa Indonesia - Indowebnovel'.
+  title: { css: "div.series-title h2" }
+  authors: { css: ".series-infolist li:has(> b:-soup-contains('Author')) > span" }
+  tags: { css: ".series-genres a, .series-infolist a[href*='/tag/']", all: true }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    css: "ul.series-chapterlists a[href]"
+    reverse: true
+    fields:
+      # The link is titled with the novel's name before the chapter and the language after it.
+      title:
+        attr: title
+        pipe:
+          - collapse_spaces
+          - replace: { pattern: "^.*?(?=\\bChapter \\d)|\\s*Bahasa Indonesia\\s*$", with: "" }
+      url: { attr: href }
+
+chapter:
+  body:
+    # The class of the inner block changes, and its neighbour is the menu for the font.
+    css: "div.content > div.container > div:has(> p ~ p)"
+    pipe:
+      # The last paragraph of every chapter names the site.
+      - strip_matching: { pattern: "^\\s*IndoWebNovel – indowebnovel\\.com\\s*$", tags: [p] }
+      - paragraphs

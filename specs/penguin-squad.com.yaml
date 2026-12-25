@@ -1,10 +1,5 @@
 spec: 1
 base_url: https://penguin-squad.com/
-disabled: >-
-  The spec works: the page carries its whole list since the redesign, 174 and 188 chapters on two
-  novels, bodies complete. But every chapter opens and closes with a notice from the group that it may
-  not be copied, downloaded or redistributed, automated tools included, so serving it is a decision
-  for a maintainer. Checked 2026-12-25.
 
 novel:
   # The header logo's alt text is the first thing the metadata chain finds.

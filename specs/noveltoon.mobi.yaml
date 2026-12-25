@@ -1,6 +1,13 @@
 spec: 1
 base_url: https://noveltoon.mobi/
-disabled: "A paywalled platform: only the opening episodes are free, and every chapter after them serves an empty body. Sampled across eight titles, the last chapter was locked on all of them."
+
+search:
+  request:
+    get: "{origin}/en/search?word={query|plus}&source=&lock="
+  css: ".search-main a[href]:has(img[alt])"
+  fields:
+    title: { css: "img", attr: alt }
+    url: { attr: href }
 
 novel: {}
 
@@ -18,4 +25,6 @@ toc:
 
 chapter:
   body:
-    css: "div.watch-chapter-detail"
+    # Past the free episodes the text stops after some 2,000 characters, with a notice below it.
+    # The list does not say which episodes those are, so they are left empty and fail.
+    css: ":not(:has(> .content-truncation-cta)) > div.watch-chapter-detail"

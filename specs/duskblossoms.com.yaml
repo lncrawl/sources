@@ -1,0 +1,11 @@
+spec: 1
+extends: base/madara.yaml
+base_url: https://duskblossoms.com/
+
+toc:
+  items:
+    css: "li.wp-manga-chapter.free-chap a"
+
+chapter:
+  body:
+    pipe: [clean_body, { reject: { pattern: "This chapter is locked" } }]

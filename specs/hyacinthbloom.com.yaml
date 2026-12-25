@@ -1,0 +1,12 @@
+spec: 1
+extends: base/mangastream.yaml
+base_url: https://hyacinthbloom.com/
+
+toc:
+  items:
+    # A paid chapter has a lock before its title.
+    css: ".eplister li:not(:has(img[alt='Locked']))"
+
+chapter:
+  body:
+    pipe: [clean_body, { reject: { pattern: "Login to buy access" } }]

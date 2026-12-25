@@ -2,7 +2,6 @@
 # ordinary query parameter, so nothing here needs the hydration payload.
 spec: 1
 base_url: https://babelnovel.com/
-disabled: "A paid platform. The opening chapters read in full and the rest are cut to a teaser of three or four hundred characters, ending mid-sentence with no marker of any kind in the markup — the container, the classes and the status code are identical either way. Measured 2026-08-09 on a 68-chapter novel: 1 and 5 read at 4,383 and 8,973 characters, 20, 35 and 68 stop at 381, 295 and 399. The spec below reads the list and the free chapters correctly and is kept for the day the truncation becomes detectable or the site opens up."
 language: en
 
 novel:
@@ -21,7 +20,8 @@ toc:
       while: has_items
       url: "{novel_url}?page={page}"
   items:
-    css: "a[href*='/chapters/']"
+    # A paid chapter has a lock, and its page holds only the opening lines.
+    css: "a[class*='chapter-item_container']:not(:has(img[class*='chapter-item_lock']))"
     # The banner above the list links the newest chapter, so it arrives as a duplicate row on
     # every page. It is the one row with no `chapter-item_title` inside it.
     require: [title]

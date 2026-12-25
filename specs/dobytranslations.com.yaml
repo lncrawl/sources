@@ -1,0 +1,12 @@
+spec: 1
+extends: base/mangastream.yaml
+base_url: https://dobytranslations.com/
+
+toc:
+  items:
+    # The first and the newest chapter are repeated above the list, and a paid one has its price.
+    css: ".eplister ul:not(.single-row) > li[data-id]:not(:has(.coin-price-pill))"
+
+chapter:
+  body:
+    pipe: [clean_body, { reject: { pattern: "Login to buy access" } }]
