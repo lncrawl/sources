@@ -1,0 +1,5 @@
+spec: 1
+base_url: https://novelfull.app/
+disabled: "Renders to three characters of text and no links. Recorded by lightnovel-crawler before 2026-12-25."
+
+novel: {}

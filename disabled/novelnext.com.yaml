@@ -1,6 +1,7 @@
 spec: 1
 extends: base/novelfull.yaml
 base_url: https://novelnext.com/
+disabled: "Cloudflare flags it as suspected phishing, and it refuses datacenter addresses. Checked 2026-12-25."
 
 rate_limit: 0.2
 

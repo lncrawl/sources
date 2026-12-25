@@ -64,6 +64,9 @@ download them from there.
 Some sites still have a Python crawler inside the app. For those, the app uses the Python crawler unless its
 owner turned on the setting that prefers these definitions.
 
+The app also refuses the sites in `disabled/` that it has no other source for, and shows people the reason
+written there.
+
 ## Layout
 
 | Path                   | Contents                                                                              |

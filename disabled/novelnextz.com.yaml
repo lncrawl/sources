@@ -1,7 +1,17 @@
 spec: 1
-extends: specs/novelnext.com.yaml
+extends: base/novelfull.yaml
 base_url: https://novelnextz.com/
 disabled: "Answers the same JWT challenge as a cluster of parked domains; the host throttles hard enough that what is behind it could not be read."
 
-# The parent's pace is its own; this deployment answers at the family default.
 rate_limit: 3.0
+
+chapter:
+  body:
+    pipe:
+      # The theme prints a translator credit and a bookmark plea as ordinary paragraphs, so only
+      # the words identify them.
+      - strip_matching:
+          pattern: '^\s*(Translator|Editor):|Bookmark this website|to update the latest novels'
+          tags: [p, h4]
+      - strip_matching: { pattern: 'NovelNext\.com', tags: [strong] }
+      - clean_body

@@ -1,0 +1,5 @@
+spec: 1
+base_url: https://radishfiction.com/
+disabled: "Not a novel source. Recorded by lightnovel-crawler before 2026-12-25."
+
+novel: {}
