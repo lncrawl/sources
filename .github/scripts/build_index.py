@@ -70,7 +70,7 @@ normative definition of that format.</p>
 
 <footer>
 <code>rev {rev}</code> &middot; <a href="{repo}">repository</a> &middot;
-<a href="{rfc}">format</a> &middot; not committed; built when a release is published
+<a href="{format}">format</a> &middot; not committed; built when a release is published
 </footer>
 </body>
 </html>
