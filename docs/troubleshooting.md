@@ -18,44 +18,44 @@ answer to "but the base sets that". A deep `extends` chain is otherwise guesswor
 
 ## Messages
 
-**`matched no chapters`** — `toc.items.css` selected nothing on the page that was fetched. Usually
+**`matched no chapters`**: `toc.items.css` selected nothing on the page that was fetched. Usually
 the list is not on the novel page at all; see the `from` alternatives in
 [patterns.md](patterns.md). Confirm what was fetched before changing the selector, because a
 selector is rarely wrong about a document you have actually looked at.
 
-**`no alternative in from produced a document`** — every alternative failed, and the message names
+**`no alternative in from produced a document`**: every alternative failed, and the message names
 what each one did. A `404` means that endpoint does not exist on this installation, which is fine if
 a later alternative works. All of them failing usually means the address needs a var the page did
 not supply.
 
-**`{vars.x} has no value in this context`** — the var produced nothing. Check its `on:`: a var
+**`{vars.x} has no value in this context`**: the var produced nothing. Check its `on:`: a var
 reading `on: novel` runs against the novel stage's document, which is not the HTML page if that
 stage fetches JSON.
 
-**`page: 'novel' has not been fetched yet`** — a stage referenced a document that had not been
+**`page: 'novel' has not been fetched yet`**: a stage referenced a document that had not been
 produced. Stages run `search`, `novel`, `toc`, `chapter`, so a chapter may reuse the novel document
 and not the reverse. A stage cannot reuse its own, which is the natural typo: `novel.request` with
 `page: novel` reads as "the novel page" and means "the document this stage is about to produce".
 
-**`expected a node, got str`** — a pipe step that needs an element was handed text. Something earlier
+**`expected a node, got str`**: a pipe step that needs an element was handed text. Something earlier
 flattened it: `text` and `paragraphs` both end the node part of a pipe, so node steps come first.
 
-**`only one of while, last, next may be set`** — usually a child overriding a base's pagination. The
+**`only one of while, last, next may be set`**: usually a child overriding a base's pagination. The
 keys merge rather than replace, so supplying a second condition leaves both in the resolved spec, and
 the error names the child rather than the base it came from. Write `next: null` (or whichever the base
 set) to delete the inherited one. `uv run poe resolve` shows what actually merged.
 
-**`a css selector needs a parsed document`** — the response was not HTML. If it is JSON, use `json:`.
+**`a css selector needs a parsed document`**: the response was not HTML. If it is JSON, use `json:`.
 
-**`produced nothing, and a novel needs a title`** — the title selector missed and the page's own
+**`produced nothing, and a novel needs a title`**: the title selector missed and the page's own
 metadata had nothing either. Check the page is what you think: a parked domain and a Cloudflare
 challenge both answer `200` with a plausible-looking document.
 
-**`is out of date; run sourcelib spec schema -o …`** — the committed schema does not match the model of
+**`is out of date; run sourcelib spec schema -o …`**: the committed schema does not match the model of
 the installed interpreter. Usually the interpreter is a different version than the schema pins; run
 `uv run poe pin`.
 
-**`lncrawl-sourcelib X is installed but the schema pins Y`** — your interpreter is not the one CI
+**`lncrawl-sourcelib X is installed but the schema pins Y`**: your interpreter is not the one CI
 uses, so a spec can pass here and fail on the pull request, or the reverse. The message names both
 ways to fix it.
 
@@ -76,7 +76,7 @@ the file and the next person believes it.
 fingerprint; `curl` does not. A Cloudflare error from `curl` says nothing about the site.
 
 **"The browser could not clear it" usually means nobody was watching.** The solver runs hidden for
-the first part of its budget and only then opens a window — and that window is waiting for a *person*
+the first part of its budget and only then opens a window, and that window waits for a *person*
 to answer the challenge. Run unattended it spends the rest of the budget waiting for someone who is
 not there and reports failure, which reads exactly like a host that cannot be cleared. Set
 `SOURCELIB_BROWSER=headed` and sit with it before believing otherwise. Eleven hosts recorded here as
@@ -105,7 +105,7 @@ check what it calls itself.
 **Every novel field `ok`, and the body empty.** The metadata chain fills a field whose extractor
 yields nothing, so `title`, `authors` and `synopsis` go green off the page's OpenGraph tags whether or
 not the selector behind them ever resolved. `chapter.body` has no such fallback. A run where the novel
-reads perfectly and only the body fails is the shape of an extractor that never worked at all — on
+reads perfectly and only the body fails is the shape of an extractor that never worked at all. On
 `novelmtl.app` a `json:` path pointed into a script that was a statement rather than JSON, and the three
 novel fields hid it. Change one to something deliberately wrong: if it still reports the same value,
 the chain is answering, not the spec.
@@ -116,8 +116,8 @@ own metadata, and a parked domain or a challenge page has a perfectly good `<tit
 
 **A row field named `id`.** `try` passes and the crawler raises `Chapter() got multiple values for
 keyword argument 'id'`, which names neither the spec nor the field. A row's extra fields are handed
-to the app's chapter model as keyword arguments, so a field sharing a name with one of its own —
-`id`, `body`, `images`, `success`, `crawler_version` — collides. An API returning bare ids is the
+to the app's chapter model as keyword arguments, so a field sharing a name with one of its own
+(`id`, `body`, `images`, `success`, `crawler_version`) collides. An API returning bare ids is the
 common case; call the field `chapter_id` or `part_id`.
 
 **Rows at the end of the list that are adverts.** A site selling early access often posts one row per

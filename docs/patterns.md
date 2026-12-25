@@ -58,7 +58,7 @@ decides how many requests wait on that budget rather than how large it is. Set `
 force one at a time.
 
 **Check that the pager names the last page rather than a window of them.** Several themes print a
-few neighbours, an ellipsis, and then the end — those are safe, and `max` over the link text reads the
+few neighbours, an ellipsis, and then the end. Those are safe, and `max` over the link text reads the
 total. Others print only the neighbours, and then the highest number on the page is not the last:
 measured on one host, the pager showed `11` where the novel had `107` pages, and a walk that trusted it
 would have stopped at a tenth of the book while reporting success. Where the pager has a "last" link,
@@ -115,7 +115,7 @@ the size that arrives complete over the size that would be fewer requests.
 
 `render` runs every request for that stage in a browser, which is slow and needs one installed. Where
 a host *usually* answers a plain fetch and only sometimes challenges, ask for both and let `from`
-choose: alternatives are tried until one yields rows, so a challenge page — which yields none — loses
+choose: alternatives are tried until one yields rows, so a challenge page, which yields none, loses
 to the rendered attempt behind it.
 
 ```yaml
@@ -216,8 +216,8 @@ places, cheapest first.
 
 **The page already carries it.** A Next.js or Nuxt page hydrates from a payload embedded in its own
 markup, so the record is usually there before any request is made. Look for `script#__NEXT_DATA__`
-and read it with a dotted path — `wuxia.click` keeps its whole novel under
-`props.pageProps.dehydratedState.queries.0.state.data`, so its spec needs no second request at all.
+and read it with a dotted path. `wuxia.click` keeps its whole novel under
+`props.pageProps.novel`, so its spec needs no second request at all.
 `ItemList.script` reads rows out of such an element when the list is in there too.
 
 **The payload is there, but behind an assignment.** A page that writes `window.__DATA__ = {…};` holds a
@@ -237,7 +237,7 @@ load-only capture. Either drive the interaction or accept the host as deferred, 
 "no XHR" as "no API".
 
 **It is a form POST behind a token.** WordPress sites often answer on `admin-ajax.php` with a nonce
-minted per page. Both halves are declarable — a `var` reads the token out of the inline script, another
+minted per page. Both halves are declarable: a `var` reads the token out of the inline script, another
 reads the post id from the page's shortlink, and the request is a `post` with a `payload`. Only an
 answer that is neither markup nor JSON needs a hook; `creativenovels.com` is the corpus's example.
 
@@ -379,7 +379,7 @@ detail: every ancestor of a match contains the matching text too, so an unrestri
 find the body itself and delete the chapter while every field still reported `ok`.
 
 **It removes elements, so it cannot reach a bare line.** Some hosts write their own address into the
-prose as loose text rather than as an element — `twkan.com` puts a "first published at" line and a
+prose as loose text rather than as an element. `twkan.com` puts a "first published at" line and a
 "remember our domain" note straight into the container, spelling the name in circled letters so a
 plain domain match would miss them anyway. There is nothing for `strip_matching` to take out until
 `paragraphs` has given each line a paragraph of its own, so the removal has to happen *after* it, with
@@ -455,7 +455,7 @@ toc:
 
 **`wait_for` must name the content, not the container that will hold it.** This is the mistake that
 costs the most time here. A theme writes `.reading-content` into the markup and fills it a moment
-later, so waiting on the container returns an empty body — and it does so intermittently, which reads
+later, so waiting on the container returns an empty body. It does so intermittently, which reads
 as a flaky site rather than a wrong selector. Name the paragraphs, the rows, the images: the thing you
 are about to select.
 
@@ -465,7 +465,7 @@ chapter rows, not for the heading, because the heading arrives long before the l
 
 Two costs worth knowing before you reach for it. Rendering is a browser page load each, so a long
 chapter list is slow and runs one page at a time. And `record` has no page cap, so a rendered host
-with a long list cannot practically be given a fixture — those ship trial-verified instead.
+with a long list cannot practically be given a fixture. Those are only tested live.
 
 Unattended, the solver only ever tries hidden. See the troubleshooting page for
 `SOURCELIB_BROWSER=headed` before concluding a host refuses.

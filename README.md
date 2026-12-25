@@ -1,96 +1,89 @@
 # lncrawl sources
 
-Source definitions for [Lightnovel Crawler](https://github.com/lncrawl/lightnovel-crawler).
+This repository holds the source definitions for
+[Lightnovel Crawler](https://github.com/lncrawl/lightnovel-crawler).
 
-A source tells the crawler how to read one website: where the title is, how to find the
-chapter list, which element holds the chapter text. Here a source is **data, not code**. One
-YAML file per host, validated against a published schema, interpreted at runtime by
-`sourcelib` (on PyPI as `lncrawl-sourcelib`).
+A source definition is a YAML file that tells the crawler how to read one website: where the title is,
+how to find the chapter list, and which element holds the chapter text. The files are checked against a
+published schema and read at runtime by `sourcelib` (on PyPI as `lncrawl-sourcelib`).
 
-That means a broken site can be fixed by editing a few selectors, in an editor with
-autocomplete, without writing Python and without waiting for an app release.
+Most broken sites can be fixed by changing a few selectors in one of these files. You do not need to know
+Python, and the fix does not have to wait for a new version of the app.
 
-If you only read novels, there is nothing to do here. The app downloads these definitions by itself.
+The app downloads these definitions by itself. If you only want to read novels, you can stop here.
 
 ## Add or fix a source
 
-A site that stopped working is worth a
-[report](https://github.com/lncrawl/sources/issues/new?template=broken-source.yml), with the link of a novel
-that shows it. For a new one there are four ways in, and only the last needs anything installed:
+If a site stopped working, please
+[report it](https://github.com/lncrawl/sources/issues/new?template=broken-source.yml) with a link to a novel
+that shows the problem.
 
-- **Ask for it.** Open a [request](https://github.com/lncrawl/sources/issues/new?template=new-source.yml)
-  with the link of one novel. Every base here is tried on it, and where one reads it, the definition is
-  drafted for you.
+To add a new site, pick whichever of these suits you:
+
+- **Request it.** Open a [request](https://github.com/lncrawl/sources/issues/new?template=new-source.yml)
+  with a link to one novel. A workflow tries the known site templates on it and drafts the definition if one
+  of them works.
 - **Use the app.** From version 4.14.1, an admin of a Lightnovel Crawler server can write a source in the web
-  editor, try it there, and send it here as a pull request.
-- **Open a dev container**, in [Codespaces](https://codespaces.new/lncrawl/sources), or in VS Code if you have
-  Docker. The tools are installed and the editor completes field names.
-- **Work on your own computer**, with [uv](https://docs.astral.sh/uv/). You do not need the application or
-  its repository.
+  editor, test it, and send it here as a pull request.
+- **Use a dev container.** Open this repository in [Codespaces](https://codespaces.new/lncrawl/sources), or in
+  VS Code with Docker. The tools come installed.
+- **Use your own computer.** You need [uv](https://docs.astral.sh/uv/) and a clone of this repository. The
+  application is not required.
 
-The last two use the same commands:
+For the last two, the commands are the same:
 
 ```bash
-git clone https://github.com/lncrawl/sources && cd sources   # already done in a dev container
+git clone https://github.com/lncrawl/sources && cd sources   # skip this in a dev container
 uv sync
 
-uv run poe new https://example.com/novel/some-book           # enough for a site on a known platform
+uv run poe new https://example.com/novel/some-book
+```
 
-# otherwise, by hand
-uv run poe explain https://example.com/novel/some-book       # what the page looks like
+`new` tries every template in `base/` on that novel. If one works, it saves a definition that uses it. If
+none works, nothing is saved, and you can write the file yourself:
+
+```bash
+uv run poe explain https://example.com/novel/some-book
 $EDITOR specs/example.com.yaml
 uv run poe try specs/example.com.yaml https://example.com/novel/some-book
 ```
 
-`new` tries every base on the novel and saves a spec for the one that reads it. It saves nothing
-when none does.
+`explain` prints a short summary of the page, with candidate selectors and how many elements each one
+matches. `try` runs your definition on the live site and shows what it read for each field.
 
-`explain` prints a short structural summary of a page, including candidate selectors and how
-many elements each one matches, which is usually enough to write the spec. `try` runs it and
-reports what each field produced, or which field matched nothing and where.
-
-Then open a pull request, with one host in each. It gets a comment showing what the spec read from the
-live site. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest, and
-[docs/adding-a-source.md](docs/adding-a-source.md) is the walkthrough.
+When it works, open a pull request with one site in it. A comment on the pull request will show what the
+definition read from the live site. See [docs/adding-a-source.md](docs/adding-a-source.md) for a full
+walkthrough and [CONTRIBUTING.md](CONTRIBUTING.md) for the rules.
 
 ## When a change reaches users
 
-Merging publishes nothing. A maintainer runs the **Release** workflow, which publishes every live spec, base
-and hook at <https://lncrawl.github.io/sources/>, and installed apps pick it up from there.
+A merged change is published the next time a maintainer runs the **Release** workflow. It uploads the live
+definitions, the templates and the hooks to <https://lncrawl.github.io/sources/>, and installed apps
+download them from there.
 
-While the app still ships a Python crawler for a host, it uses that one, unless its owner turned on the
-setting that prefers these definitions.
+Some sites still have a Python crawler inside the app. For those, the app uses the Python crawler unless its
+owner turned on the setting that prefers these definitions.
 
 ## Layout
 
-| Path                   | What lives there                                                                       |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| `specs/<host>.yaml`    | One live source per host. The filename is the host.                                    |
-| `disabled/<host>.yaml` | Hosts that are down, blocking, protected or unfinished. Each says why in `disabled:`.  |
-| `base/<name>.yaml`     | Shared definitions other specs extend. No `base_url`, so never registered as a source. |
-| `hooks/`               | Python for the rare site that cannot be described as data: `sites/` for one host, `shared/` for several, `lib/` for helpers. |
-| `fixtures/<host>/`     | Recorded pages, so a spec can be tested offline.                                       |
-| `schema/`              | The JSON Schema that editors read.                                                     |
-| `docs/`                | Guides: adding a source, a catalogue of patterns, and troubleshooting.                 |
+| Path                   | Contents                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `specs/<host>.yaml`    | One definition for each supported site.                                               |
+| `disabled/<host>.yaml` | Sites that are down, blocked, protected or unfinished. The `disabled:` line says why. |
+| `base/<name>.yaml`     | Templates that definitions can extend.                                                |
+| `hooks/`               | Python helpers for the few sites that YAML cannot describe.                           |
+| `fixtures/<host>/`     | Recorded pages, used to test a definition offline.                                    |
+| `schema/`              | The JSON Schema that editors use for autocomplete.                                    |
+| `docs/`                | Guides for writing and fixing sources.                                                |
 
-Finding a source is always the same rule: `specs/` plus the host, lowercased, without
-`www.` or a scheme.
+The host in a file name is lowercase and has no scheme and no `www.`.
 
-`schema/source.v1.json` is the one generated file kept here, because editors read it from the working
-tree. It records the `sourcelib` version that produced it in `x-generator`, and CI installs exactly that
-version to regenerate and compare, so a format change shows up as a change to this file.
+`schema/source.v1.json` is generated by `sourcelib`. It is committed because editors read it from here. Its
+`x-generator` field records the version of `sourcelib` that made it, and CI checks the file with that version.
 
 ## The format
 
-The [Source Definition Format](https://github.com/lncrawl/sourcelib/blob/main/docs/format.md) is the normative
-definition: every field, the evaluation rules, the transform steps, and the hook contract. It
-lives with the interpreter, because a grammar version covers the model, the step registry and
-the hook points together and all three are implemented there.
-
-Read it when the answer has to be exact. For getting a source written, [docs/](docs/) is
-shorter and worked through examples.
-
-A minimal source is two meaningful lines, because it inherits everything else:
+This is a complete definition for a site that uses a known template:
 
 ```yaml
 spec: 1
@@ -98,7 +91,11 @@ extends: base/wordpress.yaml
 base_url: https://example.com/
 ```
 
+The [Source Definition Format](https://github.com/lncrawl/sourcelib/blob/main/docs/format.md) describes every
+field and rule. It is kept in the `sourcelib` repository, next to the code that implements it. The guides in
+[docs/](docs/) are shorter and have worked examples.
+
 ## Licence
 
-Apache-2.0, matching the `scraper` package. See [NOTICE](NOTICE) for why the definitions here
-are independent of the crawler's own GPL-3.0-or-later code.
+Apache-2.0. The crawler itself is GPL-3.0-or-later, and [NOTICE](NOTICE) explains why these definitions are
+independent of its code.

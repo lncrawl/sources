@@ -14,5 +14,5 @@ normative: every field, every default, the evaluation order, the transform regis
 contract. It lives with the interpreter because one grammar version covers the model, the step
 registry and the hook points together, and all three are implemented there.
 
-These pages are the shorter path. Where one of them and that document disagree, the document is right and the
-page is the bug.
+These pages are shorter. If one of them disagrees with that document, please report the page as a
+mistake.
