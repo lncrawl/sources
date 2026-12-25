@@ -17,4 +17,6 @@ toc:
 
 chapter:
   body:
-    css: "div.astro-DF3T5UYH"
+    # The text is only the paragraphs marked `para`. The page around them ends in a list of other
+    # novels with their synopses, and its own class is a hash that a new build of the site changes.
+    css: "div:has(> p.para)"

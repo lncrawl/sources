@@ -24,4 +24,12 @@ toc:
 
 chapter:
   body:
-    css: "article.hentry"
+    # Not the article: it holds the share buttons, the readers' comments and the reply form too.
+    css: ".epcontent"
+    pipe:
+      # `< Previous Chapter < Table of Contents > Next Chapter >`, above and below the text.
+      - strip_matching:
+          pattern: '(?i)^[^\w"“”]*(?:(?:previous chapter|next chapter|table of contents)[^\w"“”]*)+$'
+          tags: [p]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

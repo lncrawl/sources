@@ -15,3 +15,10 @@ toc:
       title:
         json: "title.rendered"
         pipe: [parse_html, text, trim, { regex: { pattern: "–\\s*(.*)$" } }]
+
+chapter:
+  body:
+    pipe:
+      # A bookmark button, which carries a login form for readers who are not signed in.
+      - strip_css: [".cbxwpbkmarkwrap"]
+      - clean_body

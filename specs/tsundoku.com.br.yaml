@@ -3,3 +3,18 @@ extends: base/wpcategory.yaml
 base_url: https://tsundoku.com.br/
 
 language: pt
+
+chapter:
+  body:
+    # `.entry-content` also holds the chapter picker, above and below the text.
+    css: "#readerarea"
+    pipe:
+      # The translators' names are kept. What follows them is a list of the site's supporters and
+      # some notices, each under a heading of its own.
+      - strip_css:
+          - "p:-soup-contains('💖 Agradecimentos') ~ *"
+          - "p:-soup-contains('📃 Outras Informações') ~ *"
+      - strip_matching:
+          pattern: '^\s*(?:💖 Agradecimentos|📃 Outras Informações|https://tsundoku\.com\.br/?\s*$)'
+          tags: [p]
+      - clean_body

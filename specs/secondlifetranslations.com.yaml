@@ -15,3 +15,10 @@ toc:
 chapter:
   body:
     css: "div.entry-content"
+    pipe:
+      - strip_css: [".code-block", ".wp-block-buttons", ".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching:
+          pattern: '^\s*(?:Thanks for visiting\. If you like this story|You can also check out my other translations)'
+          tags: [p]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

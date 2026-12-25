@@ -20,6 +20,10 @@ chapter:
     # The crawler's selector is kept behind it rather than dropped, since the host has been
     # unreachable since that observation and cannot confirm it still holds.
     css: div.entry-content_wrap
+    pipe:
+      # After the text: a bookmark button with its login form, the site's address, and an advert.
+      - strip_css: [".cbxwpbkmarkwrap", ".entry-content_wrap > a", "#foxynovel-banner"]
+      - clean_body
     fallback:
       - { css: div.text-left }
 

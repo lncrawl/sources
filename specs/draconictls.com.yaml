@@ -14,4 +14,10 @@ toc:
       url: { attr: href }
 
 chapter:
-  body: { css: "div.chapter-content" }
+  body:
+    css: "div.chapter-content"
+    pipe:
+      # An advert for a kanji app, set between two paragraphs of the story.
+      - strip_css: [".mc-panel"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

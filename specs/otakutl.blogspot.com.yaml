@@ -1,3 +1,18 @@
 spec: 1
 extends: base/blogger.yaml
 base_url: https://otakutl.blogspot.com/
+
+chapter:
+  body:
+    pipe:
+      # Every notice is a plain `div`, as every line of the story is, so only the wording tells them
+      # apart. "Thank you." is one of them, and goes only between the two it always stands between.
+      - strip_css:
+          - "div:-soup-contains-own('Please support the translation by reading') ~ div:-soup-contains-own('Thank you.'):has(~ div:-soup-contains-own('Everyone from Otaku Translation'))"
+      # Each is matched from its start, and the short ones to their end: the block around the whole
+      # chapter starts with the first notice, and would go with it.
+      - strip_matching:
+          pattern: '^\s*(?:Please support the translation by reading.{0,90}\s*$|Everyone from Otaku Translation\s*$|Previous\s*TOC\s*Next\s*$|(?:Previous\s*TOC\s*Next\s*)?Please (?:vote for|rate or leave a review for) this novel at|Please do not delete this\s*$|How to find a list of chapters\s*$|Please find the chapter label next to.{0,90}\s*$)'
+          tags: [div, span, table]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

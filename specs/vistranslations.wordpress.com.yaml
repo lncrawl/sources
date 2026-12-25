@@ -15,3 +15,17 @@ toc:
     require: [title]
     fields:
       title: { pipe: [trim, collapse_spaces, { reject: { pattern: "^:" } }] }
+
+chapter:
+  body:
+    pipe:
+      # Buttons laid out in columns, the donation banner and the box to follow the blog. Only columns
+      # with a button: chapter 7 sets a table of the story's ranks in columns too.
+      - strip_css:
+          - ".wp-block-columns:has(.wp-block-button)"
+          - ".wp-block-coblocks-hero"
+          - ".wp-block-media-text"
+          - ".wp-block-jetpack-subscriptions"
+      # Older posts have the same `Back Content Next` in a table.
+      - strip_matching: { pattern: '(?i)^\s*back\s*content\s*next\s*$', tags: [figure, table] }
+      - clean_body

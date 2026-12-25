@@ -41,5 +41,16 @@ chapter:
     css: ".entry-content"
     pipe:
       - strip_tags: [script, style, ins, form]
-      - strip_css: [".sharedaddy", ".jp-relatedposts", ".wp-block-buttons", ".post-navigation", "#jp-post-flair"]
+      - strip_css:
+          - ".sharedaddy"
+          - ".jp-relatedposts"
+          - ".wp-block-buttons"
+          - ".post-navigation"
+          - "#jp-post-flair"
+          - ".wp-next-post-navi"
+          - ".back-to-novel"
+      # The same five lines close every chapter, in ordinary paragraphs after the notes.
+      - strip_matching:
+          pattern: '^\s*(?:Share some love to the author here|We now finally have a discord server|Check out bean.s new|And please buy me some kofi|Also leave some ratings)'
+          tags: [p]
       - paragraphs

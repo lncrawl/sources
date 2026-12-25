@@ -36,7 +36,14 @@ chapter:
     css: "article.single"
     pipe:
       - strip_tags: [script, style, h1]
+      # `.mycred-sell-this-wrapper` is an offer to buy the chapter, which the free ones carry too.
       - strip_css:
-          ["#font-options-bar", ".novel_nav_item", ".confuse", ".post-navigation"]
+          - "#font-options-bar"
+          - ".novel_nav_item"
+          - ".confuse"
+          - ".post-navigation"
+          - ".post-rating-wrapper"
+          - "#donation-msg"
+          - ".mycred-sell-this-wrapper"
       - unwrap: [a, abbr, acronym, label, span, time]
       - paragraphs

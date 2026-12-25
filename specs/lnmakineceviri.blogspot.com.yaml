@@ -3,3 +3,15 @@ extends: base/blogger.yaml
 base_url: https://lnmakineceviri.blogspot.com/
 
 language: tr
+
+chapter:
+  body:
+    # The post opens with a notice selling newer chapters and the chapter picker.
+    css: "#ceviri1"
+    pipe:
+      # Search keywords that name the site, set in front of the text.
+      - strip_css: ["#ceviri1 > div:-soup-contains('www.makineceviri.xyz')"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs
+    fallback:
+      - { css: .post-body }
