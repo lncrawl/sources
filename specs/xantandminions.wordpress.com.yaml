@@ -1,0 +1,8 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://xantandminions.wordpress.com/
+language: en
+
+toc:
+  items:
+    css: ".entry-content a:is([href*='chapter-'], [href*='honyakusite.wordpress.com/20']):not([href*='share='], [href*='/wp-content/'])"

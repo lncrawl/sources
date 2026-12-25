@@ -1,0 +1,8 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://howdeadhowdead.blogspot.com/
+language: en
+
+toc:
+  items:
+    css: ".entry-content a[href*='howdeadhowdead.blogspot.com/p/']"

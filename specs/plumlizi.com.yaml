@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://plumlizi.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "li > a.row-link[href*='chapter']"
+    fields:
+      title: { css: ".row-title" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#chapter-body" }

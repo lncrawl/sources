@@ -1,0 +1,21 @@
+spec: 1
+base_url: https://www.akatsuki-novels.com/
+language: ja
+
+vars:
+  novel_id: { on: url, regex: "(?:/novels/view/|novel_id~)(\\d+)" }
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request:
+    get: "{origin}/stories/index/novel_id~{vars.novel_id}"
+  items:
+    css: "a[href*='/stories/view/']"
+    fields:
+      title: { css: null, pipe: [text] }
+      url: { attr: href }
+
+chapter:
+  body: { css: ".reading-pane > .whitespace-pre-line" }

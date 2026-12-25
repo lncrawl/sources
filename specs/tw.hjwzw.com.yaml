@@ -1,0 +1,29 @@
+spec: 1
+base_url: https://tw.hjwzw.com/
+language: zh
+
+vars:
+  book: { on: url, regex: "/Book/(?:\\w+/)?(\\d+)" }
+
+novel:
+  request:
+    get: "{origin}/Book/{vars.book}"
+  title: { css: "h1" }
+
+toc:
+  request:
+    get: "{origin}/Book/Chapter/{vars.book}"
+  items:
+    css: "td > a[href*='/Book/Read/']"
+    fields:
+      title: { css: null, pipe: [text] }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "td > div:has(> p:nth-of-type(3))"
+    pipe:
+      - unwrap: [a, span]
+      - paragraphs
+      # The site's own line, then "<novel> <chapter>".
+      - replace: { pattern: "^<p>請記住本站域名.*?</p><p>.*?</p>", with: "" }

@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://inkhubnovels.xyz/
+language: en
+
+novel:
+  title: { css: "h1" }
+  synopsis: { css: ".synopsis" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a[href*='/chapter-']:has(.jt-toc-row)"
+    fields:
+      title: { css: ".jt-toc-title" }
+      url: { attr: href }
+
+chapter:
+  body: { css: ".chapter-content" }

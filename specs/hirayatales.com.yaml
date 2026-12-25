@@ -1,0 +1,20 @@
+spec: 1
+base_url: https://hirayatales.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+  synopsis: { css: "#expand_content" }
+
+toc:
+  request: { page: novel }
+  items:
+    # `c` is the price in coins, and a chapter that costs one or nothing opens for everybody.
+    css: "#chapters a.chapter-el:is([c='1'], [c='0'], [c=''], :not([c]))"
+    reverse: true
+    fields:
+      title: { attr: title }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#pages" }
