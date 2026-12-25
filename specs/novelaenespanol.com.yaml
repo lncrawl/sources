@@ -11,6 +11,12 @@ vars:
     regex: "/novela-ligera/([^/?#]+)"
 
 toc:
+  # The base also asks which posts are behind a password. This host has not answered since that was
+  # added, so it keeps the request it was last verified with. Drop this once it has been tried.
+  request:
+    get: "{origin}/wp-json/wp/v2/posts?categories={vars.category_id}&per_page=100&page=1&orderby=date&order=asc&_fields=link,title"
+    paginate:
+      url: "{origin}/wp-json/wp/v2/posts?categories={vars.category_id}&per_page=100&page={page}&orderby=date&order=asc&_fields=link,title"
   items:
     # The newest post in every category is the novel's own landing page, not a chapter: its slug
     # is the category's and its title is the novel's name with the site's tagline. It carries no
