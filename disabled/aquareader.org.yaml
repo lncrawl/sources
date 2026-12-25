@@ -1,6 +1,7 @@
 spec: 1
 extends: base/wordpress-manga.yaml
 base_url: https://aquareader.org/
+disabled: "The server behind the site does not answer, from two different networks. Checked 2026-12-25."
 
 # A plain GET answers a managed challenge and the clearance does not survive to the next request,
 # so every stage renders. The toc reuses the novel document through the base's first `from`

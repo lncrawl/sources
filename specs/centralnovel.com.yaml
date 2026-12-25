@@ -12,6 +12,7 @@ novel:
   request:
     render: true
     wait_for: "h1.entry-title"
+  tags: { css: ".genxed a", all: true }
 
 toc:
   request:

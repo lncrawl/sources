@@ -33,3 +33,9 @@ chapter:
         render: true
   body:
     css: "#nr1"
+    pipe:
+      # A form for reporting errors, the links to the next chapter and a box recommending other
+      # books stand inside the text, after a line that praises the site.
+      - strip_css: [.outbt, nav, .comments-area]
+      - strip_matching: { pattern: '^\s*半夏小說，快樂很多\s*$', tags: [span] }
+      - paragraphs

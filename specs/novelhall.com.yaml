@@ -32,4 +32,11 @@ toc:
       url: { attr: href }
 
 chapter:
-  body: { css: "#htmlContent" }
+  body:
+    css: "#htmlContent"
+    pipe:
+      - paragraphs
+      - parse_html
+      # Some chapters end with the site's own address and a line of links.
+      - strip_matching: { pattern: '(?i)^\s*(Remember that this book starts with a domain name|https?://www\.novelhall\.com/\S*\s*$)', tags: [p] }
+      - paragraphs

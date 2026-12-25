@@ -1,6 +1,5 @@
 spec: 1
 base_url: https://www.fictionpress.com/
-disabled: "The site did not answer when this was written, and the definition below has not been confirmed on it yet. Checked 2026-12-25."
 language: en
 rate_limit: 1
 

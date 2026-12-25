@@ -1,6 +1,5 @@
 spec: 1
 base_url: https://chereads.com/
-disabled: "Cloudflare asks every visitor to prove they are human here, and the definition below has not been confirmed on the live site yet. Checked 2026-12-25."
 
 # A Next.js shell whose __NEXT_DATA__ carries everything, so this needs no selectors beyond the one
 # script element. Written out because reading the payload is the whole of the work.
@@ -25,7 +24,8 @@ toc:
 
 chapter:
   body:
-    css: "script#__NEXT_DATA__"
-    # One entry for each paragraph, as markup.
-    json: "props.pageProps.data.chapterInfo.contents.*.content"
-    pipe: [{ join: "\n" }, parse_html, paragraphs]
+    # The chapter page is built differently from the novel page and keeps its data elsewhere.
+    css: "script#vite-plugin-ssr_pageContext"
+    # One entry for each paragraph.
+    json: "pageProps.pageData.chapterInfo.contents.*.content"
+    pipe: [lines_to_html]

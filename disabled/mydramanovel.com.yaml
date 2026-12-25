@@ -1,6 +1,6 @@
 spec: 1
 base_url: https://mydramanovel.com/
-disabled: "Cloudflare asks every visitor to prove they are human here. The definition below read 570 and 1,410 chapters in order before that began, and needs one more full run to confirm. Checked 2026-12-25."
+disabled: "The server behind the site does not answer, and only a few pages still load from a cache. Checked 2026-12-25."
 
 novel:
   title: { css: "h1.tdb-title-text" }

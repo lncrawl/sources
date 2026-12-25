@@ -1,0 +1,4 @@
+# The same site as ranobes.top, on another domain.
+spec: 1
+extends: specs/ranobes.top.yaml
+base_url: https://ranobes.net/

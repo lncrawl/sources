@@ -1,11 +1,11 @@
-"""The chapter list and the chapter text for RanobeLib.
+"""The chapter list, the chapter text and the synopsis for RanobeLib.
 
 A novel here can have several translations, and each row of the list names the ones that hold that
 chapter. A reader follows one of them, so the list keeps to the translation with the most chapters
 and falls back to another where it has a gap. That is a count and a comparison, which no selector
 makes.
 
-The text comes in one of two shapes: markup, or the site editor's own tree of nodes, in which a
+The text and the synopsis come in one of two shapes: markup, or the site editor's own tree of nodes, in which a
 paragraph can stand at any depth.
 """
 
@@ -43,8 +43,15 @@ def toc_items(value: Any, document: Any, ctx: Any) -> list[dict[str, Any]]:
     return rows
 
 
+def novel_synopsis(value: Any, document: Any, ctx: Any) -> str:
+    return _markup(json.loads(document.text)["data"].get("summary"))
+
+
 def chapter_body(value: Any, document: Any, ctx: Any) -> str:
-    content = json.loads(document.text)["data"].get("content")
+    return _markup(json.loads(document.text)["data"].get("content"))
+
+
+def _markup(content: Any) -> str:
     if isinstance(content, str):
         return content
     return "".join(f"<p>{text}</p>" for text in _paragraphs(content) if text.strip())

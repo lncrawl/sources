@@ -40,3 +40,6 @@ chapter:
         wait_for: ".entry-content_wrap"
   body:
     css: ".entry-content_wrap"
+    pipe:
+      - strip_matching: { pattern: '^\s*Thank you for your support! :>\s*$', tags: [p] }
+      - paragraphs

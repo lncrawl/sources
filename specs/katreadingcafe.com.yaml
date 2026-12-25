@@ -27,5 +27,5 @@ chapter:
   body:
     css: ".epcontent.entry-content, .entry-content"
     pipe:
-      - strip_css: [".code-block", ".sharedaddy", ".wp-block-buttons", ".kofi-button-container"]
+      - strip_css: [".code-block", ".sharedaddy", ".wp-block-buttons", ".kofi-button-container", .ckb-wrap]
       - paragraphs
