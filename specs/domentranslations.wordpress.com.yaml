@@ -6,3 +6,8 @@ toc:
   items:
     # Every chapter is a dated post; the page also links to raws, glossaries and other blogs.
     css: ".entry-content a[href*='domentranslations.wordpress.com/20']:not([href*='?share='])"
+
+chapter:
+  body:
+    # Two buttons, to Discord and Ko-fi, stand in a table above and below the text.
+    pipe: [{ strip_css: ["table:has(a[href*='discord.gg'])"] }, clean_body]

@@ -40,6 +40,9 @@ PAGE_SIZE = 100
 
 LABEL_PATH = re.compile(r"/search/label/([^/?#&]+)")
 
+#: An info page may give the original title after the translated one: `Forgotten Fields [ 잊혀진 들판 ]`.
+NATIVE_TITLE = re.compile(r"\s*\[[^\]\d]*\]$")
+
 #: A title often announces itself as a chapter after a dash. Matching the novel's name instead is
 #: not reliable: the same blog writes "I Became a Rich..." in the label and "I Became the Rich..."
 #: in half the titles, so the separator is the stable part.
@@ -133,7 +136,7 @@ def _is_chapter(title: str, name: str) -> bool:
     of the list as a chapter that can never download. The comparison is deliberately exact: a
     prefix test would also swallow real chapters.
     """
-    return title.casefold() != name.casefold()
+    return NATIVE_TITLE.sub("", title).casefold() != name.casefold()
 
 
 def _chapter_title(title: str) -> str:

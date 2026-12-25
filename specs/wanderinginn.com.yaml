@@ -22,9 +22,12 @@ toc:
       url: { attr: href }
 
 chapter:
+  # Most chapters of the first two volumes are for patrons and have no text to read. They fail.
   body:
     css: "article.twi-article"
     pipe:
       - strip_matching: { pattern: "^\\s*(?:Previous Chapter)?\\s*(?:Next Chapter)?\\s*$" }
-      - unwrap: [a, span]
-      - paragraphs
+      - unwrap: [a]
+      - strip_css: ["span[style*=float]"]
+      # A few characters speak and fight in a colour of their own, which a span holds.
+      - paragraphs: { preserve: [img, pre, canvas, span] }

@@ -15,6 +15,12 @@ toc:
     fields:
       title: { pipe: [trim, collapse_spaces, { reject: { pattern: "\\(Unlocks on " } }] }
 
+  # The numbers start over in many volumes.
+  volumes:
+    css: ".entry-content .su-spoiler:has(ul.rl-subpages) > .su-spoiler-title"
+    fields:
+      title: {}
+
 chapter:
   body:
     css: ".entry-content"
