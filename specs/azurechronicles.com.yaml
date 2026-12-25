@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://azurechronicles.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a[href*='/chapter-']:not([id]):not(:has(svg, .locked, [class*='lock']))"
+    reverse: true
+    fields:
+      title: { css: "span" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#ac-chapter-prose" }

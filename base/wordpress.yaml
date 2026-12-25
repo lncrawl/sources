@@ -44,7 +44,9 @@ toc:
           manga: "{vars.manga_id}"
   items:
     reverse: true
-    css: "li.wp-manga-chapter a"
+    # The coin add-on marks a chapter the reader has not bought with `premium-block`, and its link
+    # leads nowhere. The other link in a row is the "new" badge, which repeats the chapter's own.
+    css: "li.wp-manga-chapter:not(.premium-block) a:not(.c-new-tag)"
     fields:
       title: {}
       url: { attr: href }

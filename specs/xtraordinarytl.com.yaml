@@ -1,0 +1,22 @@
+spec: 1
+base_url: https://xtraordinarytl.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request:
+    page: novel
+    paginate:
+      last: { css: "a.page-numbers", all: true, pipe: [max] }
+      url: "{novel_url}?chapter-page={page}"
+  items:
+    css: "a.chapter-row__link[href]:not([data-chapter-lock='1'])"
+    reverse: true
+    fields:
+      title: { css: null, pipe: [text, collapse_spaces] }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#primary-content > article > div > div" }

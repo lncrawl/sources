@@ -1,0 +1,12 @@
+spec: 1
+extends: base/mangastream.yaml
+base_url: https://blume-verse.com/
+language: en
+
+toc:
+  items:
+    # A paid chapter has a lock picture.
+    css: ".eplister li:not(:has(img[alt='Locked']))"
+
+chapter:
+  body: { css: "div.epcontent" }

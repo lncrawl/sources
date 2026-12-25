@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://hoxionia.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "[class*='author'] a" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.cn-chapter-row[href][data-premium='0']"
+    fields:
+      title: { css: ".cn-chapter-title" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#cr-prose-body" }

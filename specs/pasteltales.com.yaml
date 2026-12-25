@@ -1,0 +1,4 @@
+extends: base/wordpress.yaml
+spec: 1
+base_url: https://pasteltales.com/
+language: en

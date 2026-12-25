@@ -1,0 +1,4 @@
+extends: base/wpcom-category.yaml
+spec: 1
+base_url: https://warriorlegendtrad.wordpress.com/
+language: fr
