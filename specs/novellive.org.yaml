@@ -1,3 +1,0 @@
-spec: 1
-extends: base/novellive.yaml
-base_url: https://novellive.org/

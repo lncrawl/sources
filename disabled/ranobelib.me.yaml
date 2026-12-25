@@ -4,6 +4,10 @@ disabled: "The site turns automated visitors away, and the definition below has 
 language: ru
 rate_limit: 1
 
+# One API serves this site and its comic sisters, and tells them apart by this.
+headers:
+  Site-Id: "3"
+
 vars:
   slug: { on: url, regex: "/(?:book|ranobe)/([^/?#]+)" }
 

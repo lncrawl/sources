@@ -1,6 +1,6 @@
 spec: 1
 base_url: https://novelsonline.org/
-disabled: "The server behind the site does not answer. The definition below was written for its old address, novelsonline.net, and has not been confirmed. Checked 2026-12-25."
+disabled: "The server behind the site does not answer, from two different networks. Checked 2026-12-25."
 language: en
 
 novel:

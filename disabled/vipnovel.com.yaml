@@ -1,0 +1,8 @@
+spec: 1
+extends: base/wordpress.yaml
+base_url: https://vipnovel.com/
+disabled: "The site blocks automated visitors outright, a browser on a home connection included. Checked 2026-12-25."
+
+chapter:
+  body:
+    css: div.text-left

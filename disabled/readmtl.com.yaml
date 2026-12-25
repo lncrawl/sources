@@ -1,0 +1,6 @@
+spec: 1
+extends: base/madara.yaml
+base_url: https://readmtl.com/
+disabled: "The server behind the site does not answer, from two different networks. Checked 2026-12-25."
+
+has_mtl: true

@@ -1,7 +1,7 @@
 spec: 1
 extends: base/wordpress.yaml
 base_url: https://dragontea.ink/
-disabled: "Cloudflare asks every visitor to prove they are human here, and the definition below has not been confirmed on the live site yet. Checked 2026-12-25."
+disabled: "The site scrambles the text of its chapters on purpose, so that it reads only in its own pages. Checked 2026-12-25."
 
 # A plain GET answers a managed challenge, so every stage renders. Unattended the solver gives up
 # hidden; SOURCELIB_BROWSER=headed is what lets a person clear it.

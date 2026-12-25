@@ -1,6 +1,6 @@
 spec: 1
 base_url: https://m.shuhaige.net/
-disabled: "The site did not answer when this was written, and the definition below has not been confirmed on it yet. Checked 2026-12-25."
+disabled: "The server behind the site does not answer, from two different networks. Checked 2026-12-25."
 language: zh
 
 # The mobile site and the desktop one number their books alike, and the desktop one lists every

@@ -6,7 +6,7 @@ base_url: https://foxaholic.com/
 # host stops challenging costs no browser at all.
 novel:
   tags:
-    css: 'a[href*="/genre/"]'
+    css: ".genres-content a"
     all: true
   authors:
     css: ".author-content a"
@@ -24,6 +24,8 @@ toc:
   request:
     page: novel
   items:
+    # Newest first.
+    reverse: true
     css: ".wp-manga-chapter a"
     fields:
       title: {}

@@ -1,6 +1,6 @@
 spec: 1
 base_url: https://quotev.com/
-disabled: "The site sends a visitor a script to solve before any page, and the definition below has not been confirmed on it yet. Checked 2026-12-25."
+disabled: "The site blocks automated visitors outright, a browser on a home connection included. Checked 2026-12-25."
 
 novel:
   title: { css: "#quizHeaderTitle h1" }

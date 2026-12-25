@@ -222,7 +222,7 @@ and read it with a dotted path. `wuxia.click` keeps its whole novel under
 
 **The payload is there, but behind an assignment.** A page that writes `window.__DATA__ = {…};` holds a
 statement with JSON inside it, not JSON. Add `regex` to mark where the value starts, on a field or on an
-item list, and `json` walks what follows: `ranobes.top` reads its rows and its page count this way. The
+item list, and `json` walks what follows: `ranobes.com` reads its page this way. The
 pattern never needs to find the end, which the decoder does.
 
 **The site calls an API you can call.** Watch the network while the page loads rather than reading the

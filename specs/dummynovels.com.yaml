@@ -1,0 +1,25 @@
+spec: 1
+base_url: https://dummynovels.com/
+language: en
+rate_limit: 1
+
+novel:
+  title: { css: "h1.elementor-heading-title" }
+  authors:
+    css: '.elementor-widget-text-editor:-soup-contains("Author:")'
+    pipe: [text, { replace: { pattern: "^\\s*Author\\s*:\\s*", with: "" } }, trim]
+  # The tabs hold the synopsis, the chapters and a note on the translator, in that order.
+  synopsis: { css: ".elementor-tabs-content-wrapper > .elementor-tab-content:first-of-type" }
+
+toc:
+  request:
+    page: novel
+  items:
+    # The list folds into parts, and each part is an accordion of its own.
+    css: ".elementor-accordion .elementor-tab-content p > a[href]"
+    fields:
+      title: { css: label, pipe: [{ strip_css: [".new-highlight"] }, text, trim] }
+      url: { attr: href }
+
+chapter:
+  body: { css: ".elementor-widget-theme-post-content > .elementor-widget-container" }

@@ -1,5 +1,5 @@
 # Ranobes. A DLE installation with a Vue reader in front of it. The novel and chapter pages are
-# ordinary markup; the chapter list is a payload the page assigns to `window.__DATA__`.
+# ordinary markup; the chapter list is JSON in a script element.
 spec: 1
 base_url: https://ranobes.top/
 language: en
@@ -37,10 +37,11 @@ toc:
     # The novel page shows a twenty-five row window of the list; this is the list itself.
     get: "{origin}/chapters/{vars.book_id}/"
     paginate:
-      last: { regex: 'window\.__DATA__\s*=', json: pages_count }
+      last: { regex: 'chapters-data"[^>]*>|window\.__DATA__\s*=(?=\s*\{)', json: pages_count }
       url: "{origin}/chapters/{vars.book_id}/page/{page}/"
   items:
-    regex: 'window\.__DATA__\s*='
+    # The JSON stands in an element of its own now, and was assigned to a variable before.
+    regex: 'chapters-data"[^>]*>|window\.__DATA__\s*=(?=\s*\{)'
     json: chapters
     # Newest first, on every page and across them.
     reverse: true

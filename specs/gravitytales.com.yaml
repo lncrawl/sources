@@ -1,23 +1,13 @@
 spec: 1
+extends: base/fictioneer.yaml
 base_url: https://gravitytales.com/
 has_mtl: true
 
 novel:
-  title:
-    css: "article h1"
-  authors:
-    css: ".author"
-    all: true
+  authors: { css: ".story__identity-meta .author", all: true }
+  synopsis: { css: ".story__summary" }
 
 toc:
-  request:
-    get: "{novel_url}"
   items:
-    css: "#chapter-sections-wrapper li.chapter-group__list-item a"
-    fields:
-      title: {}
-      url: { attr: href }
-
-chapter:
-  body:
-    css: ".chapter__content"
+    # A chapter that is still to come is listed too, and its link leads to an offer to buy it.
+    css: "section.story__chapters li.chapter-group__list-item:not(._password, ._future) > a[href]"
