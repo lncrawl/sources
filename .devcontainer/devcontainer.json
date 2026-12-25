@@ -1,0 +1,10 @@
+{
+  "name": "lncrawl sources",
+  "image": "mcr.microsoft.com/devcontainers/python:3.10",
+  "postCreateCommand": "pipx install uv && uv sync",
+  "customizations": {
+    "vscode": {
+      "extensions": ["redhat.vscode-yaml", "charliermarsh.ruff"]
+    }
+  }
+}

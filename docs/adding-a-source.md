@@ -3,6 +3,10 @@
 A source is one YAML file describing where things are on one website. No Python, unless the site
 leaves no choice, and then only a named hook.
 
+If you only have the link of a novel, open a
+[request](https://github.com/lncrawl/sources/issues/new?template=new-source.yml) instead. It runs step 2
+for you and opens the pull request when that is enough.
+
 ```bash
 uv sync
 ```

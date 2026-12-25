@@ -64,6 +64,10 @@ sourcelib run try specs/<host>.yaml <a novel url on that host>
 Paste the `try` output into the PR. It is what a reviewer reads first. Every line names the
 field it came from and the line it lives on, so a failure says where to look.
 
+The PR also gets a comment with the changed specs run against their live sites. It uses the first link
+to that host in the PR description, or the recorded novel. Some sites block the machine it runs on, so
+a failure there is not a verdict.
+
 Once it passes, record the pages so CI can notice a future change breaking it:
 
 ```bash

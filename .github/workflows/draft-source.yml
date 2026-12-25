@@ -1,0 +1,71 @@
+name: Draft a source
+
+# Asking for a site is enough to get it, where a base here already reads it: the "Request a source"
+# form adds the `new source` label, and that starts this. Removing the label and adding it again
+# tries once more. A maintainer can also start it from the Actions tab with only a link.
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: The link of a novel on the site
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: draft-${{ github.event.issue.number || github.run_id }}
+
+jobs:
+  draft:
+    name: Read the site
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'new source'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync
+
+      # Through the environment: the text of an issue is anybody's, and would run if it were
+      # pasted into the command.
+      - name: Try every base
+        env:
+          REQUEST: ${{ inputs.url || github.event.issue.body }}
+        run: uv run python .github/scripts/draft_source.py -o "$RUNNER_TEMP/draft"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: draft
+          path: ${{ runner.temp }}/draft
+          retention-days: 7
+
+  publish:
+    name: Open the pull request
+    needs: draft
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: draft
+          path: ${{ runner.temp }}/draft
+
+      - name: Publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/publish_draft.py "$RUNNER_TEMP/draft" --issue "$ISSUE"
