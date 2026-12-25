@@ -15,4 +15,10 @@ toc:
       url: { attr: href }
 
 chapter:
-  body: { css: "div.entry-inner" }
+  body:
+    css: "div.entry-inner"
+    pipe:
+      # The links to other chapters are buttons.
+      - strip_css: [".maxbutton"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

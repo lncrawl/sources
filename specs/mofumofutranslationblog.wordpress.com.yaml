@@ -18,5 +18,6 @@ chapter:
     css: "#content > div > div"
     pipe:
       - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching: { pattern: '^\s*Next…\s*$', tags: [p] }
       - unwrap: [a, abbr, acronym, label, span, time]
       - paragraphs

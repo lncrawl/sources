@@ -24,7 +24,10 @@ toc:
       while: has_items
   items:
     json: "$"
+    # A locked chapter answers with an offer to buy it in the text's place.
+    require: [open]
     fields:
+      open: { json: "locked", pipe: [{ reject: { pattern: "(?i)^true$" } }] }
       title: { json: "title" }
       url: { json: "permalink" }
 

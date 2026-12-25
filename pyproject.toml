@@ -33,6 +33,7 @@ package = false
 # ---------------------------------------------------------------------------- #
 check = { cmd = "sourcelib spec check specs disabled base --strict", help = "Resolve and validate every document" }
 fixtures = { cmd = "sourcelib run replay --strict", help = "Replay recorded pages, offline" }
+bodies = { cmd = "python .github/scripts/check_bodies.py", help = "Look for menus, forms and links in the recorded chapters" }
 schema = { cmd = "python .github/scripts/check_schema.py", help = "Check every document against the committed schema" }
 layout = { cmd = "python .github/scripts/check_layout.py", help = "Check the filename, folder and reference invariants" }
 pin = { cmd = "python .github/scripts/check_pin.py", help = "Check the installed interpreter is the one the schema pins" }
@@ -43,6 +44,7 @@ all = { sequence = [
     "schema",
     "check",
     "fixtures",
+    "bodies",
 ], help = "Every gate a pull request has to pass" }
 
 # ---------------------------------------------------------------------------- #

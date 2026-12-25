@@ -93,9 +93,12 @@ jobs:
       # `poe fixtures` replays recorded pages offline, so a pull request cannot be failed by a site
       # being slow or by a rate limit. Fixtures test the spec; the nightly health sweep tests the
       # site, and a green suite here does not mean a host is still alive.
+      #
+      # `poe bodies` reads the same recordings for a site's own menus and forms. A recording keeps
+      # only how long a chapter was, so without it those are recorded as correct and stay.
       - name: Run the interpreter gates
         if: steps.pin.outputs.published == 'true'
-        run: uv run poe pin && uv run poe check && uv run poe fixtures
+        run: uv run poe pin && uv run poe check && uv run poe fixtures && uv run poe bodies
 
       - name: Assert the committed schema is what the model generates
         if: steps.pin.outputs.published == 'true'

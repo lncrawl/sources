@@ -44,3 +44,7 @@ chapter:
       - strip_tags: [script, style, ins, form]
       - strip_css: [".sharedaddy", ".jp-relatedposts", ".wp-block-buttons", ".post-navigation", "#jp-post-flair"]
       - paragraphs
+      # The row of links between chapters. On some chapters it is loose text and only a paragraph by now.
+      - replace:
+          pattern: '(?is)<p>(?=(?:(?!</p>).)*\b(?:previous|toc|next)\b)(?:<(?!/?p\b|img\b)[^>]*>|[^\w<"“”‘’''!?]|(?:previous|toc|next)\b)+</p>'
+          with: ""

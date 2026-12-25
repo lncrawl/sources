@@ -17,7 +17,8 @@ chapter:
   body:
     css: "div.post-body"
     pipe:
-      - strip_css: ["button", "li"]
-      - strip_matching: { pattern: '(?i)^(?:links:|previous|next|table of contents?|feed maggie|become a patron!?|\|)$' }
+      # The frame is a poll, asking readers which novel to go on with.
+      - strip_css: ["button", "li", "iframe"]
+      - strip_matching: { pattern: '(?i)^(?:links:|(?:previous|next)(?: chapter)?|table of contents?|feed maggie|become a patron!?|\|)$' }
       - unwrap: [a, abbr, acronym, label, span, time]
       - paragraphs

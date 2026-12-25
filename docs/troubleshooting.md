@@ -101,6 +101,10 @@ The failures worth fearing are the ones that report success.
 check what it calls itself.
 
 **A body that is mostly advertising.** `try` reports the length, not the quality. Read one.
+`poe bodies` reads the recorded chapters for you and names the menus, login forms and links to other
+chapters it finds in them. It sees three chapters of one novel, so it is a net and not a proof. Where
+what it found belongs there, such as a translator's own notes, say so in
+[`body-expected.json`](../.github/body-expected.json) with the reason.
 
 **Every novel field `ok`, and the body empty.** The metadata chain fills a field whose extractor
 yields nothing, so `title`, `authors` and `synopsis` go green off the page's OpenGraph tags whether or
