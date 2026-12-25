@@ -1,5 +1,17 @@
 spec: 1
 base_url: https://skydemonorder.com/
-disabled: "No usable content direct, through the tor pool, or in a browser."
+disabled: "Cloudflare asks every visitor to prove they are human here, and the definition below has not been confirmed on the live site yet. Checked 2026-12-25."
+language: en
 
-novel: {}
+hooks:
+  toc.items: hooks/sites/skydemonorder.com.py
+
+novel:
+  title: { css: h1 }
+
+toc:
+  request:
+    page: novel
+
+chapter:
+  body: { css: ".prose" }

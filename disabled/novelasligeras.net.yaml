@@ -1,5 +1,30 @@
 spec: 1
 base_url: https://novelasligeras.net/
-disabled: "The connection is closed on every path: direct, the tor pool and a browser."
+disabled: "Cloudflare asks every visitor to prove they are human here, and the definition below has not been confirmed on the live site yet. Checked 2026-12-25."
+language: es
 
-novel: {}
+search:
+  request:
+    get: "{origin}/?s={query|urlencode_plus}&post_type=product&title=1&excerpt=1&content=0&ixwps=1"
+  css: ".wf-cell[data-post-id]"
+  fields:
+    title: { attr: data-name }
+    url: { css: "a.alignnone", attr: href }
+
+novel:
+  title: { css: "h1.product_title" }
+  authors: { css: ".woocommerce-product-attributes-item--attribute_pa_escritor a", all: true }
+  synopsis: { css: ".woocommerce-product-details__short-description" }
+
+toc:
+  request:
+    page: novel
+  items:
+    # A chapter is a dated post. The other links beside the list lead to the shop and to Patreon.
+    css: '.wpb_wrapper a[href*="/index.php/20"]:not([title])'
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: ".entry-content, .wpb_text_column" }

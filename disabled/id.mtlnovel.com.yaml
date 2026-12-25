@@ -1,5 +1,31 @@
 spec: 1
 base_url: http://id.mtlnovel.com/
-disabled: "The connection is closed on every path: direct, the tor pool and a browser."
+disabled: "The site did not answer when this was written, and the definition below has not been confirmed on it yet. Checked 2026-12-25."
+language: id
+has_mtl: true
 
-novel: {}
+search:
+  request:
+    get: "{origin}/wp-admin/admin-ajax.php?action=autosuggest&q={query|urlencode}"
+  json: "items.0.results"
+  fields:
+    title: { json: title, pipe: [{ replace: { pattern: "</?strong>", with: "" } }] }
+    url: { json: permalink }
+
+novel:
+  title: { css: "article .entry-title, h1" }
+  cover: { css: ".post-content amp-img[fallback], .post-content amp-img", attr: src }
+  authors: { css: 'table.info a[href*="/novel-author/"]' }
+
+toc:
+  request:
+    get: "{novel_url}/chapter-list/"
+  items:
+    css: ".post-content .ch-list a.ch-link"
+    reverse: true
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: ".post .post-content .par" }

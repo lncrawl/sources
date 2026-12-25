@@ -8,7 +8,7 @@
 # a different chapter of the three sampled on each of three runs.
 spec: 1
 base_url: https://pandanovel.co/
-disabled: "The host rotates mirrors mid-crawl and loses chapters doing it. A chapter address answers from pandanovel.co, from readnovel.site or from novelphoenix.com depending on the request, and some rows carry a backslash-escaped protocol-relative href to one of them — `\\/\\/novelphoenix.com\\/novel\\/<slug>\\/chapter-133` — which is joined onto whichever host answered and 404s. Rebuilding every address from the chapter number, as below, fixes the rows and not the redirects: measured 2026-08-12, the same novel passed 1 of 4 consecutive runs, failing on a different chapter each time. The selectors are novelfire.net's and are correct; what is missing is a stable host."
+disabled: "The server behind the site does not answer. Before that it sent chapters to other addresses in the middle of a novel, and the definition below lost some. Checked 2026-12-25."
 language: en
 rate_limit: 3
 

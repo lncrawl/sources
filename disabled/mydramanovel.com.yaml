@@ -1,9 +1,6 @@
 spec: 1
 base_url: https://mydramanovel.com/
-disabled: >-
-  The site is back and the spec below reads it: 570 and 1,410 chapters in order, with whole bodies. The
-  origin times out behind Cloudflare (HTTP 522) on about every second page, so no trial has got
-  through all its samples. Try it again when the origin is steadier. Checked 2026-12-25.
+disabled: "Cloudflare asks every visitor to prove they are human here. The definition below read 570 and 1,410 chapters in order before that began, and needs one more full run to confirm. Checked 2026-12-25."
 
 novel:
   title: { css: "h1.tdb-title-text" }

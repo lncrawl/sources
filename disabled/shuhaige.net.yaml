@@ -1,5 +1,34 @@
 spec: 1
 base_url: https://www.shuhaige.net/
-disabled: "No usable content direct, through the tor pool, or in a browser."
+disabled: "The site did not answer when this was written, and the definition below has not been confirmed on it yet. Checked 2026-12-25."
+language: zh
 
-novel: {}
+# The mobile site and the desktop one number their books alike, and the desktop one lists every
+# chapter on one page.
+vars:
+  book: { on: url, regex: "(?:/shu_|/)(\\d+)(?:_\\d+)?(?:\\.html|/)?$" }
+
+novel:
+  request:
+    get: "https://www.shuhaige.net/{vars.book}/"
+  title: { css: "#info h1" }
+  cover: { css: "#fmimg img", attr: src }
+  authors: { css: 'meta[property="og:novel:author"]', attr: content }
+  synopsis: { css: "#intro" }
+
+toc:
+  request:
+    page: novel
+  items:
+    # The nine newest chapters are repeated above the list, under a heading of their own.
+    css: "#list dt:nth-of-type(2) ~ dd a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#content"
+    pipe:
+      - strip_css: [".bottem", ".bottem1", ".bottem2"]
+      - paragraphs

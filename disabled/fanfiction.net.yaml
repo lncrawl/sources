@@ -1,5 +1,35 @@
 spec: 1
 base_url: https://www.fanfiction.net/
-disabled: "The connection is closed on every path: direct, the tor pool and a browser."
+disabled: "Cloudflare asks every visitor to prove they are human here, and the definition below has not been confirmed on the live site yet. Checked 2026-12-25."
+language: en
+rate_limit: 1
 
-novel: {}
+# A story has no page of its own. Its first chapter carries the details and a menu of the rest.
+vars:
+  story: { on: url, regex: "/s/(\\d+)" }
+
+novel:
+  request:
+    get: "{origin}/s/{vars.story}/1/"
+  title: { css: "#profile_top b.xcontrast_txt, #content b" }
+  cover: { css: "#profile_top img.cimage", attr: [data-original, src] }
+  authors: { css: '#profile_top a[href*="/u/"], #content a[href*="/u/"]' }
+  synopsis: { css: "#profile_top > div.xcontrast_txt" }
+
+toc:
+  request:
+    page: novel
+  items:
+    # The menu stands above the text and again below it. A story of one chapter has none, and its
+    # details stand in for the only row.
+    css: >-
+      #chap_select option:not(:is(#storytextp, #storytext, #storycontent) ~ *, :is(#storytextp, #storytext, #storycontent) ~ * *),
+      select#jump option,
+      body:not(:has(#chap_select, select#jump)) #profile_top
+    fields:
+      number: { attr: value, fallback: [{ const: "1" }] }
+      title: { css: "b.xcontrast_txt", fallback: [{ css: null }] }
+      url: { const: "{origin}/s/{vars.story}/{item.number}/" }
+
+chapter:
+  body: { css: "#storytext, #storycontent" }

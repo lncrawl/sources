@@ -1,5 +1,36 @@
 spec: 1
 base_url: https://www.novelhall.com/
-disabled: "Reachable again through a browser only, and the rendered home page offers five novel links; the chapter list is API-driven."
+disabled: "Cloudflare asks every visitor to prove they are human here, and the definition below has not been confirmed on the live site yet. Checked 2026-12-25."
+language: en
+has_mtl: true
 
-novel: {}
+search:
+  request:
+    get: "{origin}/index.php?s=so&module=book&keyword={query|lower|urlencode_plus}"
+  css: ".section3 table tbody tr"
+  fields:
+    title: { css: "td:nth-of-type(2) a" }
+    url: { css: "td:nth-of-type(2) a", attr: href }
+    info: { css: "td:nth-of-type(3) a" }
+
+novel:
+  title: { css: ".book-info h1" }
+  cover: { css: ".book-img img", attr: src }
+  authors:
+    css: '.booktag span.blue:-soup-contains("Author")'
+    pipe: [text, { replace: { pattern: "^\\s*Author\\s*[:：]\\s*", with: "" } }, trim]
+  tags: { css: ".booktag a.red", all: true }
+  synopsis: { css: ".js-close-wrap" }
+
+toc:
+  request:
+    page: novel
+  items:
+    # A shorter list with the newest chapters stands above this one, under the same class.
+    css: "#morelist ul li a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "#htmlContent" }

@@ -1,11 +1,11 @@
 spec: 1
 extends: base/wordpress.yaml
 base_url: https://webnovelover.com/
-disabled: "No response direct or through the tor pool."
+disabled: "The site did not answer when this was written, and the definition below has not been confirmed on it yet. Checked 2026-12-25."
+language: id
 
 novel:
-  authors:
-    css: .author-content a[href*="novel-author"]
+  authors: { css: '.author-content a[href*="novel-author"]', all: true }
+
 chapter:
-  body:
-    css: div.text-left
+  body: { css: "div.text-left" }

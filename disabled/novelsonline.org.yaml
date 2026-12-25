@@ -1,0 +1,25 @@
+spec: 1
+base_url: https://novelsonline.org/
+disabled: "The server behind the site does not answer. The definition below was written for its old address, novelsonline.net, and has not been confirmed. Checked 2026-12-25."
+language: en
+
+novel:
+  title: { css: ".block-title h1" }
+  cover: { css: 'img[alt*="Cover"]', attr: src }
+  authors: { css: 'a[href*="author"]', all: true }
+
+toc:
+  request:
+    page: novel
+  items:
+    css: ".chapters .chapter-chs li a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#contentall"
+    pipe:
+      - strip_css: [".hidden", ".ads-title", ".ad1", ".col-md-6", "#growfoodsmart", ".trinity-player-iframe-wrapper", ".trv_player_container"]
+      - paragraphs

@@ -1,0 +1,25 @@
+spec: 1
+base_url: https://ixdzs.tw/
+disabled: "The site limits how much one visitor may read and shut this one out after a page. The definition below has not been confirmed on it yet. Checked 2026-12-25."
+language: zh
+rate_limit: 1
+
+hooks:
+  toc.items: hooks/sites/ixdzs.tw.py
+
+novel:
+  title: { css: ".n-text h1" }
+  cover: { css: ".n-img img", attr: src }
+  authors: { css: ".n-text a.bauthor" }
+  synopsis: { css: "#intro" }
+
+toc:
+  request:
+    page: novel
+
+chapter:
+  body:
+    css: "article.page-content section"
+    pipe:
+      - strip_css: ["p.abg"]
+      - paragraphs

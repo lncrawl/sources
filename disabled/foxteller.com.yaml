@@ -1,11 +1,6 @@
 spec: 1
 base_url: https://foxteller.com/
-disabled: >-
-  The chapter body cannot be described as data. It comes from a POST to /aux_dem carrying the page's
-  csrf-token meta and the XSRF cookie, and the response is base64 behind a six-pair substitution
-  cipher (%Ra& to A, %Rc& to B, and so on). That is decryption and branching, which format section 9 puts
-  in a hook. Everything above the body is declared below, read off the crawler on 2026-08-12 and
-  unverified: the host answers a managed challenge and needs an attended run.
+disabled: "The site scrambles the text of its chapters and unlocks it only in its own reader. The definition below reads everything but the text. Checked 2026-12-25."
 
 novel:
   request:

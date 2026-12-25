@@ -1,8 +1,6 @@
 spec: 1
 base_url: https://kitenovel.com/
-disabled: >-
-  The page is a shell and its only data source, /api/novellist, answers 401 behind an identity
-  provider. Probed 2026-08-09 and unchanged 2026-08-12.
+disabled: "The site needs an account. Its list of novels answers only after a login. Checked 2026-12-25."
 
 # The selectors below are the ones the Python crawler used against the rendered page, kept so the
 # host needs describing only once if the API ever opens.

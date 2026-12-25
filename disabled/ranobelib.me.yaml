@@ -1,34 +1,29 @@
 spec: 1
 base_url: https://ranobelib.me/
+disabled: "The site turns automated visitors away, and the definition below has not been confirmed on the live site yet. Checked 2026-12-25."
 language: ru
-disabled: >-
-  The reader's API answers L12 Super Bot Fight Mode, and the alternate host carries no detection
-  layer to work with. The novel side is described below and needs no hook; the chapter list does,
-  because a novel carries several translation branches and the crawler keeps only the most common
-  one, which is a count and a comparison rather than a selector.
+rate_limit: 1
 
 vars:
-  slug: { on: url, regex: "/ranobe/([^/?#]+)" }
+  slug: { on: url, regex: "/(?:book|ranobe)/([^/?#]+)" }
+
+hooks:
+  toc.items: hooks/sites/ranobelib.me.py
+  chapter.body: hooks/sites/ranobelib.me.py
 
 novel:
   request:
-    get: "https://api.cdnlibs.org/api/manga/{vars.slug}?fields[]=summary&fields[]=genres&fields[]=authors&fields[]=chap_count"
-  title: { json: "data.rus_name" }
+    get: "https://api.cdnlibs.org/api/manga/{vars.slug}?fields[]=summary&fields[]=genres&fields[]=authors&fields[]=status_id"
+  title: { json: "data.rus_name", fallback: [{ json: "data.name" }] }
   cover: { json: "data.cover.default" }
-  authors: { json: "data.authors.0.name" }
+  authors: { json: "data.authors.*.name", all: true }
+  tags: { json: "data.genres.*.name", all: true }
   synopsis: { json: "data.summary" }
+  status: { json: "data.status.label" }
 
 toc:
-  # Needs a hook: the rows arrive with a `branches` list and only one branch belongs in the novel.
   request:
     get: "https://api.cdnlibs.org/api/manga/{vars.slug}/chapters"
-  items:
-    json: "data"
-    fields:
-      title: { json: name }
-      number: { json: number }
-      volume: { json: volume }
-      url: "https://api.cdnlibs.org/api/manga/{vars.slug}/chapter?volume={item.volume}&number={item.number}"
 
-chapter:
-  body: { json: "data.content" }
+# The hook reads the text, which is markup or a tree of nodes.
+chapter: {}
