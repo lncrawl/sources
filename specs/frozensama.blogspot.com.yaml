@@ -1,3 +1,10 @@
 spec: 1
 extends: base/blogger.yaml
 base_url: https://frozensama.blogspot.com/
+
+chapter:
+  body:
+    pipe:
+      # The theme sets its share links inside the post.
+      - strip_css: [".sharepost"]
+      - clean_body

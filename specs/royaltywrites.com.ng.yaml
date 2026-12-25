@@ -1,3 +1,14 @@
 spec: 1
 extends: base/blogger.yaml
 base_url: https://www.royaltywrites.com.ng/
+
+chapter:
+  body:
+    pipe:
+      - strip_css: ["#toc-container"]
+      - clean_body
+      # The site's notices share a heading element with the story, line by line, so they can only be
+      # taken out once each line is a paragraph.
+      - replace:
+          pattern: '(?is)<p>(?:<(?!/?p\b)[^>]*>|[\s~])*(?:Please support this site by disabling your ad-blocker|(?:Please do not read (?:at|on) pirate sites\.\s*)?Read only on\s+https://royaltywrites|We hope you enjoyed this chapter! You can vote|Show support by clicking on the Support Us button)(?:(?!</p>).)*</p>(?:<p>\s*_+\s*</p>)?'
+          with: ""

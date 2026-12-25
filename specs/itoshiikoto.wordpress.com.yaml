@@ -1,3 +1,13 @@
 spec: 1
 extends: base/wpcom-category.yaml
 base_url: https://itoshiikoto.wordpress.com/
+
+chapter:
+  body:
+    pipe:
+      # Links to other chapters, the time to read, and the box to subscribe.
+      - strip_css:
+          - ".wp-block-columns:has(.wp-block-post-navigation-link)"
+          - ".wp-block-post-time-to-read"
+          - ".wp-block-group.has-border-color:has(.wp-block-jetpack-subscriptions)"
+      - clean_body

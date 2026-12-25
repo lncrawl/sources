@@ -1,3 +1,11 @@
 spec: 1
 extends: base/blogger.yaml
 base_url: https://www.illanovels.com/
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".post-share-buttons"]
+      - clean_body
+      # The site's request for donations is often a loose line in the same block as the story.
+      - replace: { pattern: '(?i)<p>\W*Support our hard work!(?:(?!</p>).)*</p>', with: "" }

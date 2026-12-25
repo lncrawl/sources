@@ -11,3 +11,11 @@ toc:
   items:
     # A chapter that is still to come is listed too, and its link leads to an offer to buy it.
     css: "section.story__chapters li.chapter-group__list-item:not(._password, ._future) > a[href]"
+
+chapter:
+  body:
+    pipe:
+      # A link to the site's rewards, after the text.
+      - strip_css: [".ftdc-article-entry"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

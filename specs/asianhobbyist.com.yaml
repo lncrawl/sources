@@ -16,4 +16,10 @@ toc:
 
 chapter:
   body:
-    css: "div.mainBody.m0a"
+    # Not the page's `mainBody`: it holds the site's news, a list of every chapter, a feedback form
+    # and the comments.
+    css: "div.reader-content .entry-content"
+    pipe:
+      - strip_css: [".code-block"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

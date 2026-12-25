@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wpcom-category.yaml
 base_url: https://headcanontl.wordpress.com/
+
+chapter:
+  body:
+    pipe:
+      # The site's menu is printed at the top of every post.
+      - strip_css: ["nav"]
+      - clean_body

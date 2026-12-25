@@ -1,3 +1,15 @@
 spec: 1
 extends: base/wpcategory.yaml
 base_url: https://novelscroll.com/
+
+chapter:
+  body:
+    pipe:
+      # An offer of early chapters, a bookmark button and a list of other novels.
+      - strip_css:
+          - ".ns-patreon"
+          - ".nsl-bar"
+          - ".auto-recs"
+      # The links to other chapters are in a `div` with no name.
+      - strip_matching: { pattern: '(?i)^\W*(?:(?:previous|chapter list|next)\W*)+$', tags: [div] }
+      - clean_body

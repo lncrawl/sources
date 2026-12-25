@@ -5,5 +5,9 @@ base_url: https://novelversetranslations.com/
 novel:
   authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }
 chapter:
-  body: { css: "#novel-chapter-content" }
-
+  body:
+    css: "#novel-chapter-content"
+    pipe:
+      # Labelled advert slots between the paragraphs.
+      - strip_css: [".code-block"]
+      - clean_body

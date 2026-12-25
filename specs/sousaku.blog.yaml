@@ -6,6 +6,9 @@ language: en
 chapter:
   body:
     pipe:
-      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
-      - strip_matching: { pattern: '(?i)^If you enjoy the translations, you can support|^Disabling your ad blocker', tags: [p, i, em] }
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts", ".jetpack-simple-payments-wrapper"]
+      # A cheat sheet of the novel's skills, folded away on the site and the same in every chapter.
+      - strip_matching: { pattern: '^\s*(?:List of .{3,40} skills|Types of combat skills|Skill Ranking|Status Details)\b', tags: [details] }
+      - strip_matching: { pattern: '^\s*Cheat sheet\s*$', tags: [h2] }
+      - strip_matching: { pattern: '(?i)^If you enjoy the translations, you can support|^Disabling your ad ?blocker', tags: [p, i, em] }
       - clean_body

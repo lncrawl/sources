@@ -1,3 +1,11 @@
 spec: 1
 extends: base/fictioneer.yaml
 base_url: https://tiramisutl.com/
+
+chapter:
+  body:
+    pipe:
+      # Jetpack sets its related posts inside the chapter.
+      - strip_css: [".jp-relatedposts"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs
