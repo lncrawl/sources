@@ -51,8 +51,13 @@ pipes:
 
 chapter:
   body:
-    css: ".m-read .txt, .m-read"
+    # Not `.m-read` as an alternative: a selector list matches in document order, so the panel
+    # around the text won every time and brought its toolbar and font menus into each chapter.
+    css: ".m-read .txt"
     pipe:
       # The theme prints the chapter heading and footnote markers inside the body.
       - strip_tags: [h1, h2, h3, h4, sub]
+      # Some runs of chapters carry the site's own advert as a line of the story: "Best novel online
+      # free at freewebnovel.com or NovelTeam.Net". The lengths keep a real paragraph that names it.
+      - strip_matching: { pattern: '(?i)^\s*.{0,80}\bfreewebnovel ?\. ?com\b.{0,40}\s*$', tags: [p] }
       - paragraphs
