@@ -22,7 +22,7 @@ jobs:
 
       # The interpreter comes from .python-version, which names the floor rather than the newest
       # release. A hook has to run on the oldest Python lncrawl-sourcelib supports, and the floor
-      # is where a 3.11-only spelling shows up.
+      # is where a spelling newer than 3.11 shows up.
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true

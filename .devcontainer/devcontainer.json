@@ -1,6 +1,6 @@
 {
   "name": "lncrawl sources",
-  "image": "mcr.microsoft.com/devcontainers/python:3.10",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
   "postCreateCommand": "pipx install uv && uv sync",
   "customizations": {
     "vscode": {
