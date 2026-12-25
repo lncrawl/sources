@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wpcategory.yaml
 base_url: https://itsame-translations.com/
+
+chapter:
+  body:
+    pipe:
+      # Buttons that show and hide a picture. The picture stays.
+      - strip_css: [".itsa-btn"]
+      - clean_body

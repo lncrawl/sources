@@ -1,3 +1,8 @@
 spec: 1
 extends: base/fictioneer.yaml
 base_url: https://ptz-ora.com/
+
+toc:
+  items:
+    # A chapter for members has a star where the others have a book.
+    css: "section.story__chapters li.chapter-group__list-item:not(._password, ._future, :has(.chapter-group__list-item-icon.fa-star)) > a[href]"

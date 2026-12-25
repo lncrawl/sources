@@ -1,3 +1,10 @@
 spec: 1
 extends: base/blogger.yaml
 base_url: https://www.quillofchaos.com/
+
+chapter:
+  body:
+    pipe:
+      # A line that sells access to the rest, under the notes.
+      - strip_css: [".chapter__promo"]
+      - clean_body

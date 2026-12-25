@@ -34,8 +34,9 @@ chapter:
   body:
     css: "#nr1"
     pipe:
-      # A form for reporting errors, the links to the next chapter and a box recommending other
-      # books stand inside the text, after a line that praises the site.
-      - strip_css: [.outbt, nav, .comments-area]
+      # The text is loose in this element, and the page goes on inside it: a form to report errors,
+      # the links to other chapters, and a column of recommendations.
+      - strip_css: [".outbt", "nav", "#comment"]
       - strip_matching: { pattern: '^\s*半夏小說，快樂很多\s*$', tags: [span] }
+      - unwrap: [a, abbr, acronym, label, span, time]
       - paragraphs

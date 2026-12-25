@@ -15,5 +15,7 @@ toc:
 chapter:
   body:
     pipe:
-      - strip_css: [.ftdc-article-entry]
+      # A link to the site's rewards, after the text.
+      - strip_css: [".ftdc-article-entry"]
+      - unwrap: [a, abbr, acronym, label, span, time]
       - paragraphs

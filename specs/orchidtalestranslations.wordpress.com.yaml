@@ -1,3 +1,10 @@
 spec: 1
 extends: base/wpcom-category.yaml
 base_url: https://orchidtalestranslations.wordpress.com/
+
+chapter:
+  body:
+    pipe:
+      # The links to other chapters are buttons. The box to subscribe follows the text.
+      - strip_css: [".wp-block-buttons", ".wp-block-group.has-border-color:has(.wp-block-jetpack-subscriptions)"]
+      - clean_body

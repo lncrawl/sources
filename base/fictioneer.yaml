@@ -30,9 +30,10 @@ toc:
     # Scoped to the chapters tab: the theme repeats a "latest chapters" strip elsewhere on the page
     # and a looser selector takes those rows twice.
     #
-    # `_password` is the theme's own mark for a chapter kept for supporters. Its page answers with
-    # a form, which would be saved as the text.
-    css: "section.story__chapters li.chapter-group__list-item:not(._password) > a[href]"
+    # `_password` is the theme's own mark for a chapter kept for supporters, and `_future` its mark
+    # for one that is scheduled. The page of either answers with a form or an offer, which would be
+    # saved as the text. What a site adds to sell its chapters is its own, and is left to its spec.
+    css: "section.story__chapters li.chapter-group__list-item:not(._password, ._future) > a[href]"
     fields:
       title: {}
       url: { attr: href }
