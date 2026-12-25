@@ -39,6 +39,16 @@ jobs:
       - run: uv run poe layout
       - run: uv run poe schema
 
+      # The two scripts a release runs and nothing else does. Without this, a mistake in either is
+      # first seen when a tag has been pushed and publishing fails.
+      - name: Build what a release publishes
+        run: |
+          uv run python .github/scripts/build_manifest.py -o "$RUNNER_TEMP/manifest.json"
+          uv run python .github/scripts/build_index.py \
+            --manifest "$RUNNER_TEMP/manifest.json" \
+            --release test \
+            -o "$RUNNER_TEMP/index.html"
+
       # The version pinned inside schema/source.v1.json, not whatever resolves. The schema is
       # regenerated below, so an unpinned install would let an interpreter release fail a source
       # pull request that touched neither.
