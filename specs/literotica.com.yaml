@@ -1,0 +1,56 @@
+# Literotica. The main address stops visitors with a bot check, and the site's own `speedy.` address serves
+# the same pages without one. A story can be a part of a series, and then the series is the novel. Class
+# names end in a generated hash, so only their start is used.
+spec: 1
+base_url: https://www.literotica.com/
+language: en
+rate_limit: 2
+
+vars:
+  path: { on: url, regex: "literotica\\.com(/[^?#]+)" }
+  series:
+    on: novel
+    css: 'script[type="application/ld+json"]:-soup-contains("articleSection")'
+    json: isPartOf.url
+    pipe: [{ regex: { pattern: "(/series/[^?#]+)" } }]
+
+novel:
+  request:
+    get: "https://speedy.literotica.com{vars.path}"
+  title:
+    css: 'script[type="application/ld+json"]:-soup-contains("articleSection")'
+    json: isPartOf.name
+    fallback: [{ css: h1 }]
+  authors: { css: 'a[class*="_author__title_"]' }
+  tags: { css: 'a[class*="_tag_link_"]', all: true }
+
+toc:
+  request:
+    from:
+      - get: "https://speedy.literotica.com{vars.series}"
+      - page: novel
+  items:
+    # The parts of a series, or the one story a page is about. The site also numbers the parts in its
+    # metadata, but wrongly: the order of the page is the one that agrees with the titles.
+    css: 'section[class*="_wrapper_"] > ul > li > a[href*="/s/"], li[aria-current="page"]:has(> meta[itemprop="item"][content*="/s/"])'
+    fields:
+      title: { css: 'span[itemprop="name"]', fallback: [{ css: null }] }
+      url:
+        css: 'meta[itemprop="item"]'
+        attr: content
+        fallback:
+          - css: null
+            attr: href
+            pipe: [{ replace: { pattern: "^(https?://(www\\.)?literotica\\.com)?/", with: "https://speedy.literotica.com/" } }]
+        pipe: [{ replace: { pattern: "^(https?://(www\\.)?literotica\\.com)?/", with: "https://speedy.literotica.com/" } }]
+
+chapter:
+  request:
+    paginate:
+      last: { css: 'nav[class*="_pagination_"] a[href*="page="]', attr: href, all: true, pipe: [{ regex: { pattern: "page=(\\d+)" } }, max] }
+      url: "{chapter.url}?page={page}"
+  body:
+    css: 'div[class*="_article__content_"]'
+    pipe:
+      - strip_css: ['[class*="_report_block_"]']
+      - paragraphs

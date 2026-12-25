@@ -121,6 +121,8 @@ people yet.
   preserved and reviving it is the reverse.
 - **Comics are in scope.** A site whose chapters are pictures gets a definition like any other, with
   `has_manga: true`. That it serves images is never a reason to turn it off.
+- **No site is turned off for what it publishes**, adult stories included. A `disabled:` reason says why
+  the site cannot be read: closed, moved, blocked, paid, locked or scrambled.
 - **The `disabled:` reason is shown to users.** The app refuses a turned-off host it has no other source
   for and prints the reason, so write one a reader can understand. A dead site nobody wrote a spec for
   gets a file with `base_url`, `disabled` and `novel: {}`.
