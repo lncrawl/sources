@@ -1,0 +1,47 @@
+# Novelight. The newest chapters cost coins and carry a lock; the older ones are free. The list and
+# the text both come from the site's own XHR addresses, which answer JSON with markup inside.
+spec: 1
+base_url: https://novelight.net/
+language: en
+
+vars:
+  book_id: { on: novel, regex: 'const BOOK_ID = "(\d+)"' }
+
+search:
+  request:
+    get: "{origin}/catalog/?search={query|plus}"
+  css: ".manga-grid-list a.item"
+  fields:
+    title: { css: ".title" }
+    url: { css: null, attr: href }
+
+novel:
+  title: { css: "header.header-manga h1" }
+  cover: { css: "div.poster img", attr: src }
+  authors: { css: ".mini-info a[href^='/character/'] div.info", all: true }
+  tags: { css: "section.tags a[href^='/catalog/?tags=']", all: true }
+  synopsis: { css: "section.text-info" }
+
+toc:
+  request:
+    # The novel page counts as page zero: only its page menu says how many pages the list has.
+    get: "{novel_url}"
+    headers: { X-Requested-With: XMLHttpRequest }
+    paginate:
+      first: 0
+      last: { css: "select#select-pagination-chapter option", all: true, attr: value }
+      url: "{origin}/book/ajax/chapter-pagination?book_id={vars.book_id}&page={page}"
+  items:
+    json: html
+    css: "a.chapter:not(:has(.cost))"
+    reverse: true
+    fields:
+      title: { css: ".title", pipe: [text, collapse_spaces] }
+      chapter_id: { attr: href, pipe: [{ regex: "(\\d+)" }] }
+      url: { attr: href }
+
+chapter:
+  request:
+    get: "{origin}/book/ajax/read-chapter/{chapter.chapter_id}"
+    headers: { X-Requested-With: XMLHttpRequest }
+  body: { json: content }

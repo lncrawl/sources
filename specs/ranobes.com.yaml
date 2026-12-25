@@ -1,0 +1,56 @@
+# Ranobes, the Russian side. The same engine as ranobes.top, with the chapter list in the same
+# `window.__DATA__` payload.
+spec: 1
+base_url: https://ranobes.com/
+language: ru
+
+rate_limit: 1
+
+vars:
+  book_id: { on: url, regex: "/ranobe/(\\d+)-" }
+
+search:
+  request:
+    get: "{origin}/search/{query|urlencode}"
+  css: "div.short-cont h2.title a"
+  fields:
+    title: {}
+    url: { attr: href }
+
+novel:
+  # The heading carries every language the site knows the novel by, separated by bullets.
+  title:
+    css: "h1.title"
+    pipe: [{ regex: { pattern: "^[^•]+" } }, trim]
+  cover: { css: "div.poster img", attr: [data-src, src] }
+  # `/cloud/genre/` with nothing after it is the catalogue link in the nav, not a genre.
+  tags:
+    css: "a[href*='/cloud/genre/']:not([href$='/cloud/genre/'])"
+    all: true
+  authors: { css: "a[href*='/tags/authors/']", all: true }
+  synopsis: { css: "div.moreless__full" }
+
+toc:
+  request:
+    get: "{origin}/chapters/{vars.book_id}/"
+    paginate:
+      # The host starts to challenge an address that asks for many pages at once.
+      concurrent: false
+      last: { regex: 'window\.__DATA__\s*=', json: pages_count }
+      url: "{origin}/chapters/{vars.book_id}/page/{page}/"
+  items:
+    regex: 'window\.__DATA__\s*='
+    json: chapters
+    # Newest first, on every page and across them.
+    reverse: true
+    fields:
+      title: { json: title }
+      url: { json: link }
+
+chapter:
+  body:
+    css: "#arrticle"
+    pipe:
+      - strip_tags: [script, style, ins]
+      - strip_css: [".splitnewsnavigation", ".ads-holder"]
+      - paragraphs

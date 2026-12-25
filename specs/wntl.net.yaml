@@ -1,0 +1,39 @@
+# WNTL, the new home of webnoveltranslations.com. An empty page fed by the site's own data, with
+# each chapter kept as a plain text file.
+spec: 1
+base_url: https://wntl.net/
+language: en
+
+hooks:
+  novel.title: hooks/sites/wntl.net.py
+  novel.cover: hooks/sites/wntl.net.py
+  novel.authors: hooks/sites/wntl.net.py
+  novel.tags: hooks/sites/wntl.net.py
+  novel.synopsis: hooks/sites/wntl.net.py
+
+vars:
+  slug: { on: url, regex: "/(?:series|read)/([^/?#]+)" }
+
+novel:
+  request:
+    get: "{origin}/api/novels"
+
+toc:
+  request:
+    get: "{origin}/api/chapters/{vars.slug}"
+  items:
+    json: chapters
+    sort_by: number
+    fields:
+      number: { json: number }
+      chapter_id: { json: id }
+      file: { json: file }
+      title: { json: title }
+      url: "{origin}/read/{vars.slug}/{item.chapter_id}"
+
+chapter:
+  request:
+    get: "{origin}/api/chapter-content/{vars.slug}/{chapter.file}"
+  body:
+    regex: '(?s)^(.*)$'
+    pipe: [{ split: { separator: "\n" } }, drop_empty, lines_to_html]
