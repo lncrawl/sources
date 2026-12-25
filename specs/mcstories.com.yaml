@@ -1,0 +1,33 @@
+# The Erotic Mind-Control Story Archive. Plain pages: a folder for each story, with its index.
+spec: 1
+base_url: https://mcstories.com/
+language: en
+rate_limit: 2
+
+vars:
+  # Any page of the story will do.
+  story: { on: url, regex: "mcstories\\.com/([^/?#]+)/" }
+
+novel:
+  request:
+    get: "{origin}/{vars.story}/index.html"
+  title: { css: "#mcstories h3.title" }
+  authors: { css: "#mcstories h3.byline a", all: true }
+  synopsis: { css: "#mcstories section.synopsis" }
+
+toc:
+  request: { page: novel }
+  items:
+    # A table for a story in chapters, and one line for a story in one piece.
+    css: "#mcstories table#index td a[href], #mcstories div.chapter a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "article#mcstories"
+    pipe:
+      # Each page repeats the names of the story, the chapter and the author, the date and the codes.
+      - strip_css: ["h3.title", "h3.chapter", "h3.byline", "h3.dateline", ".storyCodes", ".synopsis"]
+      - paragraphs
