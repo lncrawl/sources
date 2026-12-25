@@ -1,0 +1,23 @@
+# A category is named by the initials of its novel, and has the whole name as its description.
+spec: 1
+extends: base/wpcom-category.yaml
+base_url: https://orientalrabbit.wordpress.com/
+language: en
+
+vars:
+  # The page about a novel, /blog/list/<initials>/, works as well as its category.
+  slug: { on: url, regex: "/(?:category|blog/list)/([^/?#]+)" }
+
+search:
+  # The pages about the novels have the whole names. A category search sees only the initials.
+  # My CEO Goes OoC is one page of its own and has no category to read.
+  request:
+    get: "https://public-api.wordpress.com/wp/v2/sites/{vars.search_site}/pages?search={query|urlencode}&per_page=20&_fields=title,link"
+  require: []
+  fields:
+    title: { json: title.rendered }
+    url: { json: link, pipe: [{ regex: { pattern: "^(.+/blog/list/(?!ceo-ooc)[^/]+/)$" } }] }
+
+novel:
+  title: { json: "0.description" }
+  synopsis: null

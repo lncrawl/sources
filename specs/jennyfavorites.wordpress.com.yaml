@@ -1,0 +1,25 @@
+# Three novels, known only by their initials. The address of one is a search of the blog for them:
+#   https://jennyfavorites.wordpress.com/?s=DMF   also ROTFK and TMLVF
+spec: 1
+base_url: https://jennyfavorites.wordpress.com/
+language: en
+
+hooks:
+  toc.items: hooks/sites/jennyfavorites.wordpress.com.py
+
+vars:
+  slug: { on: url, regex: "[?&]s=([A-Za-z]+)" }
+
+novel:
+  title: { const: "{vars.slug}" }
+  synopsis: null
+
+toc:
+  request: { page: novel }
+
+chapter:
+  body:
+    css: .entry-content
+    pipe:
+      - strip_css: ["#jp-post-flair", ".sharedaddy", ".jp-relatedposts"]
+      - paragraphs

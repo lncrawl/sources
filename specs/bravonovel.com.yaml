@@ -1,0 +1,33 @@
+# Bravonovel. Only the first chapters of a novel are free. The others have a lock and show a few lines.
+spec: 1
+base_url: https://www.bravonovel.com/
+language: en
+
+search:
+  request:
+    get: "{origin}/search/{query|urlencode}"
+  css: "a.novel-cut[alt]"
+  fields:
+    title: { attr: alt }
+    url: { attr: href }
+
+novel:
+  title: { css: ".intro h1" }
+  cover: { css: ".intro .novel-cut img", attr: src }
+  # One line: the author, the genre and the status.
+  authors: { css: ".intro p.stats", pipe: [collapse_spaces, { regex: { pattern: "^([^|]+?) *[|]" } }] }
+  tags: { css: ".intro p.stats a" }
+  synopsis: { css: "#tabs_1" }
+  status: { css: ".intro p.stats", pipe: [collapse_spaces, { regex: { pattern: "[|] *([^|]+)$" } }] }
+
+toc:
+  request: { page: novel }
+  items:
+    # The page has the list a second time, newest first.
+    css: "#up .chapter-item:not(:has(svg)) > a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "#article-main-ul li.text", all: true, pipe: [lines_to_html] }

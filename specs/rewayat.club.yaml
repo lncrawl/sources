@@ -7,6 +7,16 @@ language: ar
 vars:
   slug: { on: url, regex: "/novel/([^/?#]+)" }
 
+search:
+  request:
+    get: "https://api.rewayat.club/api/novels/?search={query|urlencode}"
+  json: "results"
+  fields:
+    title: { json: "english" }
+    slug: { json: "slug" }
+    url: { const: "{origin}/novel/{item.slug}" }
+    info: { json: "arabic" }
+
 novel:
   request:
     get: "https://api.rewayat.club/api/novels/{vars.slug}/"
@@ -16,9 +26,7 @@ novel:
   synopsis: { json: "about" }
   # A media path rather than a URL, resolved against the API host it came from, which serves it.
   cover: { json: "poster_url" }
-  # `genre` is a list of objects, and a dotted path can reach only one of them. Taking the first
-  # would be worse than taking none.
-  tags: { const: [] }
+  tags: { json: "genre.*.arabic" }
 
 toc:
   request:
