@@ -1,3 +1,12 @@
 spec: 1
 extends: base/fictioneer.yaml
 base_url: https://lhaozitranslation.com/
+
+chapter:
+  body:
+    pipe:
+      # Many chapters are sold, and the list does not say which. The page of one holds only this
+      # offer to sign in, so without it the chapter fails instead of saving the offer as its text.
+      - strip_css: [".mycred-sell-this-wrapper"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

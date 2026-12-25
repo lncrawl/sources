@@ -1,3 +1,8 @@
 spec: 1
 extends: base/fictioneer.yaml
 base_url: https://brokenmondays.com/
+
+toc:
+  items:
+    # A chapter sold for the site's own points, until the date it becomes free, carries this tag.
+    css: "section.story__chapters li.chapter-group__list-item:not(._password, ._future, :has(.bm-embers-tag)) > a[href]"

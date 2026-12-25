@@ -1,3 +1,8 @@
 spec: 1
 extends: base/mangastream.yaml
 base_url: https://transweaver.com/
+
+toc:
+  items:
+    # A padlock in the row marks the chapters that need an account.
+    css: ".eplister li:not(:-soup-contains('🔒'))"

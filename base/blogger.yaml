@@ -50,5 +50,19 @@ toc:
       title: {}
       url: { attr: href }
 
+pipes:
+  clean_body:
+    - unwrap: [a, abbr, acronym, label, span, time]
+    - paragraphs
+    # `Previous | TOC | Next`, typed into the post by hand on most of these blogs. It is matched here
+    # and not by element, because it is as often a loose line beside the story as a block of its own.
+    # The whole line has to be such words, with one that can only be a link among them. Quotes, `!`
+    # and `?` rule a line out, so that somebody saying "Next!" is kept, and so does a picture.
+    - replace:
+        pattern: '(?is)<p>(?=(?:(?!</p>).)*\b(?:previous|prev|next|toc|table of contents?|index|chapters?)\b)(?:<(?!/?p\b|img\b)[^>]*>|&\w+;|[^\w<&"“”‘’''!?]|_|(?:previous|prev|back|last|next|toc|table of contents?|index|main|home|page|all|chapters?|ch|end|novelupdates)\b)+</p>'
+        with: ""
+
 chapter:
-  body: { css: .post-body }
+  body:
+    css: .post-body
+    pipe: [clean_body]
