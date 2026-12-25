@@ -1,0 +1,15 @@
+spec: 1
+base_url: https://www.honeyfeed.fm/
+
+novel: {}
+
+toc:
+  request: { page: novel }
+  items:
+    css: "#wrap-chapters a[href^='/chapters/']"
+    fields:
+      title: { css: "div.text-break-word" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#page-2" }

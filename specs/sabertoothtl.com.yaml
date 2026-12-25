@@ -1,0 +1,16 @@
+spec: 1
+base_url: https://sabertoothtl.com/
+language: en
+
+novel: {}
+
+toc:
+  request: { page: novel }
+  items:
+    css: "li._publish a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "#chapter-content > div" }

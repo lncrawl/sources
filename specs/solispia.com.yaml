@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://solispia.com/
+language: ja
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "div.top-title > div" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "div.episode a[href]"
+    fields:
+      title: { css: "span.textleft" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#paragraphTemplate" }

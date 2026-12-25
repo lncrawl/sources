@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://draconictls.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "#mobileNovel2 a[href*='/ch']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.chapter-content" }

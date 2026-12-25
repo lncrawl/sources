@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://ranobe.me/
+language: ru
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "a[href*='/author/']" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "li.t-b-dotted a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.chapter" }

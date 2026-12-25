@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://zirusmusings.net/
+language: en
+
+novel:
+  authors: { css: "a[href*='/author/']" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a[class^='ChapterList_chapterLink']:not([href$='/illustrations'])"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.selectable-content" }

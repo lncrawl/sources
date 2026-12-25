@@ -1,0 +1,21 @@
+spec: 1
+base_url: https://nononosanctuary.xyz/
+language: en
+
+novel: {}
+
+toc:
+  request: { page: novel }
+  items:
+    css: "div.clear a[href*='episode']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "div.elementor-widget-theme-post-content > div"
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

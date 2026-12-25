@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://www.akknovel.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "dl.mt-2 > dd" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.truncate[href]"
+    fields:
+      title: { css: null, pipe: [text, { replace: { pattern: "^(Ch\\.\\d+)(?=[^\\s:])", with: "\\1 " } }, trim] }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#chapter-content" }

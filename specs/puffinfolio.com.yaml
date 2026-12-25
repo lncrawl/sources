@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://www.puffinfolio.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.py-3[href]"
+    reverse: true
+    fields:
+      title: { regex: "</span>\\s*([^<]+)</span>" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.text-ink" }

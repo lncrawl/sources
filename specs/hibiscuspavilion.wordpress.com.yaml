@@ -1,0 +1,16 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://hibiscuspavilion.wordpress.com/
+
+novel:
+  authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }
+
+toc:
+  items:
+    css: "figure.wp-block-table a[href]"
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".wp-block-comments", ".wp-block-buttons"]
+      - clean_body

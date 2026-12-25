@@ -1,0 +1,19 @@
+spec: 1
+base_url: https://thebukuz.com/
+language: ms
+
+novel:
+  title: { css: "h1.entry-title" }
+  authors: { css: "a[href*='/writer/']" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "div.eplister a[href]"
+    reverse: true
+    fields:
+      title: { css: "div.epl-num" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.epcontent" }

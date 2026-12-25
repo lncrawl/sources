@@ -1,0 +1,6 @@
+spec: 1
+extends: base/fictioneer.yaml
+base_url: https://98novels.com/
+
+novel:
+  authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }

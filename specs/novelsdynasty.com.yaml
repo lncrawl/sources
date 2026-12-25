@@ -1,0 +1,22 @@
+spec: 1
+base_url: https://novelsdynasty.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.p-4[href]"
+    fields:
+      title: { css: "h3.truncate" }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#reading-content"
+    pipe:
+      - strip_css: [".support-banner-wrapper"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

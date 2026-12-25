@@ -1,0 +1,19 @@
+spec: 1
+base_url: https://bytetranslations.com/
+language: en
+
+novel:
+  authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.bt-ch--free[href]"
+    reverse: true
+    fields:
+      title: { css: "span.bt-ch-num" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.actual-chapter-content" }

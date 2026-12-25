@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://wuxiasociety.com/
+language: en
+
+novel:
+  authors: { css: "span.text-fg-muted > a" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "#article-content li a[href*='-chapter-']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.text-fluid-base" }

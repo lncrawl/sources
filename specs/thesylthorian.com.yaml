@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://thesylthorian.com/
+language: en
+
+novel:
+  title: { css: "h2" }
+  authors: { css: "div.header-title" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "div.html-block a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.sqs-html-content" }

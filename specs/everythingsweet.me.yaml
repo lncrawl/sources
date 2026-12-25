@@ -1,0 +1,10 @@
+spec: 1
+extends: base/blogger.yaml
+base_url: http://www.everythingsweet.me/
+
+chapter:
+  body:
+    pipe:
+      - strip_css: ["table"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

@@ -1,0 +1,17 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://localizermeerkat.github.io/
+
+novel:
+  title: { css: "h1.entry-title" }
+
+toc:
+  items:
+    css: "div.entry-content a[href*='thus-the-boy']"
+
+chapter:
+  body:
+    pipe:
+      - strip_css: ["figure.wp-block-table:has(a)"]
+      - strip_matching: { pattern: '^(?:Support the Author by Buying|Every donations are used|My friend just started writing|Visit the request page|When the donation goal)', tags: [p] }
+      - clean_body

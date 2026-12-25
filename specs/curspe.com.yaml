@@ -1,0 +1,24 @@
+spec: 1
+base_url: https://curspe.com/
+language: en
+
+novel:
+  title: { css: "h1.wn-title" }
+  authors: { regex: "(?i)Authors?(?:\\s|&nbsp;|<[^>]+>|[:：])*([^<\\n]{1,80})" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.wn-chapter-item[href]"
+    reverse: true
+    fields:
+      title: { css: "h4.wn-chapter-title" }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "div.chapter-content"
+    pipe:
+      - strip_css: ["div:has(> a[href^='http']:not([href*='curspe.com']))"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

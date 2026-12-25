@@ -1,0 +1,19 @@
+spec: 1
+base_url: https://cookiepastatranslations.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "p.novel-author > strong" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.chapter-link[href]"
+    reverse: true
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.chapter-content" }

@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://novelib.com/
+language: en
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "div.story-author-meta" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "li._publish a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#chapter-content > div"
+    pipe:
+      - strip_css: [".code-block"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

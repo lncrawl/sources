@@ -1,0 +1,22 @@
+spec: 1
+base_url: https://mofumofutranslationblog.wordpress.com/
+language: en
+
+novel:
+  authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "li.menu-item-home a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#content > div > div"
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

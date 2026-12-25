@@ -1,0 +1,9 @@
+spec: 1
+extends: base/wpcategory.yaml
+base_url: https://novelversetranslations.com/
+
+novel:
+  authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }
+chapter:
+  body: { css: "#novel-chapter-content" }
+

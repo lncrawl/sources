@@ -1,0 +1,19 @@
+spec: 1
+base_url: https://ffxs8.com/
+language: zh
+encoding: gb18030
+
+novel:
+  title: { css: "h2", pipe: [text, { strip_suffix: "在线阅读" }, trim] }
+  authors: { css: "div.descTip", pipe: [text, { regex: { pattern: "[:：]\\s*(.+)" } }] }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "ul.clearfix a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.content" }

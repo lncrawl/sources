@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://dragontl.net/
+language: en
+
+novel:
+  authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "div.mbs_toc a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.mbs_posts_text" }

@@ -1,0 +1,16 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://midnightrambles.in/
+
+novel:
+  title: { css: "h1.entry-title" }
+
+toc:
+  items:
+    css: "div.entry-content a[href*='ch-']"
+
+chapter:
+  body:
+    pipe:
+      - strip_matching: { pattern: '(?i)patreon|ko-fi|^if you support me, i would|ads are my only source', tags: [p] }
+      - clean_body

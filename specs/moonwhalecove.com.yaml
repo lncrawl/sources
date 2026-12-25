@@ -1,0 +1,16 @@
+spec: 1
+base_url: https://moonwhalecove.com/
+language: en
+
+novel: {}
+
+toc:
+  request: { page: novel }
+  items:
+    css: "#sv-panel-chapters .chapter-row:has(.chapter-free-pill) > a[href]"
+    fields:
+      title: { css: ".chapter-row__title" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.reader-content > article > div" }

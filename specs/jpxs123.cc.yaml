@@ -1,0 +1,19 @@
+spec: 1
+base_url: https://jpxs123.cc/
+language: zh
+encoding: gb18030
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "a[href*='/author/']" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "ul.clearfix a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.read_chapterDetail" }

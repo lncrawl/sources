@@ -1,0 +1,24 @@
+spec: 1
+base_url: https://www.52shuku.net/
+language: zh
+
+novel:
+  authors: { css: h1, pipe: [text, { regex: { pattern: "_(.+?)(?:【|$)" } }] }
+  title: { css: "h1", pipe: [text, { regex: { pattern: "^([^_]+)" } }, trim] }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "li.mulu a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "article.article-content"
+    pipe:
+      - strip_css: [".pagination2"]
+      - strip_matching: { pattern: '传送门：|记得收藏网址', tags: [p] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

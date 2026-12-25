@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://rottentranslations.com/
+language: en
+
+novel:
+  authors: { css: "p.wp-block-paragraph", pipe: [text, { regex: { pattern: "[:：]\\s*(.+)" } }] }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "figure.wp-block-table a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#content > article > div"
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching: { pattern: '(?i)^(?:\W*(?:previous chapter|toc|next chapter)\W*)+$', tags: [p, div, h1, h2, h3, h4, h5, h6] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

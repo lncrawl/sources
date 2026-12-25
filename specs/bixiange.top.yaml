@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://www.bixiange.top/
+language: zh
+encoding: gb18030
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "ul.clearfix a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "#mycontent" }

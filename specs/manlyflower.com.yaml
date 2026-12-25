@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://manlyflower.com/
+language: en
+
+novel:
+  authors: { regex: '>\s*Written by ([^<\n]{1,80})' }
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "div.entry a[href*='volume']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.entry-inner" }

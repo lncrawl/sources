@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://wuxiadreams.com/
+language: en
+
+novel:
+  authors: { css: "a[href^='/author/'] > span:first-child", all: true }
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.bg-card[href]"
+    fields:
+      title: { css: "span.font-medium" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "article.text-foreground" }

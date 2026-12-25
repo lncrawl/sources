@@ -1,0 +1,12 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://raindroptranslations.blogspot.com/
+
+novel:
+  title: { css: ".entry-content h1, .post-body h1" }
+
+chapter:
+  body:
+    pipe:
+      - strip_css: ["nav", ".chapter-nav"]
+      - clean_body

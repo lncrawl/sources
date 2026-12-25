@@ -1,0 +1,14 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://pageintranslation.com/
+
+novel:
+  title: { css: "h1.entry-title" }
+  authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }
+
+chapter:
+  body:
+    pipe:
+      - strip_css: ["button", ".code-block"]
+      - strip_matching: { pattern: '(?i)translating this story takes|if you liked it, leave a comment|^your support keeps|^join our discord', tags: [p, a] }
+      - clean_body

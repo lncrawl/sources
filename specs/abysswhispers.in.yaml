@@ -1,0 +1,6 @@
+spec: 1
+extends: base/mangastream.yaml
+base_url: https://abysswhispers.in/
+
+novel:
+  authors: { css: "span.alter" }

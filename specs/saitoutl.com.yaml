@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://saitoutl.com/
+language: es
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.cap[href]"
+    fields:
+      title: { css: "span.cap__titulo" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#principal > article > div" }

@@ -1,0 +1,22 @@
+spec: 1
+base_url: https://phoenixwalktranslations.com/
+language: en
+
+novel:
+  title: { css: "h2" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "div.eael-post-grid a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "div.elementor-widget-text-editor > div"
+    pipe:
+      - strip_matching: { pattern: '^html$' }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

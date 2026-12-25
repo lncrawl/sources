@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://readhive.org/
+language: en
+
+novel:
+  authors: { css: "span.leading-7" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a.p-2[href]"
+    reverse: true
+    fields:
+      title: { css: "span.ml-1" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.prose > div" }

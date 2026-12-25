@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://tslilyarchive.store/
+language: en
+
+novel:
+  title: { css: "h1" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "#free-chapters a[href]"
+    fields:
+      title: { css: "p" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#chapterText" }

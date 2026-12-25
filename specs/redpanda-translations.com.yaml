@@ -1,0 +1,13 @@
+spec: 1
+extends: base/mangastream.yaml
+base_url: https://redpanda-translations.com/
+
+novel:
+  authors: { css: "a[href*='/writer/']" }
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".sharedaddy"]
+      - strip_matching: { pattern: '^(?:Subscribe Monthly on KoFi|End of the Era$)', tags: [p] }
+      - clean_body

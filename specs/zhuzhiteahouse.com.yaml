@@ -1,0 +1,16 @@
+spec: 1
+extends: base/wpcategory.yaml
+base_url: https://zhuzhiteahouse.com/
+
+toc:
+  request:
+    get: "{origin}/wp-json/wp/v2/posts?categories={vars.category_id}&per_page=100&page=1&orderby=date&order=asc&_fields=link,title,content"
+    paginate:
+      url: "{origin}/wp-json/wp/v2/posts?categories={vars.category_id}&per_page=100&page={page}&orderby=date&order=asc&_fields=link,title,content"
+  items:
+    fields:
+      # Later chapters are kept for members, and the text of those is a note that says so.
+      unlocked: { json: "content.rendered", pipe: [{ reject: { pattern: "you must be a member of" } }] }
+
+chapter:
+  body: { css: "div.entry-content" }

@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://exploreandtry.blogspot.com/
+language: en
+
+novel:
+  authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "#HTML4 a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "div.post-body"
+    pipe:
+      - strip_css: ["button", "li"]
+      - strip_matching: { pattern: '(?i)^(?:links:|previous|next|table of contents?|feed maggie|become a patron!?|\|)$' }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

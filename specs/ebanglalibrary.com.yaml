@@ -1,0 +1,12 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://www.ebanglalibrary.com/
+
+novel:
+  authors: { css: "a[href*='/authors/']" }
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".simplefavorite-button"]
+      - clean_body

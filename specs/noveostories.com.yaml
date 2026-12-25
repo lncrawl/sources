@@ -1,0 +1,10 @@
+spec: 1
+extends: base/wpcategory.yaml
+base_url: https://noveostories.com/
+
+chapter:
+  body:
+    css: "div.prose"
+    pipe:
+      - strip_css: [".pp-multiple-authors-boxes-wrapper"]
+      - clean_body

@@ -1,0 +1,9 @@
+spec: 1
+extends: base/mangastream.yaml
+base_url: https://panda-translations.com/
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".sharedaddy"]
+      - clean_body

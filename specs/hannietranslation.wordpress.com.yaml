@@ -1,0 +1,9 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://hannietranslation.wordpress.com/
+
+chapter:
+  body:
+    pipe:
+      - strip_matching: { pattern: '(?i)^(?:(?:previous|toc|next|epub)[\s|]*)+$', tags: [p] }
+      - clean_body

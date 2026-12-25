@@ -1,0 +1,19 @@
+spec: 1
+base_url: https://www.kanunu8.com/
+language: zh
+encoding: gb18030
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "div.info", pipe: [text, { regex: { pattern: "[:：]\\s*(.+)" } }] }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "div.mulu-list a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "#neirong" }

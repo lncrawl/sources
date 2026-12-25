@@ -1,0 +1,7 @@
+spec: 1
+extends: base/wpcategory.yaml
+base_url: https://j-garden.fr/
+language: fr
+
+chapter:
+  body: { css: "div.elementor-widget-text-editor > div" }

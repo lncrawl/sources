@@ -1,0 +1,17 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://www.sakhyulations.com/
+
+novel:
+  authors: { css: "h6:-soup-contains('Author') + p" }
+
+toc:
+  items:
+    css: "p.toc a[href]"
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".row:has(.btn-arc)"]
+      - strip_matching: { pattern: '^Like always, if you wish to support' }
+      - clean_body

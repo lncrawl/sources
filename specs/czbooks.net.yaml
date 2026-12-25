@@ -1,0 +1,18 @@
+spec: 1
+base_url: https://czbooks.net/
+language: zh
+
+novel:
+  title: { css: "h1", pipe: [text, trim, { strip_prefix: "《" }, { strip_suffix: "》" }] }
+  authors: { css: "span.author > a" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "#chapter-list a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.chapter-detail > div.content" }

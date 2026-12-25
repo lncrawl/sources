@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://readgon.com/
+language: en
+
+novel:
+  authors: { css: "a[href*='/author/']" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "li._publish a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "#chapter-content > div" }

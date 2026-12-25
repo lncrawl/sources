@@ -1,0 +1,11 @@
+spec: 1
+extends: base/wpcom-category.yaml
+base_url: https://adcaelumtranslations.wordpress.com/
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".sharedaddy", "#jp-post-flair", ".jp-relatedposts"]
+      - strip_matching: { pattern: '(?i)^\W*(?:(?:previous part|next part|table of contents)\W*)+$', tags: [p, div] }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

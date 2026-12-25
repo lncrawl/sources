@@ -1,0 +1,6 @@
+spec: 1
+extends: base/fictioneer.yaml
+base_url: https://willothewisp.to/
+
+novel:
+  authors: { css: "div.story__identity-meta > a" }

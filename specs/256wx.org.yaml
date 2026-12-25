@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://www.256wx.org/
+language: zh
+
+novel:
+  title: { css: "h1" }
+  authors: { css: "#text span", pipe: [text, { regex: { pattern: "[:：]\\s*(.+)" } }] }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "#nr1 a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#nr1"
+    pipe:
+      - strip_css: [".page"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

@@ -1,0 +1,16 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://megatranslations5.wordpress.com/
+
+novel:
+  authors: { css: "div.is-nowrap", pipe: [text, { regex: { pattern: "[:：]\\s*(.+)" } }] }
+
+toc:
+  items:
+    css: "div.alignfull a[href*='volume']"
+
+chapter:
+  body:
+    pipe:
+      - strip_css: [".wp-block-comments"]
+      - clean_body

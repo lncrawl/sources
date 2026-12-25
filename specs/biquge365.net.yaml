@@ -1,0 +1,22 @@
+spec: 1
+base_url: https://www.biquge365.net/
+language: zh
+
+novel:
+  authors: { css: "a[href*='/author/']" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "ul.info a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#txt"
+    pipe:
+      - strip_matching: { pattern: '^一秒记住【笔趣阁】' }
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

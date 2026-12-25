@@ -1,0 +1,10 @@
+spec: 1
+extends: base/wpcategory.yaml
+base_url: https://bobateatranslations.com/
+
+chapter:
+  body:
+    css: "div.content-holder"
+    pipe:
+      - strip_matching: { pattern: '(?i)^Original translation is from bobateatranslation|^[^a-z]*(?:chapter \d+|table of contents|\W)+$', tags: [p] }
+      - clean_body

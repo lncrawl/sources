@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://mochiguma.com/
+language: en
+
+novel:
+  title: { css: "h2" }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "ul.py-2 a[href]"
+    fields:
+      title: { css: "div" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#reading_content > div" }

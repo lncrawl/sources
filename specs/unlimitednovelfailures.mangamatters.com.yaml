@@ -1,0 +1,10 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://unlimitednovelfailures.mangamatters.com/
+
+novel:
+  title: { css: "h1.entry-title" }
+
+toc:
+  items:
+    css: "li.page-item-58 a[href]"

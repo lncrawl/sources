@@ -1,0 +1,10 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://capriciousonline.wordpress.com/
+
+novel:
+  authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }
+
+toc:
+  items:
+    css: "div.hfeed a[href*='/20']"

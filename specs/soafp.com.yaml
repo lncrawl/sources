@@ -1,0 +1,10 @@
+spec: 1
+extends: base/novelmtl.yaml
+base_url: https://soafp.com/
+
+chapter:
+  body:
+    pipe:
+      - strip_css: ["button"]
+      - strip_matching: { pattern: '^Translator: ', tags: [p] }
+      - clean_body
