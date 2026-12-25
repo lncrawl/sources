@@ -1,0 +1,5 @@
+spec: 1
+# The blog's Indonesian address, which redirects to zhi-end.blogspot.com.
+# Declared so a reader pasting the old URL is served rather than missed by host matching.
+extends: specs/zhi-end.blogspot.com.yaml
+base_url: https://zhi-end.blogspot.co.id/
