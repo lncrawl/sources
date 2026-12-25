@@ -1,0 +1,5 @@
+spec: 1
+extends: base/wikisource.yaml
+base_url: https://fr.wikisource.org/
+
+language: fr

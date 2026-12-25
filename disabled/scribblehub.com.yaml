@@ -1,5 +1,5 @@
 spec: 1
-base_url: https://scribblehub.com/
+base_url: https://www.scribblehub.com/
 disabled: >-
   Written from the Python crawler on 2026-08-12 and not yet run: the host answers a managed
   challenge, so it needs an attended session with SOURCELIB_BROWSER=headed to confirm. Every

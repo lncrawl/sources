@@ -1,0 +1,66 @@
+# Wikisource, one host per language. A work is a page, and its chapters are the pages below it, which
+# it links in reading order. Works kept on a single page have no chapter list and are not covered.
+spec: 1
+
+rate_limit: 2
+
+search:
+  request:
+    get: "{origin}/w/index.php?title=Special:Search&profile=default&fulltext=1&limit=50&search={query|urlencode}"
+  css: "li.mw-search-result"
+  fields:
+    title: { css: ".mw-search-result-heading a" }
+    # A result inside a work leads to one of its chapters, which is not a novel.
+    url:
+      css: ".mw-search-result-heading a"
+      attr: href
+      pipe: [{ regex: { pattern: "^(?:https?://[^/]+)?(/wiki/[^:/]+)$" } }]
+
+novel:
+  title: { css: "#firstHeading", pipe: [text, trim] }
+  authors:
+    css: "#ws-author:not(:has(a)), #ws-author a, .ws-author"
+    all: true
+  synopsis:
+    css: "#ws-notes, .headertemplate-notes, .header_notes"
+    pipe:
+      # The links to Wikipedia and the other projects.
+      - strip_tags: [ul, img, style]
+      - paragraphs
+  tags: { css: "#mw-normal-catlinks li a", all: true }
+
+vars:
+  # The work's own address as the site writes it, to tell its chapters from links to other works.
+  work: { on: novel, css: "link[rel='canonical']", attr: href, pipe: [{ regex: { pattern: "(/wiki/[^?#]+)" } }] }
+
+toc:
+  request:
+    page: novel
+  items:
+    css: "#mw-content-text a[href*='/wiki/']"
+    fields:
+      title: {}
+      href: { attr: href }
+      # Only pages below the work. Some languages link with the host and some without.
+      url:
+        const: "{item.href} {vars.work}"
+        pipe:
+          # The canonical address escapes an apostrophe and the links do not.
+          - replace: { pattern: "%27", with: "'" }
+          - regex: { pattern: "^(?:https?://[^/ ]+)?((/\\S+)/[^?# ]+) \\2$" }
+
+chapter:
+  body:
+    css: "#mw-content-text .prp-pages-output, #mw-content-text .mw-parser-output"
+    pipe:
+      - strip_tags: [style, script, table]
+      - strip_css:
+          - .ws-noexport
+          - .noprint
+          - .mw-editsection
+          - .pagenum
+          - .reference
+          - .ws-header
+          - "#headerContainer"
+          - .headertemplate
+      - paragraphs

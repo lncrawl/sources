@@ -25,7 +25,7 @@ novel:
   cover: { css: "div.poster img", attr: [data-src, src] }
   # `/cloud/genre/` with nothing after it is the catalogue link in the nav, not a genre.
   tags:
-    css: "a[href*='/cloud/genre/']:not([href$='/cloud/genre/'])"
+    css: "a[href*='/tags/genre/']:not([href$='/tags/genre/']), a[href*='/cloud/genre/']:not([href$='/cloud/genre/'])"
     all: true
   authors: { css: "a[href*='/tags/authors/']", all: true }
   synopsis: { css: "div.moreless__full" }
