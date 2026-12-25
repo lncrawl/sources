@@ -87,6 +87,17 @@
                 },
                 {
                   "items": {
+                    "examples": [
+                      "text",
+                      "html",
+                      "outer_html",
+                      "href",
+                      "src",
+                      "data-src",
+                      "content",
+                      "title",
+                      "value"
+                    ],
                     "type": "string"
                   },
                   "type": "array"
@@ -99,6 +110,17 @@
           ],
           "default": "text",
           "description": "'text', 'html' (inner markup), 'outer_html', or attribute names. A list is tried in order and may mix them.",
+          "examples": [
+            "text",
+            "html",
+            "outer_html",
+            "href",
+            "src",
+            "data-src",
+            "content",
+            "title",
+            "value"
+          ],
           "title": "Attr"
         },
         "const": {
@@ -184,15 +206,7 @@
             },
             {
               "items": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "additionalProperties": true,
-                    "type": "object"
-                  }
-                ]
+                "$ref": "#/$defs/Step"
               },
               "type": "array"
             },
@@ -250,6 +264,41 @@
                     "type": "string"
                   }
                 ]
+              },
+              "properties": {
+                "title": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Extractor"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "The chapter or volume title."
+                },
+                "url": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Extractor"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "The chapter URL."
+                },
+                "volume": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Extractor"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "The number of the volume the chapter is in."
+                }
               },
               "type": "object"
             },
@@ -643,6 +692,12 @@
           ],
           "default": null,
           "description": "Reuse a document already fetched in this operation, by stage name or declared request name.",
+          "examples": [
+            "search",
+            "novel",
+            "toc",
+            "chapter"
+          ],
           "title": "Page"
         },
         "paginate": {
@@ -742,6 +797,41 @@
                     "type": "string"
                   }
                 ]
+              },
+              "properties": {
+                "info": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Extractor"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "A line shown next to the result, such as its latest chapter."
+                },
+                "title": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Extractor"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "The novel title."
+                },
+                "url": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Extractor"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "The novel URL."
+                }
               },
               "type": "object"
             },
@@ -848,6 +938,235 @@
       "title": "SearchStage",
       "type": "object"
     },
+    "Step": {
+      "anyOf": [
+        {
+          "const": "unwrap_all",
+          "description": "Removes every element inside the node and keeps the text."
+        },
+        {
+          "const": "unlazy_images",
+          "description": "Sets each image's `src` to its lazy-loaded address."
+        },
+        {
+          "const": "drop_empty_nodes",
+          "description": "Removes elements with no text and no image."
+        },
+        {
+          "const": "paragraphs",
+          "description": "Rebuilds the content as paragraphs. What most chapters need."
+        },
+        {
+          "const": "inner_html",
+          "description": "The markup inside the node."
+        },
+        {
+          "const": "parse_html",
+          "description": "Parses text as markup."
+        },
+        {
+          "const": "text",
+          "description": "The text of the node and its descendants."
+        },
+        {
+          "const": "trim",
+          "description": "Removes whitespace at both ends."
+        },
+        {
+          "const": "collapse_spaces",
+          "description": "Turns each run of whitespace into one space, and trims."
+        },
+        {
+          "const": "lower",
+          "description": "Lower case."
+        },
+        {
+          "const": "title_case",
+          "description": "Upper-cases the first letter of each word and leaves the rest."
+        },
+        {
+          "const": "normalize_unicode",
+          "description": "Normalises to `NFC`, `NFD`, `NFKC` or `NFKD`. The default is `NFKC`."
+        },
+        {
+          "const": "drop_empty",
+          "description": "Removes empty entries."
+        },
+        {
+          "const": "unique",
+          "description": "Keeps the first of each entry, in order."
+        },
+        {
+          "const": "max",
+          "description": "The largest of the first numbers found in each entry."
+        },
+        {
+          "const": "min",
+          "description": "The smallest of the first numbers found in each entry."
+        },
+        {
+          "const": "count",
+          "description": "How many entries there are."
+        },
+        {
+          "const": "lines_to_html",
+          "description": "Wraps each entry that is not empty in `tag`, or in an empty `tag` with the entry as its `attr`."
+        },
+        {
+          "maxProperties": 1,
+          "properties": {
+            "drop_leading": {
+              "anyOf": [
+                {},
+                {
+                  "properties": {
+                    "matches": {},
+                    "within": {}
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Removes a heading among the first `within` children whose text matches, such as a repeated chapter title."
+            },
+            "join": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Joins the entries."
+            },
+            "keep_attrs": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Removes every other attribute, from the node and everything in it."
+            },
+            "lines_to_html": {
+              "anyOf": [
+                {},
+                {
+                  "properties": {
+                    "attr": {},
+                    "tag": {}
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Wraps each entry that is not empty in `tag`, or in an empty `tag` with the entry as its `attr`."
+            },
+            "normalize_unicode": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Normalises to `NFC`, `NFD`, `NFKC` or `NFKD`. The default is `NFKC`."
+            },
+            "paragraphs": {
+              "anyOf": [
+                {},
+                {
+                  "properties": {
+                    "block_tags": {},
+                    "preserve": {}
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Rebuilds the content as paragraphs. What most chapters need."
+            },
+            "parse_html": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Parses text as markup."
+            },
+            "regex": {
+              "anyOf": [
+                {},
+                {
+                  "properties": {
+                    "group": {},
+                    "pattern": {}
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Keeps the first group of the match, or the whole match without one. Empty where nothing matches."
+            },
+            "reject": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Empty where the pattern matches, and otherwise unchanged."
+            },
+            "replace": {
+              "anyOf": [
+                {},
+                {
+                  "properties": {
+                    "pattern": {},
+                    "with": {}
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Replaces every match of the pattern. `with` may name groups as `\\1`."
+            },
+            "split": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Splits at every separator and keeps empty entries."
+            },
+            "strip_css": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Removes what these selectors match, and its content."
+            },
+            "strip_matching": {
+              "anyOf": [
+                {},
+                {
+                  "properties": {
+                    "pattern": {},
+                    "tags": {}
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Removes elements whose text matches the pattern. Considers `tags`, or without it only elements that contain no others."
+            },
+            "strip_prefix": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Removes this text from the start, if it is there."
+            },
+            "strip_suffix": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Removes this text from the end, if it is there."
+            },
+            "strip_tags": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Removes these elements and their content."
+            },
+            "unwrap": {
+              "anyOf": [
+                {}
+              ],
+              "description": "Removes these elements and keeps their content."
+            }
+          },
+          "type": "object"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
     "TocStage": {
       "additionalProperties": false,
       "description": "The table of contents.",
@@ -918,6 +1237,17 @@
                 },
                 {
                   "items": {
+                    "examples": [
+                      "text",
+                      "html",
+                      "outer_html",
+                      "href",
+                      "src",
+                      "data-src",
+                      "content",
+                      "title",
+                      "value"
+                    ],
                     "type": "string"
                   },
                   "type": "array"
@@ -930,6 +1260,17 @@
           ],
           "default": "text",
           "description": "'text', 'html' (inner markup), 'outer_html', or attribute names. A list is tried in order and may mix them.",
+          "examples": [
+            "text",
+            "html",
+            "outer_html",
+            "href",
+            "src",
+            "data-src",
+            "content",
+            "title",
+            "value"
+          ],
           "title": "Attr"
         },
         "const": {
@@ -1040,15 +1381,7 @@
             },
             {
               "items": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "additionalProperties": true,
-                    "type": "object"
-                  }
-                ]
+                "$ref": "#/$defs/Step"
               },
               "type": "array"
             },
@@ -1252,6 +1585,59 @@
               "additionalProperties": {
                 "type": "string"
               },
+              "properties": {
+                "chapter.body": {
+                  "type": "string"
+                },
+                "chapter.request": {
+                  "type": "string"
+                },
+                "chapter.url": {
+                  "type": "string"
+                },
+                "check_response": {
+                  "type": "string"
+                },
+                "login": {
+                  "type": "string"
+                },
+                "novel.authors": {
+                  "type": "string"
+                },
+                "novel.cover": {
+                  "type": "string"
+                },
+                "novel.language": {
+                  "type": "string"
+                },
+                "novel.request": {
+                  "type": "string"
+                },
+                "novel.synopsis": {
+                  "type": "string"
+                },
+                "novel.tags": {
+                  "type": "string"
+                },
+                "novel.title": {
+                  "type": "string"
+                },
+                "search.items": {
+                  "type": "string"
+                },
+                "search.request": {
+                  "type": "string"
+                },
+                "toc.items": {
+                  "type": "string"
+                },
+                "toc.request": {
+                  "type": "string"
+                },
+                "toc.volumes": {
+                  "type": "string"
+                }
+              },
               "type": "object"
             }
           ]
@@ -1299,6 +1685,10 @@
       ],
       "default": null,
       "description": "The markup parser. Defaults to lxml; set html.parser for a page lxml restructures.",
+      "examples": [
+        "lxml",
+        "html.parser"
+      ],
       "title": "Parser"
     },
     "pipes": {
@@ -1306,15 +1696,7 @@
         {
           "additionalProperties": {
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "additionalProperties": true,
-                  "type": "object"
-                }
-              ]
+              "$ref": "#/$defs/Step"
             },
             "type": "array"
           },
@@ -1392,5 +1774,48 @@
   ],
   "title": "Source definition",
   "type": "object",
-  "x-generator": "lncrawl-sourcelib==0.4.2"
+  "x-generator": "lncrawl-sourcelib==0.4.3",
+  "x-templates": {
+    "fields": [
+      "item"
+    ],
+    "filters": [
+      "plus",
+      "urlencode",
+      "urlencode_plus",
+      "lower",
+      "slug"
+    ],
+    "paginate": [
+      "page",
+      "request_url"
+    ],
+    "stages": {
+      "chapter": [
+        "chapter",
+        "novel_url",
+        "origin",
+        "vars"
+      ],
+      "novel": [
+        "novel_url",
+        "origin",
+        "vars"
+      ],
+      "search": [
+        "origin",
+        "query",
+        "vars"
+      ],
+      "toc": [
+        "novel_url",
+        "origin",
+        "vars"
+      ],
+      "var": [
+        "origin",
+        "vars"
+      ]
+    }
+  }
 }
