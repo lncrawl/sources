@@ -1819,7 +1819,7 @@
   ],
   "title": "Source definition",
   "type": "object",
-  "x-generator": "lncrawl-sourcelib==0.5.2",
+  "x-generator": "lncrawl-sourcelib==0.5.3",
   "x-templates": {
     "fields": [
       "item"
