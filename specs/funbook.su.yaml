@@ -1,0 +1,27 @@
+spec: 1
+base_url: https://funbook.su/
+
+novel:
+  title: { css: "h1.entry-title" }
+  cover: { css: ".img-ranobe img", attr: src }
+  tags: { css: ".ranobe-book a[href*='?genre']", all: true }
+  # A long one is cut on the page, and the button that opens it holds the whole text in its handler.
+  synopsis:
+    css: "div.descr-ranobe .open-desc"
+    attr: onclick
+    pipe: [{ regex: { pattern: "innerHTML = '(.*)';" } }, parse_html, paragraphs]
+    fallback: [{ css: "div.descr-ranobe" }]
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    # Newest first.
+    css: ".menu-ranobe .li-ranobe a"
+    reverse: true
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.entry-content" }

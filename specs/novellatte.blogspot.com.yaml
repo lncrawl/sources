@@ -1,0 +1,7 @@
+spec: 1
+extends: base/blogger.yaml
+base_url: https://novellatte.blogspot.com/
+
+novel:
+  # The description on every page is a list of search terms for the blog.
+  synopsis: { const: "" }

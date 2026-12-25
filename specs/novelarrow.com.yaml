@@ -1,0 +1,5 @@
+spec: 1
+# An earlier address of novelping.com, which redirects a novel's page there.
+# Declared so a reader pasting the old URL is served rather than missed by host matching.
+extends: specs/novelping.com.yaml
+base_url: https://novelarrow.com/

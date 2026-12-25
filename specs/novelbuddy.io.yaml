@@ -1,0 +1,5 @@
+spec: 1
+# An earlier address of novelbuddy.me, which redirects there.
+# Declared so a reader pasting the old URL is served rather than missed by host matching.
+extends: specs/novelbuddy.me.yaml
+base_url: https://novelbuddy.io/

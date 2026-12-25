@@ -1,0 +1,55 @@
+# A novel is the contents post it has in https://grensia.blogspot.com/2019/10/novel-translate-indonesia.html
+spec: 1
+base_url: https://grensia.blogspot.com/
+language: id
+# Blogger answers a burst of feed calls with a Google challenge.
+rate_limit: 1
+
+vars:
+  # Half of the contents posts link their chapters. The others have the browser list the posts under a
+  # label, one label for each volume.
+  labels:
+    on: novel
+    css: ".post-body script[src*='/feeds/posts/']"
+    all: true
+    attr: src
+    pipe:
+      - regex: { pattern: "/-/([^?&/]+)" }
+      - replace: { pattern: "^(?=.)", with: "label:" }
+      - join: "%7C"
+    # Matches nothing, so the feed adds no page to a list that was linked.
+    default: "label:none"
+
+novel:
+  title:
+    css: ".post-title"
+    pipe: [text, trim, { replace: { pattern: "^Novel\\s+|(?:\\s+Bahasa)?\\s+Indonesia$", with: "" } }]
+  # The description and the profile are the blog's own.
+  authors: { const: [] }
+  tags: { const: [] }
+  synopsis: { const: "" }
+
+toc:
+  request:
+    from:
+      - get: "{novel_url}"
+      - get: "{origin}/feeds/posts/summary?q={vars.labels}&orderby=published&max-results=25&start-index=1"
+    paginate:
+      step: 25
+      while: has_items
+      url: "{origin}/feeds/posts/summary?q={vars.labels}&orderby=published&max-results=25&start-index={page}"
+  items:
+    css: >-
+      .post-body a[href*='.blogspot.com/20']:not([class*='pager']),
+      entry
+    # Linked chapters carry no date and keep their order. The feed is newest first.
+    sort_by: published
+    fields:
+      title: { css: title, fallback: [{}] }
+      url: { css: "link[rel='alternate']", attr: href, fallback: [{ attr: href }] }
+      published: { css: published, pipe: [text, { replace: { pattern: "\\D", with: "" } }] }
+
+chapter:
+  body:
+    css: ".post-body"
+    pipe: [{ strip_css: [".pagernav", ".blog-pager"] }, { unwrap: [a, span] }, paragraphs]

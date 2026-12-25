@@ -1,0 +1,21 @@
+spec: 1
+base_url: https://labnovel.ru/
+
+novel:
+  title: { css: ".main-block-book__title h1" }
+  tags: { css: ".main-block-book__genres", pipe: [{ split: "," }] }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    # Newest first.
+    css: ".chapter-list a[data-id]"
+    reverse: true
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  # The site is edited by its readers, so each chapter's text sits in an edit block.
+  body: { css: "div.editblock" }

@@ -1,0 +1,35 @@
+spec: 1
+base_url: https://www.novel543.com/
+language: zh
+
+novel:
+  title: { css: "h1.title" }
+  cover: { css: "#detail .cover img", attr: src }
+  authors: { css: "#detail .author", all: true }
+  tags: { css: "#detail .meta a[href*='/bookstack/']", all: true }
+  synopsis: { css: "#detail .intro" }
+
+toc:
+  request:
+    get: "{novel_url}/dir"
+  items:
+    # A second list above this one repeats the newest chapters.
+    css: "ul.all li a"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  request:
+    # A chapter is split over `_50.html`, `_50_2.html` and so on. The same button leads to the next
+    # part and, on the last one, to the next chapter.
+    paginate:
+      next:
+        css: "a:-soup-contains('下一章')"
+        attr: href
+        pipe: [{ regex: { pattern: "^(.*/\\d+_\\d+_\\d+\\.html)$" } }]
+  body:
+    css: "div.content"
+    # The advice about reading in Safari and the pitch for the paid domain are plain `div`s after the
+    # paragraphs, and some pages have two or three of them.
+    pipe: [{ strip_css: "div" }, paragraphs]

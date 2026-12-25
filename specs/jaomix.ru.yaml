@@ -1,0 +1,34 @@
+spec: 1
+base_url: https://jaomix.ru/
+
+novel:
+  title: { css: "h1[itemprop='name']" }
+  cover: { css: ".img-book img", attr: src }
+  # The facts are paragraphs that differ only in the label they start with.
+  authors:
+    css: "#info-book p:-soup-contains('Автор:')"
+    all: true
+    pipe: [{ replace: { pattern: "^\\s*Автор:\\s*", with: "" } }]
+  tags:
+    css: "#info-book p:-soup-contains('Жанры:')"
+    pipe: [{ replace: { pattern: "^\\s*Жанры:\\s*", with: "" } }, { split: "," }]
+  synopsis: { css: "#desc-tab" }
+
+toc:
+  request:
+    # The novel page holds the newest 50 chapters and a menu of ranges. Each range is asked for by
+    # number alone, and the endpoint tells the novel from the page that asked. The number in the
+    # address is only there to tell the pages apart in a recording.
+    post: "{origin}/wp-admin/admin-ajax.php?page={page}"
+    payload: { action: loadpagenavchapstt, page: "{page}" }
+    headers: { Referer: "{novel_url}" }
+    paginate: { while: has_items }
+  items:
+    css: ".title a[href]"
+    reverse: true
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.entry-content" }

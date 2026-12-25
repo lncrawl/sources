@@ -1,0 +1,48 @@
+spec: 1
+base_url: https://novelgo.id/
+language: id
+
+vars:
+  # The REST route keys on the category slug, which is the third path segment of a novel URL.
+  book_id:
+    on: url
+    regex: "^https?://[^/]+/[^/]+/([^/?#]+)"
+
+search:
+  request:
+    get: "{origin}/?post_type=novel&s={query|urlencode_plus}"
+  css: ".novel-item-title a"
+  fields:
+    title: {}
+    url: { attr: href }
+
+novel:
+  title: { css: "h2.novel-title" }
+  authors: { css: "div.noveils-current-author a", all: true }
+  tags: { css: "div.novel-categories a", all: true }
+  # The theme puts the cover in a CSS background rather than an img.
+  cover:
+    css: "div.novel-thumbnail"
+    attr: style
+    pipe: [{ regex: { pattern: "url\\(['\"]?(.+?)['\"]?\\)" } }]
+  synopsis: { css: ".noveils-current-synopsis p", all: true, pipe: [{ reject: { pattern: "^_+$" } }, lines_to_html] }
+
+toc:
+  request:
+    get: "{origin}/wp-json/noveils/v1/chapters?paged=1&perpage=10000&category={vars.book_id}"
+  items:
+    json: "$"
+    fields:
+      # The route answers titles with their HTML entities still in them.
+      title: { json: post_title, pipe: [parse_html, text, trim] }
+      url: { json: permalink }
+
+chapter:
+  body:
+    css: "#chapter-post-content"
+    pipe:
+      # Every chapter opens with an ad slot and closes with two notes about reporting broken links
+      # and clearing the browser's cache.
+      - strip_css: [".code-block", "div[class*='ai-viewport']"]
+      - strip_matching: { pattern: "^\\s*Jika Anda menemukan kesalahan", tags: [p] }
+      - paragraphs

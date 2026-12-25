@@ -1,0 +1,24 @@
+spec: 1
+base_url: https://trxs.cc/
+language: zh
+# Nothing names the charset in the headers.
+encoding: gb18030
+
+novel:
+  # The heading ends in the range of chapters the copy holds, as `(1-154)`.
+  title: { css: ".infos h1", pipe: [{ replace: { pattern: "\\s*[(（][\\d\\s-]+[)）]\\s*$", with: "" } }] }
+  cover: { css: ".book_info .pic img", attr: src }
+  authors: { css: ".infos a[href*='/author/']" }
+  synopsis: { css: ".infos > p" }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    css: ".book_list li a"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: ".read_chapterDetail" }

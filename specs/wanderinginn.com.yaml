@@ -1,0 +1,30 @@
+spec: 1
+base_url: https://wanderinginn.com/
+
+# One serial and its table of contents. The novel is `https://wanderinginn.com/table-of-contents/`.
+novel:
+  title: { const: The Wandering Inn }
+  authors: { const: [pirateaba] }
+  cover: { css: ".volume-books img.book-cover", attr: src }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    # The newest chapter is for patrons until the one after it is out, and its row does not say so.
+    # The last row is left out rather than offered as a chapter that cannot be read.
+    css: >-
+      #table-of-contents
+      .chapter-entry:not(.volume-wrapper:last-child .book-wrapper:last-child .chapter-entry:last-child)
+      .body-web a[href]
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "article.twi-article"
+    pipe:
+      - strip_matching: { pattern: "^\\s*(?:Previous Chapter)?\\s*(?:Next Chapter)?\\s*$" }
+      - unwrap: [a, span]
+      - paragraphs

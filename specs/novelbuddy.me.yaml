@@ -1,0 +1,38 @@
+spec: 1
+base_url: https://novelbuddy.me/
+language: en
+
+vars:
+  # Read from the page and not from the URL, since the old hosts' addresses do not have it.
+  id: { css: "script#__NEXT_DATA__", json: props.pageProps.initialManga.id }
+
+search:
+  request:
+    get: "https://api.novelbuddy.me/titles/search?q={query|urlencode}"
+  json: data.items
+  fields:
+    title: { json: name }
+    path: { json: url }
+    url: "{origin}{item.path}"
+
+novel:
+  title: { css: "script#__NEXT_DATA__", json: props.pageProps.initialManga.name }
+  cover: { css: "script#__NEXT_DATA__", json: props.pageProps.initialManga.cover }
+  authors: { css: "script#__NEXT_DATA__", json: props.pageProps.initialManga.authors.*.name }
+  tags: { css: "script#__NEXT_DATA__", json: props.pageProps.initialManga.genres.*.name }
+  synopsis: { css: "script#__NEXT_DATA__", json: props.pageProps.initialManga.summary, pipe: [parse_html, paragraphs] }
+
+toc:
+  request:
+    get: "https://api.novelbuddy.me/titles/{vars.id}/chapters"
+  items:
+    json: data.chapters
+    reverse: true
+    fields:
+      # Some names end in a stray `_1` or `_`, left over from where the text was copied.
+      title: { json: name, pipe: [{ replace: { pattern: "_\\d*$", with: "" } }] }
+      path: { json: url }
+      url: "{origin}{item.path}"
+
+chapter:
+  body: { css: ".novel-tts-content" }

@@ -1,0 +1,31 @@
+# A novel is the contents post the blog's menu links, one for each arc or volume of it.
+spec: 1
+base_url: https://zhi-end.blogspot.com/
+language: id
+
+novel:
+  title:
+    css: ".post-title"
+    pipe: [text, trim, { replace: { pattern: "^Baca (?:Light Novel )?|\\s+Bahasa Indonesia$", with: "" } }]
+  # The profile and the description are the blog's own.
+  authors: { const: [] }
+  tags: { const: [] }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    # One arc's contents post links the other's.
+    css: ".post-body a[href*='zhi-end.blogspot.']:not([href*='/baca-light-novel-'])"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: ".post-body"
+    # `Kembali ke -> ...` above the text, `Lanjut ke -> ...` and `Baca Semua Chapter -> ...` below.
+    pipe:
+      - unwrap: [a, span, b]
+      - strip_matching: { pattern: "^\\s*(?:Kembali ke|Lanjut ke|Baca semua \\w+|Baca Semua \\w+) ->" }
+      - paragraphs

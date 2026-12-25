@@ -1,0 +1,29 @@
+spec: 1
+base_url: https://chireads.com/
+
+search:
+  request:
+    get: "{origin}/search?name={query|urlencode_plus}"
+  css: "a.refresh-card-title, .refresh-card-title a"
+  fields:
+    title: {}
+    url: { attr: href }
+
+novel:
+  title: { css: "h1.refresh-detail-title" }
+  cover: { css: ".refresh-detail-cover img", attr: src }
+  authors: { css: ".refresh-detail-meta div:-soup-contains('Auteur') dd" }
+  synopsis: { css: ".refresh-detail-summary-content" }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    # Two buttons above the list link the first and the newest chapter again.
+    css: ".refresh-detail-chapter-list a"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div#content.article-font" }

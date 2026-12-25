@@ -1,0 +1,24 @@
+spec: 1
+extends: base/novelfull.yaml
+base_url: https://novelping.com/
+language: en
+
+vars:
+  # The archive takes the slug, and the page carries no id of its own.
+  novel_id: { on: url, css: null, attr: null, regex: "/(?:book|novel)/([^/?#]+)" }
+
+# Hosts are named in full because novelarrow.com redirects a novel's page and nothing else.
+search:
+  request:
+    get: "https://novelping.com/search?keyword={query|urlencode}"
+
+novel:
+  tags: { css: ".info a[href*='-genres/']", all: true }
+
+toc:
+  request:
+    get: "https://novelping.com/ajax/chapter-archive?novelId={vars.novel_id}"
+    from: null
+  items:
+    # Chapters with a price badge open on a preview.
+    css: "li[data-chapter-item]:not(:has(.chapter-tier-badge)) a[href]"

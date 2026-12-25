@@ -1,0 +1,33 @@
+spec: 1
+base_url: https://novelrare.com/
+
+search:
+  request:
+    get: "{origin}/library/?q={query|urlencode_plus}"
+  css: "a.ne-card-title"
+  fields:
+    title: {}
+    url: { attr: href }
+
+novel:
+  title: { css: "h1.ne-novel-title" }
+  cover: { css: ".ne-novel-cover img", attr: src }
+  authors: { css: ".ne-novel-details a[href*='/author/']", all: true }
+  tags: { css: ".ne-tax a", all: true }
+  synopsis: { css: ".ne-panel.ne-prose p", all: true, pipe: [lines_to_html] }
+
+toc:
+  request:
+    # The list lives on a page of its own, in ranges of fifty.
+    get: "{novel_url}/chapter/?range=1&order=asc"
+    paginate:
+      last: { css: "a[href*='?range=']", all: true, attr: href, pipe: [{ regex: { pattern: "range=(\\d+)" } }, max] }
+      url: "{novel_url}/chapter/?range={page}&order=asc"
+  items:
+    css: "a[href*='/chapter-']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "div.ne-reader-chapter-text" }

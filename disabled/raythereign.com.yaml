@@ -1,3 +1,21 @@
 spec: 1
-base_url: https://raythereign.com/
-disabled: "2026-08-12: reachable, but the pages under /index.php/stories-and-manga/ carry no h1 and no chapter-shaped link."
+base_url: https://www.raythereign.com/
+disabled: "Members only past the opening chapters: 5 of 65 on one novel are open and the next redirects to a login form. The spec reads the open ones. Checked 2026-12-25."
+
+novel:
+  # Nothing on the page is marked as the title, and the document's own is `Main Drakon`.
+  title: { css: title, pipe: [text, trim, { strip_prefix: "Main " }] }
+  cover: { css: ".platform-content img", attr: src }
+  authors: { const: [Ray the Reign] }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    css: ".custom-novel-menu li a[href*='?id=']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: ".com-content-article__body" }

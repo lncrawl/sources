@@ -1,0 +1,39 @@
+spec: 1
+base_url: https://readnovel.eu/
+
+search:
+  request:
+    get: "{origin}/search?q={query|urlencode_plus}"
+  css: "main a[href^='/novel/']"
+  fields:
+    title: { css: "h2, h3" }
+    url: { attr: href }
+
+novel:
+  title: { css: "h1" }
+  cover: { css: "section img[alt$=' cover']", attr: src }
+  authors: { css: "h1 ~ p a[href^='/author/']", all: true }
+  tags: { css: "a.rounded-full[href^='/category/']", all: true }
+  # The JSON-LD holds the whole synopsis; the description tag is the site's own sales line.
+  synopsis: { css: "section:has(> h2:-soup-contains('Synopsis')) p", all: true, pipe: [lines_to_html] }
+
+toc:
+  request:
+    get: "{novel_url}"
+    paginate:
+      last: { css: "a[href*='?page=']", all: true, attr: href, pipe: [{ regex: { pattern: "page=(\\d+)" } }, max] }
+      url: "{novel_url}?page={page}"
+  items:
+    css: "li[data-n] a[href^='/chapter/']"
+    fields:
+      # The row reads `Chapter 9, Down the cliff` to a screen reader, with the date after it.
+      title:
+        pipe:
+          - strip_tags: [time]
+          - text
+          - collapse_spaces
+          - replace: { pattern: "(\\d),(\\d)", with: "\\1\\2" }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#chapter-content" }

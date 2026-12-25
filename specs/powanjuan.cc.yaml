@@ -1,0 +1,23 @@
+spec: 1
+base_url: https://powanjuan.cc/
+language: zh
+# Only the chapter pages name a charset in their headers. A novel's page reads as UTF-8 without this.
+encoding: gb18030
+
+novel:
+  title: { css: ".desc h1" }
+  authors: { css: ".descTip span:-soup-contains('作者')", pipe: [{ strip_prefix: "作者：" }] }
+  synopsis: { css: ".descInfo" }
+
+toc:
+  request:
+    get: "{novel_url}"
+  items:
+    # The site cuts a novel into numbered sections, which seldom begin where a chapter does.
+    css: ".catalog li a"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "#mycontent" }

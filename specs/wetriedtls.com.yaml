@@ -1,0 +1,46 @@
+spec: 1
+base_url: https://wetriedtls.com/
+
+vars:
+  slug: { on: url, regex: "/series/([^/?#]+)" }
+
+search:
+  request:
+    get: "https://api.wetriedtls.com/query?query_string={query|urlencode}&series_type=Novel&perPage=20"
+  json: data
+  # The comics share the endpoint and their chapters are pictures.
+  require: [is_novel]
+  fields:
+    is_novel: { json: series_type, pipe: [{ regex: { pattern: "(Novel)" } }] }
+    slug: { json: series_slug }
+    title: { json: title }
+    url: "{origin}/series/{item.slug}"
+
+novel:
+  request:
+    get: "https://api.wetriedtls.com/series/{vars.slug}"
+  title: { json: title }
+  cover: { json: thumbnail }
+  authors: { json: author }
+  tags: { json: "tags.*.name", all: true }
+  language: { json: language }
+  synopsis: { json: description, pipe: [parse_html, paragraphs] }
+
+toc:
+  request:
+    # Free chapters only. The ones sold in advance are on `/chapters/<slug>/paid`.
+    get: "https://api.wetriedtls.com/chapters/{vars.slug}?page={page}&perPage=100&query=&order=asc"
+    paginate:
+      last: { json: meta.last_page }
+      url: "https://api.wetriedtls.com/chapters/{vars.slug}?page={page}&perPage=100&query=&order=asc"
+  items:
+    json: data
+    fields:
+      slug: { json: chapter_slug }
+      name: { json: chapter_name }
+      subtitle: { json: chapter_title }
+      title: "{item.name} {item.subtitle}"
+      url: "{origin}/series/{vars.slug}/{item.slug}"
+
+chapter:
+  body: { css: "article.reader-article" }

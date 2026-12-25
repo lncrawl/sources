@@ -1,0 +1,38 @@
+spec: 1
+base_url: https://novelmania.com.br/
+language: pt
+
+vars:
+  slug: { on: url, regex: "/novels/([^/?#]+)" }
+
+search:
+  request:
+    get: "{origin}/api/novels?q={query|urlencode}"
+  json: data
+  fields:
+    slug: { json: slug }
+    title: { json: title }
+    url: "{origin}/novels/{item.slug}"
+
+novel:
+  request:
+    get: "{origin}/api/novels/{vars.slug}"
+  title: { json: data.title }
+  cover: { json: data.cover.original }
+  authors: { json: data.author }
+  tags: { json: "data.categories.*.name", all: true }
+  synopsis: { json: data.synopsis }
+
+toc:
+  request:
+    get: "{origin}/api/novels/{vars.slug}/chapters?page={page}&items=50&sort=asc"
+    paginate: { while: has_items }
+  items:
+    json: data
+    fields:
+      slug: { json: slug }
+      title: { json: title }
+      url: "{origin}/novels/{vars.slug}/capitulos/{item.slug}"
+
+chapter:
+  body: { css: ".rich-text-content" }

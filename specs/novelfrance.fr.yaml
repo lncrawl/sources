@@ -1,0 +1,45 @@
+spec: 1
+base_url: https://novelfrance.fr/
+language: fr
+
+vars:
+  slug: { on: url, regex: "/novel/([^/?#]+)" }
+
+search:
+  request:
+    get: "{origin}/api/search?q={query|urlencode}"
+  json: novels
+  fields:
+    slug: { json: slug }
+    title: { json: title }
+    url: "{origin}/novel/{item.slug}"
+
+novel:
+  request:
+    get: "{origin}/api/novels/{vars.slug}"
+  title: { json: title }
+  cover: { json: coverImage }
+  authors: { json: author }
+  tags: { json: "genres.*.name", all: true }
+  synopsis: { json: description }
+
+toc:
+  request:
+    # The endpoint takes an offset and never answers more than 100 rows, so the page number is
+    # written in front of two zeros and starts at 0.
+    get: "{origin}/api/chapters/{vars.slug}?skip={page}00&take=100&order=asc"
+    paginate: { first: 0, while: has_items }
+  items:
+    json: chapters
+    # Chapters behind the subscription are listed with the rest.
+    require: [free]
+    fields:
+      free: { json: isPremium, pipe: [{ reject: { pattern: "(?i)true" } }] }
+      slug: { json: slug }
+      title: { json: title }
+      url: "{origin}/novel/{vars.slug}/{item.slug}"
+
+chapter:
+  request:
+    get: "{origin}/api/chapters/{vars.slug}/{chapter.slug}"
+  body: { json: "paragraphs.*.content", pipe: [lines_to_html] }

@@ -1,0 +1,5 @@
+spec: 1
+# The site's earlier address. Its home page redirects to readnovel.eu and the rest is still served.
+# Declared so a reader pasting the old URL is served rather than missed by host matching.
+extends: specs/readnovel.eu.yaml
+base_url: https://wuxiaworld.eu/
