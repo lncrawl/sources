@@ -74,9 +74,9 @@ The **Release** workflow makes one: give it a version, and it runs `poe all` on 
 [publish.yml](.github/workflows/publish.yml). A tag pushed by hand is published as well, checked for
 layout and schema only.
 
-An app uses a spec only for a host that has no Python crawler, unless its owner turned on the setting that
-prefers specs. A fix here for a host that still has a crawler is therefore right and has no effect for most
-people yet.
+The app reads specs from version 4.15.0 on, for every host that has one. A Python crawler somebody added to
+their own app serves only a host that no file here covers, in `specs/` or in `disabled/`. Version 4.14 and
+older use Python crawlers only, so nothing here reaches them.
 
 ## Layout
 

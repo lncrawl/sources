@@ -62,11 +62,10 @@ A merged change is published the next time a maintainer runs the **Release** wor
 definitions, the templates and the hooks to <https://lncrawl.github.io/sources/>, and installed apps
 download them from there.
 
-Some sites still have a Python crawler inside the app. For those, the app uses the Python crawler unless its
-owner turned on the setting that prefers these definitions.
+The app uses these definitions from version 4.15.0 on. Older versions have Python crawlers of their own and
+do not read anything from here.
 
-The app also refuses the sites in `disabled/` that it has no other source for, and shows people the reason
-written there.
+The app also refuses the sites in `disabled/`, and shows people the reason written there.
 
 ## Layout
 
