@@ -1,7 +1,7 @@
 spec: 1
 extends: base/wordpress.yaml
 base_url: https://librarynovel.com/
-disabled: "No response direct or through the tor pool."
+disabled: "The domain is parked and no longer serves novels. Checked 2026-12-25."
 
 novel:
   authors:

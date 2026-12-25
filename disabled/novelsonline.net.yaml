@@ -1,5 +1,5 @@
 spec: 1
 base_url: https://novelsonline.net/
-disabled: "No response direct, through the tor pool, or in a browser."
+disabled: "The site moved to novelsonline.org, and the server there does not answer. Checked 2026-12-25."
 
 novel: {}

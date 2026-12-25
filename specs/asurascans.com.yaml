@@ -1,0 +1,33 @@
+# Asura Scans. Known for comics, which are images and are not read here. Its novels are text, and the
+# newest fifty or so chapters of one are for paying members, which the list marks with a lock.
+spec: 1
+base_url: https://asurascans.com/
+language: en
+rate_limit: 2
+
+novel:
+  title: { css: h1 }
+  cover: { css: "img#mobile-cover-img", attr: src }
+  authors: { css: 'a[href*="/browse/novels?author="]' }
+  status: { css: 'div:has(> span:-soup-contains("Status")) + span' }
+  tags: { css: 'a[href*="genres="]', all: true }
+
+toc:
+  request:
+    page: novel
+  items:
+    # The buttons for the first and the latest chapter link into the list too, without this cell.
+    css: 'a[href*="/chapter/"]:has(> div.min-w-0):not(:has([title="Locked chapter"]))'
+    reverse: true
+    fields:
+      title: { css: "div.min-w-0" }
+      url: { css: null, attr: href }
+
+chapter:
+  body:
+    css: 'div[class*="max-w-[65ch]"]'
+    pipe:
+      - strip_css: [h1, hr]
+      # Some novels draw their dividers with a row of signs.
+      - strip_matching: { pattern: "^\\s*[=_*~-]{10,}\\s*$", tags: [p] }
+      - paragraphs

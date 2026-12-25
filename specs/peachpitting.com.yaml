@@ -1,0 +1,30 @@
+# Peach Pits. Many chapters are behind a password, and the list says which: their titles start with
+# "Protected:". Some novels have none, and some have nothing else.
+spec: 1
+base_url: https://peachpitting.com/
+language: en
+
+novel:
+  title: { css: h1.page-title }
+  cover: { css: ".elementor-widget-image img", attr: src }
+  authors:
+    css: ".elementor-widget-text-editor"
+    pipe: [text, { regex: { pattern: "Author:\\s*(.+?)\\s*Tags:" } }]
+  tags:
+    css: ".elementor-widget-text-editor"
+    pipe: [text, { regex: { pattern: "Tags:\\s*(.+?)\\s*(?:NU Page|TL Status|Translator)" } }, { split: "," }]
+  synopsis: { css: ".elementor-widget-text-editor:not(:-soup-contains('Author:'))" }
+
+toc:
+  request:
+    page: novel
+  items:
+    css: ".pt-cv-title a[href]"
+    require: [open]
+    fields:
+      open: { pipe: [text, { reject: { pattern: "^\\s*(?:Protected|Private):" } }] }
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "#wtr-content" }

@@ -1,0 +1,37 @@
+# Biquge. Some titles carry the text of other novels in their newer chapters. The site shows the same
+# to a reader in a browser, so it is not a fault of this file.
+spec: 1
+base_url: https://www.xbiquge345.com/
+language: zh
+rate_limit: 1.0
+
+vars:
+  book: { on: url, regex: "/book/(\\d+)" }
+
+novel:
+  request:
+    # Without the slash at the end the site answers 404.
+    get: "{origin}/book/{vars.book}/"
+  title: { css: 'meta[property="og:novel:book_name"]', attr: content }
+  authors: { css: 'meta[property="og:novel:author"]', attr: content }
+  tags: { css: 'meta[property="og:novel:category"]', attr: content }
+
+toc:
+  request:
+    page: novel
+  items:
+    # The nine newest chapters come first in a list of their own, `ul.xinchapter`.
+    css: "ul.info a[href^='/chapter/']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#txt"
+    pipe:
+      - paragraphs
+      # Each chapter is two of the site's pages in one, and says so in the middle of the text.
+      - replace:
+          pattern: "<p>(?:一秒记住【笔趣阁小说网】[^<]*|(?:（本章未完，请点击下一页继续阅读）)?[^<]*[(（]第\\s*\\d+\\s*/\\s*\\d+\\s*页[)）]|（本章未完，请点击下一页继续阅读）)</p>"
+          with: ""

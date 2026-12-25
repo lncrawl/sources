@@ -1,0 +1,40 @@
+# Lorenovels. A novel is a plain WordPress page, and its chapters are the posts of a category with the
+# same slug. The page lists every chapter without saying which are for members, so the list comes from
+# the category's feed, where the excerpt of a members-only chapter is the request to log in.
+spec: 1
+base_url: https://lorenovels.com/
+language: en
+
+vars:
+  slug: { on: url, regex: "lorenovels\\.com/([^/?#]+)" }
+
+novel:
+  title: { css: 'p:-soup-contains("Title:") + h2' }
+  cover: { css: ".entry-content figure img", attr: [data-src, src] }
+  authors: { css: 'p:-soup-contains("Author:") + h2' }
+  tags: { css: 'p:-soup-contains("Genre:") + h2', pipe: [{ split: "," }] }
+  status: { css: 'p:-soup-contains("Status:") + div' }
+  synopsis: { css: ".entry-content > .wp-block-group > p", all: true }
+
+toc:
+  request:
+    get: "{origin}/category/{vars.slug}/feed/"
+    paginate:
+      while: has_items
+      url: "{origin}/category/{vars.slug}/feed/?paged={page}"
+  items:
+    css: "item"
+    reverse: true
+    require: [open]
+    fields:
+      open: { css: description, pipe: [text, { reject: { pattern: "(?i)logged in to view this content" } }] }
+      title: { css: title }
+      # Read as HTML, `<link>` holds nothing. The address of the comments is the chapter's own.
+      url: { css: comments, pipe: [{ regex: { pattern: "https?://[^#]+" } }] }
+
+chapter:
+  body:
+    css: ".entry-content"
+    pipe:
+      - strip_css: [".wp-block-buttons"]
+      - paragraphs

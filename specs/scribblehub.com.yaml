@@ -1,0 +1,42 @@
+spec: 1
+base_url: https://www.scribblehub.com/
+rate_limit: 2
+
+novel:
+  title: { css: ".fic_title" }
+  cover: { css: ".fic_image img", attr: src }
+  authors: { css: ".auth_name_fic", all: true }
+  tags: { css: "a.fic_genre", all: true }
+  synopsis: { css: ".wi_fic_desc" }
+
+toc:
+  request:
+    # The endpoint that serves the whole list at once is behind a challenge. The novel's own page is
+    # not, and takes the page of the list as a parameter. A page past the end is an empty list.
+    get: "{novel_url}"
+    paginate:
+      while: has_items
+      url: "{novel_url}?toc={page}"
+  items:
+    css: ".toc_ol a.toc_a"
+    # Newest first, on every page and across them.
+    reverse: true
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#chp_raw"
+    pipe:
+      - strip_css:
+          [
+            ".p-avatar-wrap",
+            ".sp-head",
+            ".spdiv",
+            ".chp_stats_feature",
+            ".modern-footnotes-footnote",
+            ".modern-footnotes-footnote__note",
+            ".wi_authornotes",
+          ]
+      - paragraphs

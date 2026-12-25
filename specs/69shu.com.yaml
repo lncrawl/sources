@@ -1,0 +1,4 @@
+# 69shu's old address. It forwards to 69shuba.com with the path kept.
+spec: 1
+extends: specs/69shuba.com.yaml
+base_url: https://www.69shu.com/

@@ -1,0 +1,52 @@
+# BotiTranslation. The pages are an empty shell over the StoryWave API, which picks the site by the
+# `site-domain` header.
+spec: 1
+base_url: https://www.botitranslation.com/
+language: en
+
+vars:
+  book: { on: url, regex: "/book/(\\d+)" }
+
+headers:
+  site-domain: www.botitranslation.com
+
+search:
+  request:
+    get: "https://api.mystorywave.com/story-wave-backend/api/v1/content/books/search?keyWord={query|urlencode}&pageNumber=1&pageSize=20"
+  json: "data.list"
+  fields:
+    id: { json: id }
+    title: { json: title }
+    url: { const: "{origin}/book/{item.id}" }
+    info: { json: authorPseudonym }
+
+novel:
+  request:
+    get: "https://api.mystorywave.com/story-wave-backend/api/v1/content/books/{vars.book}"
+  title: { json: "data.title" }
+  authors: { json: "data.authorPseudonym" }
+  cover: { json: "data.coverImgUrl" }
+  synopsis: { json: "data.synopsis" }
+  tags: { json: "data.tag", pipe: [{ split: "," }] }
+
+toc:
+  request:
+    get: "https://api.mystorywave.com/story-wave-backend/api/v1/content/chapters/page?sortDirection=ASC&bookId={vars.book}&pageNumber=1&pageSize=100"
+    paginate:
+      last: { json: "data.totalPages" }
+      url: "https://api.mystorywave.com/story-wave-backend/api/v1/content/chapters/page?sortDirection=ASC&bookId={vars.book}&pageNumber={page}&pageSize=100"
+  items:
+    json: "data.list"
+    # Two locks: chapters sold for coins, and early ones held for a paid tier.
+    require: [free, open]
+    fields:
+      free: { json: paywallStatus, pipe: [{ reject: { pattern: "^(?!free$)" } }] }
+      open: { json: tier, pipe: [{ reject: { pattern: "^[1-9]" } }] }
+      chapter_id: { json: id }
+      title: { json: title }
+      url: { const: "{origin}/chapter/{item.chapter_id}" }
+
+chapter:
+  request:
+    get: "https://api.mystorywave.com/story-wave-backend/api/v1/content/chapters/{chapter.chapter_id}"
+  body: { json: "data.content" }

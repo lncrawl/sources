@@ -1,5 +1,5 @@
 spec: 1
 base_url: https://www.novels.pl/
-disabled: "No usable content direct, through the tor pool, or in a browser."
+disabled: "A bot check stands in front of every page, and a real browser is turned away as well. Checked 2026-12-25."
 
 novel: {}

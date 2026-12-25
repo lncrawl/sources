@@ -1,0 +1,31 @@
+spec: 1
+base_url: https://ranobe-novels.ru/
+language: ru
+
+vars:
+  # The site has moved its novels from `/<slug>/` to `/ranobe/<slug>/`, and the old form still names
+  # the chapters: `/<slug>/<slug>-glava-1/`.
+  slug: { on: url, regex: "ranobe-novels\\.ru/(?:ranobe/)?([^/?#]+)" }
+
+novel:
+  request:
+    get: "{origin}/ranobe/{vars.slug}/"
+  title: { css: "main h2" }
+  cover: { css: 'meta[property="og:image"]', attr: content }
+  authors: { css: 'div:has(> strong:-soup-contains("Автор:"))', pipe: [{ replace: { pattern: "^\\s*Автор:\\s*", with: "" } }] }
+  tags: { css: 'main a.tag[href^="/novels/"]', all: true }
+
+toc:
+  request:
+    get: "{origin}/ranobe/{vars.slug}/read/"
+    paginate:
+      last: { css: 'a[href*="/read/?page="]', attr: href, all: true, pipe: [{ regex: { pattern: "page=(\\d+)" } }, max] }
+      url: "{origin}/ranobe/{vars.slug}/read/?page={page}"
+  items:
+    css: "main ul li > a[href]:not([href*='/ranobe/']):not([href*='/novels/'])"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: ".js-chapter-content" }
