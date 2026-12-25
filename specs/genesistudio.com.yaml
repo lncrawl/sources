@@ -1,0 +1,18 @@
+# Genesis Studio. Most chapters have to be bought, and a locked one shows only its first paragraphs.
+spec: 1
+base_url: https://genesistudio.com/
+language: en
+
+hooks:
+  toc.items: hooks/sites/genesistudio.com.py
+
+novel:
+  title: { css: h1 }
+  authors: { css: "p.text-3xl + div span.text-sm" }
+  tags: { css: "a[href*='/novels?genre=']", all: true }
+
+toc:
+  request: { page: novel }
+
+chapter:
+  body: { css: .chapter-content-html }

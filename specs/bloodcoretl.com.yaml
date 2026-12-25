@@ -1,0 +1,20 @@
+# Bloodcore Translations. The whole site is one novel, so its home page is the novel's page.
+spec: 1
+base_url: https://bloodcoretl.com/
+language: en
+
+novel:
+  title: { css: h1 }
+  authors: { css: "p:has(> span:-soup-contains('Author'))", pipe: [collapse_spaces, { regex: { pattern: "Author: *([^,]+)" } }] }
+  cover: { css: "img[alt='Cover Image']", attr: src }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "a[href^='/chapter/']:has(p)"
+    fields:
+      title: { css: p }
+      url: { attr: href }
+
+chapter:
+  body: { css: .reader-prose }

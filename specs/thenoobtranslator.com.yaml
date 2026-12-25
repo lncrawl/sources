@@ -1,0 +1,23 @@
+# The Noob Translator. The post that announces a chapter only links to it, so the list takes the
+# chapter's address from inside the post. Most posts also hold a leftover link to chapter 195 with no
+# text in it, so the link has to have some.
+spec: 1
+extends: base/wpcategory.yaml
+base_url: https://thenoobtranslator.com/
+
+toc:
+  request:
+    get: "{origin}/wp-json/wp/v2/posts?categories={vars.category_id}&per_page=100&page=1&orderby=date&order=asc&_fields=link,title,content"
+    paginate:
+      url: "{origin}/wp-json/wp/v2/posts?categories={vars.category_id}&per_page=100&page={page}&orderby=date&order=asc&_fields=link,title,content"
+  items:
+    fields:
+      url:
+        json: "content.rendered"
+        pipe: [{ regex: { pattern: 'href="(https?://thenoobtranslator[.]com/[^"]+)"[^>]*>\s*[^\s<]' } }]
+
+chapter:
+  body:
+    pipe:
+      - strip_matching: { pattern: "If you like my translations", tags: [p] }
+      - clean_body

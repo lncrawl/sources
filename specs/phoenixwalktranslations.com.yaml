@@ -17,6 +17,5 @@ chapter:
   body:
     css: "div.elementor-widget-text-editor > div"
     pipe:
-      - strip_matching: { pattern: '^html$' }
       - unwrap: [a, abbr, acronym, label, span, time]
       - paragraphs

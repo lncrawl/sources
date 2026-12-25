@@ -1,0 +1,32 @@
+# Fictionzone. The chapter list shows as the reader scrolls. The page holds all of it as data.
+spec: 1
+base_url: https://fictionzone.net/
+language: en
+
+hooks:
+  toc.items: hooks/sites/fictionzone.net.py
+
+vars:
+  slug: { on: url, regex: "/novel/([^/?#]+)" }
+
+search:
+  request:
+    get: "{origin}/browse?search={query|urlencode}"
+  css: ".novel-card:has(a[href^='/novel/'])"
+  fields:
+    title: { css: "h2, h3, .card-title, .title" }
+    url: { css: "a[href^='/novel/']", attr: href }
+
+novel:
+  request:
+    get: "{origin}/novel/{vars.slug}"
+  authors: { css: "a.byline-link" }
+  tags: { css: "a.category", all: true }
+  status: { css: .status-chip }
+  synopsis: { css: .synopsis-body }
+
+toc:
+  request: { page: novel }
+
+chapter:
+  body: { css: .chapter-content-refresh__body }

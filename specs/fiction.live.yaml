@@ -1,0 +1,42 @@
+# Fiction.live. The pages are built by a script, so everything is read from the site's own data.
+#
+# A story is one long run of posts, and the author marks where its chapters start.
+spec: 1
+base_url: https://fiction.live/
+language: en
+
+hooks:
+  toc.items: hooks/sites/fiction.live.py
+
+vars:
+  id: { on: url, regex: "/stories/[^/]+/([A-Za-z0-9]+)" }
+
+search:
+  request:
+    get: "{origin}/api/anonkun/board/stories?page=1&contentRating=teen%2Cmature&sort=active&q={query|urlencode}"
+  json: stories
+  fields:
+    title: { json: t }
+    info: { json: "u.0.n" }
+    id: { json: _id }
+    url: "{origin}/stories/story/{item.id}"
+
+novel:
+  request:
+    get: "{origin}/api/node/{vars.id}"
+  title: { json: t }
+  cover: { json: "i.0" }
+  authors: { json: "u.*.n" }
+  tags: { json: "ta.*" }
+  synopsis: { json: d }
+  status: { json: storyStatus }
+
+toc:
+  request: { page: novel }
+
+chapter:
+  request:
+    get: "{origin}/api/anonkun/chapters/{vars.id}/{chapter.start}/{chapter.end}"
+  body:
+    json: "*.b"
+    pipe: [{ join: "\n" }, parse_html, { unwrap: [a, span] }, paragraphs]

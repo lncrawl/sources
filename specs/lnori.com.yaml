@@ -1,0 +1,31 @@
+# Lnori. A series has its volumes, and each volume is one page that holds all of its chapters.
+spec: 1
+base_url: https://lnori.com/
+language: en
+
+hooks:
+  toc.volumes: hooks/sites/lnori.com.py
+  toc.items: hooks/sites/lnori.com.py
+  search.items: hooks/sites/lnori.com.py
+  chapter.body: hooks/sites/lnori.com.py
+
+search:
+  request:
+    # The site ignores the query. The hook reads it back to pick the series that match.
+    get: "{origin}/library?q={query|urlencode}"
+  css: "article.card[data-t]"
+  fields:
+    title: { attr: data-t }
+    info: { attr: data-a }
+    url: { css: "a[href^='/series/']", attr: href }
+
+novel:
+  title: { css: h1.s-title }
+  authors: { css: "h1.s-title ~ .author" }
+  tags: { css: "nav.tags-box.desktop a", all: true, pipe: [title_case] }
+
+toc:
+  request: { page: novel }
+
+chapter:
+  body: { css: "article.content-body" }

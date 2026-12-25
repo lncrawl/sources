@@ -1,0 +1,41 @@
+# Crimson Translations. The pages are built by a script, so everything is read from the site's own data.
+# A line that the site puts between two % signs is shown struck through.
+spec: 1
+base_url: https://www.crimsontranslations.com/
+language: en
+
+vars:
+  id: { on: url, regex: "[.]com/([0-9]+)" }
+  slug: { on: url, regex: "[.]com/([^/?#]+)" }
+
+novel:
+  request:
+    get: "{origin}/api/{vars.id}"
+  title: { json: bookDetails.english_book_name }
+  cover: { json: bookDetails.cover_image }
+  authors: { json: bookDetails.author }
+  tags: { json: bookDetails.genres, pipe: [{ split: "," }, trim, unique] }
+  status: { json: bookDetails.completion_statuses }
+  alt_titles: { json: bookDetails.original_book_name }
+  synopsis:
+    json: bookDetails.description
+    pipe: [{ split: "\n" }, lines_to_html]
+
+toc:
+  request: { page: novel }
+  items:
+    json: chapters
+    fields:
+      title: { json: title }
+      id: { json: chapter_id }
+      url: "{origin}/{vars.slug}/{item.id}"
+
+chapter:
+  request:
+    get: "{origin}/api/{vars.id}/{chapter.id}"
+  body:
+    json: chapterContent.content
+    pipe:
+      - replace: { pattern: "%([^%\n]+)%", with: '<s>\1</s>' }
+      - split: "\n"
+      - lines_to_html

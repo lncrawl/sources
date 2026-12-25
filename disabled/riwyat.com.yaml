@@ -1,0 +1,5 @@
+spec: 1
+extends: base/wordpress.yaml
+base_url: https://riwyat.com/
+disabled: "2026-12-25: broken. The novel page lists its chapters, and every chapter address on it answers 404."
+language: ar

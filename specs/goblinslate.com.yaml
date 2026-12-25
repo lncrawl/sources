@@ -1,0 +1,37 @@
+# Goblinslate. A category page here is the novel's own, in reading order, and says more about it than
+# the site's API does.
+spec: 1
+base_url: https://goblinslate.com/
+
+vars:
+  path: { on: url, regex: "/category/([^?#]+?)/?(?:page/.*)?(?:[?#].*)?$" }
+
+novel:
+  title: { css: .gs-novel-header__title }
+  authors: { css: ".gs-novel-header__meta span:first-child", pipe: [collapse_spaces, { strip_prefix: "By " }] }
+  status: { css: .gs-novel-header__status }
+  synopsis: { css: .gs-novel-header__desc }
+
+toc:
+  request:
+    get: "{novel_url}"
+    paginate:
+      last: { css: "a.page-numbers", all: true, pipe: [max] }
+      url: "{origin}/category/{vars.path}/page/{page}/"
+  items:
+    # A row without a date is a chapter that is still behind a password.
+    css: ".gs-chapter-row:has(time)"
+    fields:
+      title: { css: "a[href]" }
+      url: { css: "a[href]", attr: href }
+
+chapter:
+  body:
+    css: ".entry-content"
+    pipe:
+      - strip_css: ["#jp-post-flair", ".sharedaddy", ".jp-relatedposts"]
+      - strip_matching:
+          pattern: "(?i)^[^\\w\"]*(?:(?:previous|prev|next|toc|table of contents?|index)[^\\w\"]*)+$"
+          tags: [p, h1, h2, h3, h4, h5, h6]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs

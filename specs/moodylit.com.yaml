@@ -1,0 +1,21 @@
+spec: 1
+base_url: https://moodylit.com/
+language: en
+
+novel:
+  title: { css: h1.leader }
+
+toc:
+  request: { page: novel }
+  items:
+    css: "tbody td a[href]"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: ".chapter-content"
+    pipe:
+      - strip_css: [style, script, form, .jwDisqusForm, "[class*='mcn-']", h1, h2, .back-to-top]
+      - paragraphs

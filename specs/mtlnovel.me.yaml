@@ -1,0 +1,40 @@
+spec: 1
+base_url: https://mtlnovel.me/
+language: en
+has_mtl: true
+
+vars:
+  slug: { on: url, regex: "/(?:info|read)/([^/?#]+)" }
+
+search:
+  request:
+    get: "{origin}/search/?keyword={query|urlencode}"
+  css: "h3.title a[href^='/info/']"
+  fields:
+    title: {}
+    url: { attr: href }
+
+novel:
+  request:
+    get: "{origin}/info/{vars.slug}/"
+  title: { css: "article h5.m-card-header" }
+  cover: { css: ".content-main-image img", attr: src }
+  authors: { css: "a[href^='/author/']", all: true }
+  tags: { css: "article a[href^='/category/']", all: true }
+  status: { css: "a[href*='status=']" }
+  alt_titles: { css: "li:has(> .text-bold:-soup-contains('Alternative')) > .pull-right" }
+  synopsis:
+    css: "article .m-card.text-break"
+    pipe: [{ strip_css: h5 }, paragraphs]
+
+toc:
+  request:
+    get: "{origin}/ajax/chapters/?slug={vars.slug}"
+  items:
+    css: "a[href^='/read/']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body: { css: "article .content" }

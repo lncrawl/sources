@@ -1,0 +1,35 @@
+spec: 1
+base_url: https://book.qq.com/
+language: zh
+
+vars:
+  id: { on: url, regex: "/book-(?:detail|read)/([0-9]+)" }
+
+search:
+  request:
+    get: "{origin}/so/{query|urlencode}"
+  css: "a.wrap[href*='/book-detail/']"
+  fields:
+    title: { attr: title }
+    url: { attr: href }
+
+novel:
+  request:
+    get: "{origin}/book-detail/{vars.id}"
+  authors: { css: "meta[property='og:novel:author']", attr: content }
+  tags: { css: "meta[property='og:novel:category']", attr: content }
+  status: { css: "meta[property='og:novel:status']", attr: content }
+
+toc:
+  request: { page: novel }
+  items:
+    # The page has the list twice, newest first and then oldest first. A chapter with a lock has to be
+    # bought.
+    css: "ul.book-dir ~ ul.book-dir li:not(:has(.lock)) a[href*='/book-read/']"
+    fields:
+      # The author's closing words come up empty.
+      title: { css: .name, pipe: [collapse_spaces, { reject: "完结感言" }] }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#article" }

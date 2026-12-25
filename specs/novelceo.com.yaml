@@ -1,0 +1,38 @@
+# Noveldrama.org sends its readers here.
+spec: 1
+base_url: https://novelceo.com/
+language: en
+
+vars:
+  slug: { on: url, regex: "/novel/([^/?#]+)" }
+
+search:
+  request:
+    get: "{origin}/search?keyword={query|plus}"
+  css: "h3.novel-title a[href]"
+  fields:
+    title: { attr: title }
+    url: { attr: href }
+
+novel:
+  title: { css: "meta[property='og:novel:novel_name']", attr: content }
+  authors: { css: "meta[property='og:novel:author']", attr: content }
+  tags:
+    css: "meta[property='og:novel:genre']"
+    attr: content
+    pipe: [lower, { split: "," }, trim, title_case, drop_empty]
+  status: { css: "meta[property='og:novel:status']", attr: content }
+  synopsis: { css: "#novel-description-content" }
+
+toc:
+  request:
+    # The menu that jumps to a chapter. The list on the page is in a template, where no selector reaches.
+    get: "{origin}/ajax/chapter-option?novelId={vars.slug}"
+  items:
+    css: "option[value]"
+    fields:
+      title: {}
+      url: { attr: value }
+
+chapter:
+  body: { css: "#chr-content" }

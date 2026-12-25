@@ -1,0 +1,36 @@
+# 17K. The book page has the description and the list page has the chapters.
+spec: 1
+base_url: https://www.17k.com/
+language: zh
+
+vars:
+  id: { on: url, regex: "/(?:book|list|chapter)/([0-9]+)" }
+
+novel:
+  request:
+    get: "{origin}/book/{vars.id}.html"
+  title: { css: ".Info h1" }
+  cover: { css: "#bookCover img", attr: src }
+  authors: { css: ".AuthorInfo a.name, .author .name a" }
+  synopsis: { css: "#bookInfo p.intro" }
+
+toc:
+  request:
+    get: "{origin}/list/{vars.id}.html"
+  volumes:
+    css: "dl.Volume"
+    fields: { title: { css: "dt .tit" } }
+  items:
+    # A chapter that has to be bought is marked vip.
+    css: "dl.Volume dd a[href*='/chapter/']:not(:has(.vip))"
+    fields:
+      title: { css: span }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: ".readAreaBox > .p"
+    pipe:
+      - strip_css: [".copy", ".author-say", ".qrcode", "[id^='banner']", ".chapter_text_ad"]
+      - strip_matching: { pattern: "本书首发来自17K小说网" }
+      - paragraphs

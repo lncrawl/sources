@@ -1,0 +1,33 @@
+spec: 1
+base_url: https://novelnice.com/
+
+vars:
+  slug: { on: url, regex: "/read/([^/?#]+)" }
+
+search:
+  request:
+    get: "{origin}/novels?q={query|urlencode}"
+  css: "a[href^='/read/']:has(img)"
+  fields:
+    title: { css: img, attr: alt }
+    url: { attr: href }
+
+novel:
+  title: { css: h1 }
+  authors: { css: "a[href^='/novel-author/']", all: true }
+  tags: { css: "a[href^='/novel-genre/']", all: true }
+
+toc:
+  request:
+    get: "{origin}/api/novels/{vars.slug}/chapters?page={page}&limit=100&sort=asc"
+    paginate: { while: has_items }
+  items:
+    json: chapters
+    fields:
+      title: { json: titleExtend, fallback: [{ json: title }] }
+      slug: { json: slug }
+      url: "{origin}/read/{vars.slug}/{item.slug}"
+
+chapter:
+  body:
+    css: "div[style*='--para-gap'] > div"
