@@ -1,0 +1,20 @@
+spec: 1
+extends: specs/novelbuddy.me.yaml
+base_url: https://comizy.io/
+has_manga: true
+
+search:
+  request:
+    get: "https://api.comizy.io/titles/search?q={query|urlencode}"
+
+toc:
+  request:
+    get: "https://api.comizy.io/titles/{vars.id}/chapters"
+
+chapter:
+  body:
+    css: "script#__NEXT_DATA__"
+    json: props.pageProps.initialChapter.pages.*.url
+    pipe:
+      - join: " "
+      - replace: { pattern: '(\S+)', with: '<img src="\1"/>' }

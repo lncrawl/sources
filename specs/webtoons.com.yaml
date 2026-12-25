@@ -1,0 +1,39 @@
+spec: 1
+base_url: https://www.webtoons.com/
+has_manga: true
+
+search:
+  request:
+    get: "{origin}/en/search?keyword={query|plus}"
+  css: "ul.webtoon_list li > a[href*='title_no=']"
+  fields:
+    title: { css: "strong.title" }
+    url: { attr: href }
+
+novel:
+  title: { css: "h1.subj, h3.subj" }
+  authors:
+    css: ".author_area"
+    pipe: [collapse_spaces, { regex: { pattern: "^(.+?)(?: [.]{3})?(?: author info)?$" } }, { split: " , " }]
+  tags: { css: "h2.genre, p.genre" }
+
+toc:
+  request:
+    get: "{novel_url}"
+    # The pager shows ten pages at a time, so the link after the current page is followed.
+    paginate:
+      next: { css: ".paginate a[aria-current='true'] + a[href]", attr: href }
+  items:
+    css: "ul#_listUl > li._episodeItem > a[href]"
+    reverse: true
+    fields:
+      title: { css: "span.subj span" }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "div#_imageList"
+    pipe:
+      # The address of a picture is in data-url. The page fills src in as the reader scrolls.
+      - inner_html
+      - replace: { pattern: '<img[^>]*?data-url="([^"]+)"[^>]*>', with: '<img src="\1"/>' }

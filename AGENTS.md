@@ -119,6 +119,8 @@ people yet.
   than one left alone, because the reason travels with the file and the next person believes it.
 - **Disabling is a move, not a delete.** `git mv` into `disabled/` and add the reason. The work is
   preserved and reviving it is the reverse.
+- **Comics are in scope.** A site whose chapters are pictures gets a definition like any other, with
+  `has_manga: true`. That it serves images is never a reason to turn it off.
 - **The `disabled:` reason is shown to users.** The app refuses a turned-off host it has no other source
   for and prints the reason, so write one a reader can understand. A dead site nobody wrote a spec for
   gets a file with `base_url`, `disabled` and `novel: {}`.

@@ -1,5 +1,4 @@
 spec: 1
 base_url: https://mangabuddy.com/
-disabled: "A comics reader, now at comizy.io. Its chapters are images. Checked 2026-12-25."
-
-novel: {}
+disabled: "Moved to comizy.io, which has its own definition. Links to the old address lead there."
+has_manga: true

@@ -346,6 +346,12 @@ chapter:
 `unlazy_images` also trims the address, which matters more than it sounds: several themes emit
 `src=" https://…"` with a leading space.
 
+It knows `data-lazy-src` and `data-src`. Where the address is in another attribute, rewrite the tag, as
+`specs/webtoons.com.yaml` does. Where the page lists the pictures in JSON, build the tags from that list, as
+`specs/comizy.io.yaml` does.
+
+Set `has_manga: true` too, so that the app files the title under comics.
+
 ## A body with junk in it
 
 Reach for the narrowest step that removes it. `strip_css` deletes matched elements, `unwrap` removes

@@ -18,7 +18,8 @@ If a site stopped working, please
 [report it](https://github.com/lncrawl/sources/issues/new?template=broken-source.yml) with a link to a novel
 that shows the problem.
 
-To add a new site, pick whichever of these suits you:
+Sites with novels and sites with comics are both welcome. To add a new one, pick whichever of these suits
+you:
 
 - **Request it.** Open a [request](https://github.com/lncrawl/sources/issues/new?template=new-source.yml)
   with a link to one novel. A workflow tries the known site templates on it and drafts the definition if one
