@@ -1,0 +1,29 @@
+# Rulate. A visitor reads the free chapters in full, and the paid ones are left out: their rows carry a
+# button to buy them. The list shows a hundred rows a page.
+spec: 1
+base_url: https://tl.rulate.ru/
+language: ru
+
+novel:
+  title: { css: "h1", pipe: [text, { replace: { pattern: "^.*\\s/\\s", with: "" } }, trim] }
+  authors: { css: '.bk-by-i:has(> strong:-soup-contains("Автор")) a' }
+  tags: { css: 'a.badge[href*="genres"]', all: true }
+
+toc:
+  request:
+    page: novel
+    paginate:
+      last: { css: ".yiiPager li.last a", attr: href, pipe: [{ regex: { pattern: "Chapter_page=(\\d+)" } }] }
+      url: "{novel_url}?Chapter_page={page}"
+  items:
+    css: "tr.chapter_row:not(:has([data-buy])) td.t > a"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: ".content-text"
+    pipe:
+      - strip_css: [".thumbnail"]
+      - paragraphs

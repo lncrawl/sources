@@ -1,5 +1,7 @@
 spec: 1
 base_url: https://novelokur.com.tr/
+# The page is two documents, one after the other, and the first is empty. Some builds of lxml stop at its end.
+parser: html.parser
 
 novel:
   tags:
