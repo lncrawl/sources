@@ -1,8 +1,8 @@
 # Truyện Full. A Vietnamese host on the same theme family as novelfull, with its own selectors and
 # its own pager: pages are `/trang-N/` path segments rather than a query parameter.
 #
-# `truyenfull.vn` redirects to `truyenfull.live` and both are served here; the address a reader has
-# is usually the `.vn` one, so that is what this document is named for.
+# The site is served from `truyenfull.live` now, which extends this document. This address redirected
+# to `truyenfull.vision` when last looked at, and that did not answer.
 spec: 1
 base_url: https://truyenfull.vn/
 language: vi
@@ -18,8 +18,8 @@ search:
 novel:
   title: { css: "h3.title" }
   cover: { css: "div.book img", attr: [data-src, src] }
-  authors: { css: ".info a[itemprop='author']", all: true }
-  tags: { css: ".info a[itemprop='genre']", all: true }
+  authors: { css: ".info a[href*='/tac-gia/']", all: true }
+  tags: { css: ".info a[href*='/the-loai/']", all: true }
   synopsis: { css: ".desc-text" }
 
 toc:
