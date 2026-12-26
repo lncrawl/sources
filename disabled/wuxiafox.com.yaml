@@ -1,0 +1,5 @@
+spec: 1
+base_url: https://www.wuxiafox.com/
+disabled: "The site's server refuses every page with a 403 Forbidden error, the front page included. Checked from two networks on 2026-12-26."
+
+novel: {}
