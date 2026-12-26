@@ -40,11 +40,12 @@ BLOGGER_PAGE = re.compile(r"/(?:(p)|\d{4}/\d\d)/[^/]+\.html$")
 ASIDE = re.compile(r"\b(?:pr[oó]log|epilog|extra|side stor|interlude)", re.I)
 SOURCES = ("data-orig-file", "data-src", "data-lazy-src", "data-original", "src")
 
-#: What a picture that is not a cover is called, or what it links to.
+#: What a picture that is not a cover is called, or what it links to. `U2hvZWJveA` is the folder of
+#: Blogger's own banner, which its metadata names for a page without a picture.
 FURNITURE = re.compile(
     r"\{|^data:|\.(?:gif|svg)\b|patreon|ko-?fi|paypal|buymeacoffee|discord|donat(?:e|ion)|support[-_]?(?:me|us)\b"
     r"|button|banner|divider|separator|sparator|gravatar|emoji|announcement|novel-?updates|google-?drive"
-    r"|cropped-|your_image|(?<![a-z])(?:border|logo|icons?|blank|nav(?:prev|next|all)|newchap|unsplash)(?![a-z])",
+    r"|cropped-|your_image|/img/b/U2hvZWJveA/|(?<![a-z])(?:border|logo|icons?|blank|nav(?:prev|next|all)|newchap|unsplash)(?![a-z])",
     re.I,
 )
 

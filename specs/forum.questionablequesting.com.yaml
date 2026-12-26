@@ -1,0 +1,4 @@
+spec: 1
+extends: base/xenforo.yaml
+base_url: https://forum.questionablequesting.com/
+language: en

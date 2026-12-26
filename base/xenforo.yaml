@@ -1,0 +1,37 @@
+# A XenForo forum with the threadmarks add-on, where a story is a thread and its threadmarks are the
+# chapter list. Whatever address of the thread is given, the novel is read from its threadmark index.
+#
+# A threadmark links to its post inside the thread, on a page that carries up to twenty-five posts and
+# their replies. `/posts/<id>/show` answers with that one post alone, so the text needs no telling apart.
+spec: 1
+
+vars:
+  thread: { on: url, regex: "^(https?://[^/]+/threads/[^/?#]+)" }
+
+novel:
+  request:
+    get: "{vars.thread}/threadmarks"
+  title: { css: "h1.p-title-value" }
+  # The index names no author, but every row carries the name of whoever posted it.
+  authors: { css: ".structItem--threadmark", attr: data-content-author }
+  tags: { css: ".threadmarkListingHeader a.tagItem", all: true }
+  status: { css: ".threadmarkListingHeader-stats dl:has(dt:-soup-contains('Status')) dd" }
+
+toc:
+  request:
+    get: "{vars.thread}/threadmarks"
+    paginate:
+      next: { css: "a.pageNav-jump--next", attr: href }
+  items:
+    css: ".structItem--threadmark .structItem-title a[href*='post-']"
+    fields:
+      title: {}
+      id: { attr: href, pipe: [{ regex: { pattern: "post-(\\d+)" } }] }
+      url: { attr: href }
+
+chapter:
+  request:
+    get: "{origin}/posts/{chapter.id}/show"
+  body:
+    # The signature under a post is a `.bbWrapper` as well.
+    css: ".message-userContent .bbWrapper"
