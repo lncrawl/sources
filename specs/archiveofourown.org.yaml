@@ -1,0 +1,47 @@
+# Archive of Our Own. A novel is a work, and its chapter index is a page of its own.
+spec: 1
+base_url: https://archiveofourown.org/
+language: en
+# The archive answers 429 to anything quicker, and keeps answering it for minutes.
+rate_limit: 0.5
+
+vars:
+  work: { on: url, regex: "/works/(\\d+)" }
+
+search:
+  request:
+    get: "{origin}/works/search?work_search%5Bquery%5D={query|urlencode_plus}"
+  css: "li.work.blurb"
+  fields:
+    title: { css: "h4.heading a[href^='/works/']" }
+    url: { css: "h4.heading a[href^='/works/']", attr: href }
+    info: { css: "h4.heading a[rel='author']" }
+
+novel:
+  request:
+    # Without view_adult a work rated above the reader's default answers with a page asking to proceed.
+    get: "{origin}/works/{vars.work}?view_adult=true"
+  title: { css: "#workskin h2.title" }
+  authors: { css: "#workskin h3.byline a[rel='author']", all: true }
+  tags: { css: "dl.work.meta dd.tags a.tag", all: true }
+  synopsis: { css: "#workskin > .preface .summary blockquote" }
+
+toc:
+  request:
+    get: "{origin}/works/{vars.work}/navigate?view_adult=true"
+  items:
+    css: "ol.chapter.index li a[href*='/chapters/']"
+    fields:
+      title: { pipe: [text, trim, { replace: { pattern: "^\\d+\\.\\s+", with: "" } }] }
+      url: { attr: href }
+
+chapter:
+  request:
+    get: "{chapter.url}?view_adult=true"
+  body:
+    css: "#chapters div.userstuff"
+    pipe:
+      # A heading for screen readers, "Chapter Text", that the site's stylesheet hides.
+      - strip_css: ["h3.landmark"]
+      - unwrap: [span]
+      - paragraphs

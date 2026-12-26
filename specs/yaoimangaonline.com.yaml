@@ -1,0 +1,49 @@
+spec: 1
+base_url: https://yaoimangaonline.com/
+has_manga: true
+
+vars:
+  # A series is one post split into pages, and any of its pages may be the address given.
+  post: { on: url, regex: "^(https?://[^/]+/[^/?#]+)" }
+
+novel:
+  request:
+    get: "{vars.post}/"
+  title: { css: "h1.entry-title" }
+  authors: { css: ".herald-single .meta-category a[href*='/mangaka/']", all: true }
+  tags: { css: ".entry-content .meta-tags a", all: true }
+  # The description in the page's metadata is the site's own advertising line.
+  synopsis:
+    css: ".entry-content"
+    pipe:
+      - strip_css: ["div", "nav", "h2", "p:has(img)", "p:has(a[href*='wp-login'])"]
+      - unwrap: [a]
+      - paragraphs
+  status: { css: ".herald-single .meta-category" }
+
+toc:
+  request:
+    page: novel
+  items:
+    # A series lists its pages, and the one being read is in that list without a link. A comic that
+    # is the whole post has no list, and its heading stands for its one chapter.
+    css: ".mpp-toc li, body:not(:has(.mpp-toc)) h1.entry-title"
+    fields:
+      title: {}
+      url: { css: a, attr: href, fallback: [{ const: "{vars.post}/" }] }
+
+chapter:
+  body:
+    css: ".entry-content"
+    pipe:
+      - strip_css:
+          - ".code-block"
+          - ".herald-link-pages"
+          - ".mpp-toc-container"
+          - ".mpp-post-navigation"
+          - ".meta-tags"
+          - "h2"
+          - "p:has(a[href*='wp-login'])"
+      - unwrap: [a]
+      - keep_attrs: [src, alt]
+      - paragraphs

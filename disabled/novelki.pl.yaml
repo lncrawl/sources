@@ -1,0 +1,5 @@
+spec: 1
+base_url: https://novelki.pl/
+disabled: "The site shows its novels and chapters only to logged-in accounts. Without one it gives a welcome page, and its API answers 'Unauthenticated'. Checked 2026-12-26."
+
+novel: {}

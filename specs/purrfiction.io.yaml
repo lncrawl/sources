@@ -1,0 +1,57 @@
+# PurrFiction, which was neovel.io. The pages are built by a script, so everything is read from the
+# API that script calls. The chapter text arrives encrypted, and hooks/sites/purrfiction.io.py
+# undoes it and runs the search, whose endpoint wants the words base64-encoded.
+spec: 1
+base_url: https://purrfiction.io/
+language: en
+
+hooks:
+  search.items: hooks/sites/purrfiction.io.py
+  chapter.body: hooks/sites/purrfiction.io.py
+
+vars:
+  id: { on: url, regex: "/book/([0-9]+)" }
+  # A book is listed once for each language it is written in: EN, FR or ES.
+  lang: { on: url, regex: "/book/[0-9]+/([A-Za-z]+)", default: EN }
+
+search:
+  request:
+    # The site ignores the query here. The hook reads it back and asks the real endpoint.
+    get: "{origin}/V1/genres?q={query|urlencode}"
+  json: none
+  fields:
+    title: { json: name }
+    url: { json: url }
+
+novel:
+  request:
+    get: "{origin}/V1/page/book?bookId={vars.id}&language={vars.lang}"
+  title: { json: bookDto.name }
+  cover: { const: "{origin}/V2/book/image?bookId={vars.id}&imageExtension=0" }
+  authors: { json: bookDto.authors }
+  language: { const: "{vars.lang}", pipe: [lower] }
+  synopsis:
+    json: bookDto.bookDescription
+    pipe: [{ split: "\n" }, lines_to_html]
+
+toc:
+  request:
+    get: "{origin}/V5/chapters?bookId={vars.id}&language={vars.lang}"
+  items:
+    json: "$"
+    # A chapter the site sells is left out.
+    require: [free]
+    fields:
+      title: { json: chapterName }
+      volume: { json: chapterVolume, pipe: [{ regex: { pattern: "^[0-9]+" } }] }
+      chapter_id: { json: chapterId }
+      free: { json: free, pipe: [{ reject: "(?i)false" }] }
+      url: "{origin}/read/{vars.id}/{vars.lang}/{item.chapter_id}"
+
+chapter:
+  request:
+    get: "{origin}/V4/chapter/content?bookId={vars.id}&chapterId={chapter.chapter_id}"
+  body:
+    # Ciphertext. The hook turns it into the chapter.
+    json: chapterContent
+    pipe: [trim]

@@ -1,0 +1,5 @@
+spec: 1
+base_url: https://honoku.com/
+disabled: "The site's server does not answer: Cloudflare, which stands in front of it, reports error 522 on every page. Checked from two networks on 2026-12-26."
+
+novel: {}

@@ -1,0 +1,5 @@
+spec: 1
+base_url: https://tomatomtl.com/
+disabled: "The site shows chapter text only to logged-in accounts. A chapter page answers 'Login Required', and says the login is there because the site was scraped. Checked 2026-12-26."
+
+novel: {}

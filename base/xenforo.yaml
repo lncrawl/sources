@@ -11,17 +11,24 @@ vars:
 novel:
   request:
     get: "{vars.thread}/threadmarks"
-  title: { css: "h1.p-title-value" }
+  # A thread's prefix label, such as `Novel`, is printed inside the heading.
+  title: { css: "h1.p-title-value", pipe: [{ strip_css: [".label", ".label-append"] }, text, trim, collapse_spaces] }
   # The index names no author, but every row carries the name of whoever posted it.
   authors: { css: ".structItem--threadmark", attr: data-content-author }
-  tags: { css: ".threadmarkListingHeader a.tagItem", all: true }
+  tags:
+    css: ".threadmarkListingHeader a.tagItem"
+    all: true
+    # Some forums put a tag's category in front of it as an icon, and the icon's title is text.
+    pipe: [{ strip_css: [svg] }, text, trim, collapse_spaces, drop_empty, unique]
   status: { css: ".threadmarkListingHeader-stats dl:has(dt:-soup-contains('Status')) dd" }
 
 toc:
   request:
     get: "{vars.thread}/threadmarks"
     paginate:
-      next: { css: "a.pageNav-jump--next", attr: href }
+      # The pager always ends on the last page, however many it leaves out in between.
+      last: { css: ".pageNav-main .pageNav-page:last-child a" }
+      url: "{vars.thread}/threadmarks?per_page=25&page={page}"
   items:
     css: ".structItem--threadmark .structItem-title a[href*='post-']"
     fields:
@@ -35,3 +42,9 @@ chapter:
   body:
     # The signature under a post is a `.bbWrapper` as well.
     css: ".message-userContent .bbWrapper"
+    pipe:
+      # A long quote ends in a `Click to expand` link, and a spoiler opens with a button that names it.
+      # The name stays as a line of text.
+      - strip_css: [".bbCodeBlock-expandLink", ".bbCodeBlock-shrinkLink"]
+      - unwrap: [a, abbr, acronym, label, span, time, button]
+      - paragraphs

@@ -1,0 +1,37 @@
+spec: 1
+base_url: https://sakuranovel.id/
+language: id
+
+hooks:
+  chapter.body: hooks/sites/sakuranovel.id.py
+
+search:
+  request: { get: "{origin}/?s={query|urlencode_plus}" }
+  css: ".flexbox2-item a[href*='/series/']"
+  fields:
+    title: { attr: title }
+    url: { attr: href }
+    info: { css: .studio }
+
+novel:
+  title: { css: ".series-titlex h2" }
+  cover: { css: ".series-thumb img", attr: [data-src, src] }
+  authors: { css: '.series-infolist li:has(b:-soup-contains("Author")) span' }
+  tags: { css: ".series-genres a", all: true }
+  synopsis: { css: ".series-synops" }
+  status: { css: ".series-infoz .status" }
+
+toc:
+  request:
+    page: novel
+  items:
+    # Newest first on the page.
+    reverse: true
+    css: "ul.series-chapterlists li a"
+    fields:
+      title: { css: "span:not(.date)", pipe: [trim, { strip_suffix: " Bahasa Indonesia" }] }
+      url: { attr: href }
+
+chapter:
+  # The reader is served empty, with the text base64-encoded in this attribute. The hook decodes it.
+  body: { css: "#chapter-content", attr: data-content, pipe: [trim] }

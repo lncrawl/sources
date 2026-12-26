@@ -1,0 +1,5 @@
+spec: 1
+base_url: https://novel-keepers.com/
+disabled: "The site lists its chapters, but every chapter page asks for a reCAPTCHA first ('Confirmez que vous n'etes pas un robot pour acceder au chapitre') and carries no text before that. Checked 2026-12-26."
+
+novel: {}

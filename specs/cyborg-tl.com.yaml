@@ -1,0 +1,71 @@
+# Cyborg-TL. Every novel is a category of posts, and the few still being translated also have a
+# series page with the cover, the description and a full chapter list. The rest have only the
+# category archive, ten posts to a page.
+spec: 1
+base_url: https://cyborg-tl.com/
+language: en
+
+vars:
+  # A novel's series page and its category share one slug.
+  slug: { on: url, regex: "/(?:series|category)/([^/?#]+)" }
+
+search:
+  request:
+    # The site's own search finds series pages only, which most novels do not have.
+    get: "{origin}/wp-json/wp/v2/categories?search={query|urlencode}&per_page=20&_fields=name,count,link"
+  json: "$"
+  require: [posts]
+  fields:
+    title: { json: name, pipe: [parse_html, text, trim] }
+    url: { json: link }
+    info: { json: count, pipe: [{ replace: { pattern: "$", with: " chapters" } }] }
+    posts: { json: count, pipe: [{ reject: { pattern: "^0$" } }] }
+
+novel:
+  request:
+    from:
+      # Answers 404 for a novel that has no series page.
+      - get: "{origin}/series/{vars.slug}/"
+      - get: "{origin}/category/{vars.slug}/"
+  title: { css: "h1.entry-title, .releases h1" }
+  cover: { css: ".sertothumb img", attr: [data-src, src] }
+  authors: { css: '.sertoauth .serl:has(.sername:-soup-contains("Author")) .serval', all: true }
+  tags: { css: ".sertogenre a", all: true }
+  synopsis: { css: ".sersys.entry-content" }
+  status: { css: ".sertostat span" }
+  alt_titles: { css: ".sertoinfo .alter" }
+
+toc:
+  request:
+    page: novel
+    paginate:
+      # Only the category archive has a pager, and its last link is the last page.
+      last: { css: ".pagination a.page-numbers", all: true, pipe: [max] }
+      url: "{origin}/category/{vars.slug}/page/{page}/"
+  items:
+    # Both lists are newest first. A series row with a padlock is a chapter the site sells, and
+    # it is left out. Novels without a series page have none of those.
+    css: ".eplister li:not(:has(.swg-lock)), .listupd article"
+    reverse: true
+    fields:
+      # An archive card has the post's name as its heading. A series row is named after the novel
+      # on some chapters and only by the chapter's own heading on others, so there the whole row
+      # is the title, less the date it ends with.
+      title:
+        css: h2
+        fallback:
+          - pipe: [collapse_spaces, { replace: { pattern: '\s+[A-Z][a-z]+ \d{1,2}, \d{4}$', with: "" } }]
+      url: { css: a, attr: href }
+      slug: { css: a, attr: href, pipe: [{ regex: { pattern: "//[^/]+/([^/?#]+)" } }] }
+
+chapter:
+  # The page carries its text with every letter swapped for its mirror in the alphabet, tags
+  # included, and a script turns it back. The site's own API answers the same post in plain markup.
+  request: { get: "{origin}/wp-json/wp/v2/posts?slug={chapter.slug}&_fields=content" }
+  body:
+    json: "0.content.rendered"
+    pipe:
+      - parse_html
+      # The source text's own watermark, left in by the translation.
+      - strip_matching: { pattern: 'TWKAN\.COM' }
+      - paragraphs

@@ -1,0 +1,37 @@
+spec: 1
+base_url: https://readnovelmtl.com/
+language: en
+
+search:
+  request: { get: "{origin}/search-v3?search={query|urlencode}" }
+  css: ".novel-list h2 a"
+  fields:
+    title: {}
+    url: { attr: href }
+
+novel:
+  title: { css: ".card-body h1" }
+  cover: { css: ".card-body img.object-fit-cover", attr: src }
+  authors: { css: ".card-body a[href*='author=']", all: true }
+  tags: { css: ".card-body a.badge[href^='/category/']", all: true }
+  # The description has no class of its own. It is the first plain block after the rule under
+  # the info rows, and the row of buttons before it carries the same spacing class.
+  synopsis: { css: ".card-body > hr ~ div.mb-4:not(.row)" }
+  status: { css: ".card-body i.fa-info-circle + span" }
+
+toc:
+  request:
+    page: novel
+  items:
+    # Every chapter is in the page, folded fifty at a time into an accordion.
+    css: "#chapter-chunk td a"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#content"
+    pipe:
+      - strip_matching: { pattern: '(?i)^\s*continue read(ing)? on readnovelmtl' }
+      - paragraphs

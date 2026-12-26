@@ -1,0 +1,10 @@
+spec: 1
+extends: base/wordpress.yaml
+base_url: https://citrusaurora.com/
+
+chapter:
+  body:
+    pipe:
+      # A shop notice opens every chapter and the translator's card closes it.
+      - strip_css: [".chapter-warning", ".abh_box", ".code-block", "#text-chapter-toolbar"]
+      - clean_body
