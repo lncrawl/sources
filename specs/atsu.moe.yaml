@@ -1,0 +1,53 @@
+# Atsumaru. The pages are built by a script, so everything is read from the API that script calls.
+# Only the novels are read here. A comic's chapters come from another endpoint, as pictures, and
+# several groups post the same chapter of one.
+spec: 1
+base_url: https://atsu.moe/
+language: en
+
+vars:
+  id: { on: url, regex: "/(?:novel|manga)/([^/?#]+)" }
+
+search:
+  request:
+    get: "{origin}/collections/manga/documents/search?q={query|urlencode}&query_by=title,otherNames&filter_by=medium:=Novel&per_page=20"
+  json: hits
+  fields:
+    title: { json: document.title }
+    id: { json: document.id }
+    url: "{origin}/novel/{item.id}"
+
+novel:
+  request:
+    get: "{origin}/api/manga/page?id={vars.id}"
+  title: { json: mangaPage.title }
+  cover:
+    json: mangaPage.poster.image
+    pipe: [{ replace: { pattern: "^", with: "https://cdn.atsu.moe/static/" } }]
+  authors: { json: "mangaPage.authors.*.name" }
+  tags: { json: "mangaPage.genres.*.name" }
+  status: { json: mangaPage.status }
+  alt_titles: { json: "mangaPage.otherNames" }
+  synopsis:
+    json: mangaPage.synopsis
+    pipe: [{ split: "\n" }, lines_to_html]
+
+toc:
+  request:
+    # The page's own list stops at twenty rows.
+    get: "{origin}/api/manga/allChapters?mangaId={vars.id}"
+  items:
+    json: chapters
+    # Newest first.
+    reverse: true
+    fields:
+      title: { json: title }
+      id: { json: id }
+      url: "{origin}/novel/{vars.id}/{item.id}"
+
+chapter:
+  request:
+    get: "{origin}/api/read/novelChapter?mangaId={vars.id}&chapterId={chapter.id}"
+  body:
+    json: readNovelChapter.paragraphs
+    pipe: [lines_to_html]
