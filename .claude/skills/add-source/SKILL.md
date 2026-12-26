@@ -85,6 +85,16 @@ spends its time, and the report says the count was truncated. `--sample 25` read
 you believe it: samples are spread evenly across the list, and a theme's oddities come in runs, so the
 last bug found this way showed up in exactly one of three sampled chapters.
 
+**Iterate on a short novel.** Every change to a selector is another run against the site, and a novel
+of a thousand chapters makes each one fetch a page of half a megabyte. Pick one with a few dozen
+chapters to write the spec and to record, then run the long one once at the end, for the count and for
+pagination.
+
+**Keep the pages between runs.** `sourcelib run try specs/<host>.yaml <url> --pages <file>` saves
+every page it fetches in the file and answers from it on the next run, so rewriting a selector does
+not ask the site again. Put the file outside the repository, and delete it once the site may have
+changed. `sourcelib run replay <host>` replays one recording instead of all of them.
+
 `poe search specs/<host>.yaml "a title the host carries"` runs the search stage. It takes no novel
 URL, and it is the only thing that reaches search at all.
 
