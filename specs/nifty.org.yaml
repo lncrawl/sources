@@ -1,0 +1,26 @@
+# Nifty Archive. A story is a folder and a chapter is a plain text file in it, as the author mailed it.
+spec: 1
+base_url: https://www.nifty.org/
+language: en
+
+novel:
+  # The page is headed with its own path, so the last crumb is the nearest thing to a title.
+  title:
+    css: "ul.breadcrumb li:last-child"
+    pipe: [text, { replace: { pattern: "-", with: " " } }, title_case]
+
+toc:
+  request:
+    page: novel
+  items:
+    # Newest first.
+    css: "table tr td a[href]"
+    reverse: true
+    fields:
+      title: { pipe: [text, { replace: { pattern: "-", with: " " } }, title_case] }
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "body"
+    pipe: [text, { split: "\n\n" }, lines_to_html]
