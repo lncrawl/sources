@@ -1,0 +1,6 @@
+spec: 1
+base_url: https://comix.to/
+disabled: "The site protects its chapters: the full chapter list and the pages of a chapter are given only to requests signed by the site's own scripts. It is also moving to comix.li, which is protected the same way. Checked 2026-12-26."
+has_manga: true
+
+novel: {}
