@@ -1,0 +1,5 @@
+spec: 1
+base_url: https://chikari.moe/
+disabled: "The site's Cloudflare protection blocks the crawler with a 403 error, in a browser as well. Checked from two networks on 2026-12-26."
+
+novel: {}
