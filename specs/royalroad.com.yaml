@@ -1,6 +1,10 @@
 spec: 1
 base_url: https://www.royalroad.com/
 
+hooks:
+  toc.volumes: hooks/sites/royalroad.com.py
+  toc.items: hooks/sites/royalroad.com.py
+
 novel:
   tags: { css: "span.tags a", all: true }
   status: { css: ".fiction-info span.label-default", all: true }
@@ -8,12 +12,6 @@ novel:
 toc:
   request:
     get: "{novel_url}"
-  items:
-    # Each row links the chapter twice, once by title and once by its release date.
-    css: "table#chapters tbody tr td:first-child a[href]"
-    fields:
-      title: {}
-      url: { attr: href }
 
 chapter:
   body:
