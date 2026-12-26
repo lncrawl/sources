@@ -1,0 +1,50 @@
+# Empire Novel
+spec: 1
+base_url: https://www.empirenovel.com/
+language: en
+
+search:
+  request:
+    get: "{origin}/search-live?q={query|urlencode}"
+  json: "$"
+  fields:
+    title: { json: name }
+    slug: { json: slug }
+    url: "{origin}/novel/{item.slug}"
+
+novel:
+  title: { css: h1.show_title }
+  authors: { css: "[itemprop=author] a", all: true }
+  tags: { css: "a.category[itemprop=genre]", all: true }
+  status: { css: '.show_details > div:-soup-contains("Status") > span' }
+  alt_titles: { css: "[itemprop~=alternativeHeadline]", all: true }
+  synopsis:
+    css: "dd[itemprop=description]"
+    pipe:
+      - strip_css: ["#dots", button]
+      - text
+      # The page cuts the text after 150 characters, often inside a word, and puts a space there.
+      - replace: { pattern: "(?s)^(.{150}) ", with: '\1' }
+      - split: "\n"
+      - lines_to_html
+
+toc:
+  request:
+    page: novel
+    paginate:
+      last:
+        css: "ul.pagination a[href]"
+        attr: href
+        all: true
+        pipe: [{ regex: { pattern: 'page=(\d+)' } }, max]
+      url: "{novel_url}?page={page}"
+  items:
+    # Newest first. The list has only the numbers, and the names are in the chapters.
+    css: a.chapter_link
+    reverse: true
+    fields:
+      title: { css: .chapter > div, pipe: [{ strip_css: [.small] }, text, collapse_spaces] }
+      url: { attr: href }
+
+chapter:
+  body: { css: "#read-novel" }
