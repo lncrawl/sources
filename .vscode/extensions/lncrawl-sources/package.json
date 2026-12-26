@@ -1,0 +1,176 @@
+{
+  "name": "lncrawl-sources",
+  "displayName": "Lightnovel Crawler Sources",
+  "description": "Check, run and navigate the source definitions of this repository.",
+  "version": "0.1.0",
+  "publisher": "lncrawl",
+  "private": true,
+  "engines": {
+    "vscode": "^1.89.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "workspaceContains:specs/*.yaml"
+  ],
+  "scripts": {
+    "test": "node test/run.js"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "lncrawlSources.try",
+        "title": "Run on a Novel",
+        "category": "Sources",
+        "icon": "$(play)"
+      },
+      {
+        "command": "lncrawlSources.search",
+        "title": "Run a Search",
+        "category": "Sources",
+        "icon": "$(search)"
+      },
+      {
+        "command": "lncrawlSources.record",
+        "title": "Record a Fixture",
+        "category": "Sources"
+      },
+      {
+        "command": "lncrawlSources.replay",
+        "title": "Replay the Fixture",
+        "category": "Sources"
+      },
+      {
+        "command": "lncrawlSources.resolve",
+        "title": "Show with Bases Merged",
+        "category": "Sources"
+      },
+      {
+        "command": "lncrawlSources.users",
+        "title": "Show Sites That Extend This Base",
+        "category": "Sources"
+      },
+      {
+        "command": "lncrawlSources.newSource",
+        "title": "New Source from a Novel Link",
+        "category": "Sources"
+      },
+      {
+        "command": "lncrawlSources.newBase",
+        "title": "New Base",
+        "category": "Sources"
+      },
+      {
+        "command": "lncrawlSources.explain",
+        "title": "Explain a Page",
+        "category": "Sources"
+      },
+      {
+        "command": "lncrawlSources.checkAll",
+        "title": "Check Every Definition",
+        "category": "Sources"
+      },
+      {
+        "command": "lncrawlSources.restart",
+        "title": "Restart the Checker",
+        "category": "Sources"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "lncrawlSources.try",
+          "when": "resourceLangId == yaml && resourcePath =~ /[\\\\/](specs|disabled|base)[\\\\/][^\\\\/]+\\.yaml$/",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Lightnovel Crawler Sources",
+      "properties": {
+        "lncrawlSources.python": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "The Python that has sourcelib installed. Empty uses the .venv of the repository."
+        },
+        "lncrawlSources.runner": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "uv",
+            "run",
+            "sourcelib"
+          ],
+          "scope": "machine-overridable",
+          "description": "The command that starts sourcelib for a run, before its own arguments."
+        },
+        "lncrawlSources.checkWhileTyping": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check a definition while it is edited, not only when it is saved."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[yaml]": {
+        "editor.semanticHighlighting.enabled": true,
+        "editor.quickSuggestions": {
+          "other": true,
+          "comments": false,
+          "strings": true
+        }
+      }
+    },
+    "semanticTokenTypes": [
+      { "id": "stageKey", "description": "A top-level key of a definition" },
+      { "id": "extractorKey", "description": "A key that says how a value is read" },
+      { "id": "requestKey", "description": "A key that says how a page is fetched" },
+      { "id": "step", "superType": "function", "description": "A step of a pipe" },
+      { "id": "placeholder", "superType": "variable", "description": "A name inside braces" },
+      { "id": "placeholderMark", "description": "The braces and bars of a placeholder" },
+      { "id": "filter", "superType": "function", "description": "A filter of a placeholder" },
+      { "id": "escape", "description": "An escaped character" },
+      { "id": "cssTag", "description": "A tag in a selector" },
+      { "id": "cssClass", "description": "A class in a selector" },
+      { "id": "cssId", "description": "An id in a selector" },
+      { "id": "cssPseudo", "description": "A pseudo-class in a selector" },
+      { "id": "cssAttribute", "description": "An attribute test in a selector" },
+      { "id": "cssOperator", "description": "A combinator in a selector" },
+      { "id": "regex", "superType": "regexp", "description": "A regular expression" },
+      { "id": "regexEscape", "description": "An escape in a regular expression" },
+      { "id": "regexClass", "description": "A character class in a regular expression" },
+      { "id": "regexOperator", "description": "A group, quantifier or anchor" }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "yaml",
+        "scopes": {
+          "stageKey": ["keyword.control.lncrawl"],
+          "extractorKey": ["support.type.property-name.lncrawl", "support.type"],
+          "requestKey": ["support.class.lncrawl", "support.class"],
+          "step": ["support.function.lncrawl", "support.function"],
+          "placeholder": ["variable.other.lncrawl", "variable"],
+          "placeholderMark": ["punctuation.definition.template-expression.begin", "keyword.operator"],
+          "filter": ["support.function.lncrawl", "support.function"],
+          "escape": ["constant.character.escape"],
+          "cssTag": ["entity.name.tag.css", "entity.name.tag"],
+          "cssClass": ["entity.other.attribute-name.class.css", "entity.other.attribute-name"],
+          "cssId": ["entity.other.attribute-name.id.css", "entity.other.attribute-name"],
+          "cssPseudo": ["entity.other.attribute-name.pseudo-class.css", "entity.other.attribute-name"],
+          "cssAttribute": ["variable.other.property.css", "variable"],
+          "cssOperator": ["keyword.operator.combinator.css", "keyword.operator"],
+          "regex": ["string.regexp"],
+          "regexEscape": ["constant.character.escape.regexp", "constant.character.escape"],
+          "regexClass": ["constant.other.character-class.set.regexp", "constant.other.character-class.regexp"],
+          "regexOperator": ["keyword.operator.quantifier.regexp", "keyword.operator"]
+        }
+      }
+    ]
+  }
+}
