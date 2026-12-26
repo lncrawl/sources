@@ -1,0 +1,9 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://dumahstranslations.wordpress.com/
+language: en
+
+toc:
+  items:
+    # Every chapter is a dated post; the page also links to the raws.
+    css: ".entry-content a[href*='dumahstranslations.wordpress.com/20']:not([href*='?share='])"
