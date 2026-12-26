@@ -1,0 +1,22 @@
+spec: 1
+extends: base/wp-blog.yaml
+base_url: https://betterdaystranslations.wordpress.com/
+language: en
+
+novel:
+  # The page's own description runs on into the Discord and tip jar links. The synopsis is the one
+  # block between its heading and the list.
+  synopsis: { css: "#novel-synopsis + .wp-block-columns .wp-block-column:first-child > p:first-child" }
+
+toc:
+  items:
+    # Every chapter is a dated post; the page also links to Discord and a tip jar.
+    css: ".entry-content a[href*='betterdaystranslations.wordpress.com/20']:not([href*='?share='])"
+
+chapter:
+  body:
+    pipe:
+      # The sign-off under every chapter: a row of kaomoji, then the Discord and tip jar links.
+      - strip_css: ["p:has(> a[href*='discord.gg/'])", "p:has(> a[href*='buymeacoffee.com/'])"]
+      - strip_matching: { pattern: '^\s*☆.*☆\s*$', tags: [p] }
+      - clean_body
