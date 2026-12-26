@@ -1,0 +1,52 @@
+# Dreame. The pages are a Next.js app over an API that answers without an account, so every stage
+# reads the API. Most of a book is sold by the chapter, and only the free ones are listed.
+spec: 1
+base_url: https://www.dreame.com/
+
+hooks:
+  chapter.body: hooks/sites/dreame.com.py
+
+vars:
+  # A story is /story/<number>-<name>, with the language before it on the translated sites.
+  book: { on: url, regex: "/story/(\\d+)" }
+
+search:
+  request:
+    get: "https://wap-api.dreame.com/search/getsearch?kw={query|urlencode}&pn=1"
+  json: "data.novelList"
+  fields:
+    id: { json: id }
+    title: { json: name }
+    # The row's own link is an older address under another number.
+    url: { const: "{origin}/story/{item.id}" }
+    info: { json: authorName }
+
+novel:
+  request:
+    # One answer carries the book and its whole chapter list.
+    get: "https://wap-api.dreame.com/novel/getcatelog?nid={vars.book}"
+  title: { json: "data.book.name" }
+  authors: { json: "data.book.author_name" }
+  cover: { json: "data.book.cover_url" }
+  synopsis: { json: "data.book.descr" }
+  tags: { json: "data.book.tag.*.name" }
+
+toc:
+  request:
+    page: novel
+  items:
+    json: "data.pager.chap_list"
+    # A chapter that has to be bought answers with its first few lines only.
+    require: [free]
+    fields:
+      free: { json: is_free, pipe: [{ reject: { pattern: "^0$" } }] }
+      chapter_id: { json: id }
+      title: { json: title }
+      url: { const: "{origin}/story/{vars.book}/{item.chapter_id}" }
+
+chapter:
+  request:
+    # `filter=1` is what the reader sends, and it turns the markup into plain lines.
+    get: "https://wap-api.dreame.com/novel/getChapter?cid={chapter.chapter_id}&bid={vars.book}&filter=1"
+  # Base64 of the text. The hook decodes it, so no step may touch it first.
+  body: { json: "data.content", pipe: [trim] }

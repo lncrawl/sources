@@ -1,0 +1,62 @@
+# Read From Net. A book is one text cut into numbered pages, and each page is read as a chapter.
+#
+# Every address first answers a small page whose script waits a second, sets a cookie and loads the
+# address again, so a plain request never sees a book. A browser does, and `wait_for` names the
+# footer because it holds through that reload and through the rest of the page arriving: the
+# reader's own container is in the markup before the text is.
+spec: 1
+base_url: https://readfrom.net/
+language: en
+
+hooks:
+  toc.items: hooks/sites/readfrom.net.py
+  novel.synopsis: hooks/sites/readfrom.net.py
+
+vars:
+  author: { on: url, regex: "//[^/]+/([^/?#]+)/" }
+  # Any page of a book is taken for the book: `/page,7,1460-the_marriage_trap.html`.
+  book: { on: url, regex: '/(?:page,\d+,)?(\d+-[^/?#]+)\.html' }
+
+search:
+  request:
+    get: "{origin}/build_in_search/?q={query|urlencode_plus}"
+    render: true
+    wait_for: footer
+  css: 'div[id="search result"]'
+  fields:
+    title: { css: "h2.title a" }
+    url: { css: "h2.title a", attr: href }
+    info: { css: "h5.title a[href$='/']:not([title^='Genre'])" }
+
+novel:
+  request:
+    get: "{origin}/{vars.author}/{vars.book}.html"
+    render: true
+    wait_for: footer
+  # "The Marriage Trap, page 1"
+  title:
+    css: ".fullstory h2.title"
+    pipe: [text, collapse_spaces, { replace: { pattern: ',\s*page \d+$' } }]
+  cover: { css: ".fullstory a.highslide", attr: href }
+  authors: { css: "#dle-speedbar li:last-child a", attr: title, all: true }
+
+toc:
+  request: { page: novel }
+
+chapter:
+  request:
+    render: true
+    wait_for: footer
+  body:
+    css: "#textToRead"
+    pipe:
+      # The pager sits inside the text's container, and the first page opens with the cover.
+      - strip_css: [".splitnewsnavigation", ".splitnewsnavigation2", "a.highslide", ".sharethis-inline-share-buttons"]
+      # The site's farewell under the last page.
+      - strip_matching:
+          pattern: '^\s*(Thank you for reading books on ReadFrom\.Net|Share this book with friends)\s*$'
+          tags: [center]
+      - unwrap: [span, a]
+      - paragraphs
+      # Every page opens with its own number, "Page 7".
+      - replace: { pattern: '^\s*<p>\s*Page \d+\s*</p>' }

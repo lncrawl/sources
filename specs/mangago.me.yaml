@@ -1,0 +1,55 @@
+# Mangago, a comic site. The reader page names a chapter's pictures in an encrypted script
+# variable, and hooks/sites/mangago.me.py decrypts it. A chapter with a page served as shuffled
+# tiles is refused there, since nothing here can put the tiles back.
+spec: 1
+base_url: https://www.mangago.me/
+has_manga: true
+language: en
+
+hooks:
+  chapter.body: hooks/sites/mangago.me.py
+
+vars:
+  # A reader page's address starts with its series' address, so either may be given.
+  slug: { on: url, regex: "/read-manga/([^/?#]+)" }
+
+search:
+  request:
+    get: "{origin}/r/l_search/?name={query|urlencode}"
+  css: "#search_list > li"
+  fields:
+    title: { css: "h2 a" }
+    url: { css: "h2 a", attr: href }
+    info: { css: ".row-3" }
+
+novel:
+  request:
+    get: "{origin}/read-manga/{vars.slug}/"
+  title: { css: ".w-title h1" }
+  cover: { css: "#information .cover img", attr: src }
+  authors: { css: ".manga_right a[href*='/l_search/']", all: true }
+  tags: { css: ".manga_right a[href*='/genre/']", all: true }
+  status: { css: ".manga_right tr:first-child span:first-of-type" }
+  # The first of several blocks with this class. The later ones list other comics.
+  synopsis:
+    css: "#information .manga_summary"
+    # A comic with no summary says "not found..." here. That is kept: dropping it would let the
+    # advertising line in the page's metadata stand in.
+    pipe: [text, trim, { split: "\n" }, lines_to_html]
+
+toc:
+  request:
+    page: novel
+  items:
+    # Every chapter is in the page, newest first. The page only hides the tail of a long list.
+    css: "#chapter_table a.chico"
+    reverse: true
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    # Ciphertext, naming every page of the chapter. The hook turns it into the pictures.
+    regex: "imgsrcs\\s*=\\s*'([^']+)'"
+    pipe: [trim]

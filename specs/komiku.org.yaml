@@ -1,0 +1,44 @@
+spec: 1
+base_url: https://komiku.org/
+language: id
+has_manga: true
+
+search:
+  request:
+    # The results page is an empty frame that asks this host for its rows.
+    get: "https://api.komiku.org/?post_type=manga&s={query|plus}"
+  css: "div.bge"
+  fields:
+    title: { css: ".kan h3" }
+    # The rows link to the series by path, and the path belongs to the site rather than to the
+    # host that answered.
+    path: { css: ".kan > a[href*='/manga/']", attr: href, pipe: [{ regex: { pattern: "(/manga/[^?#]+)" } }] }
+    url: { const: "{origin}{item.path}" }
+
+novel:
+  title: { css: "#Judul h1 span[itemprop='name']" }
+  cover: { css: "#Informasi .ims img", attr: src }
+  authors:
+    css: "#Informasi .inftable tr:has(td:-soup-contains('Author')) td:last-child"
+    pipe: [trim, { reject: { pattern: "^-?$" } }]
+  synopsis: { css: "#Informasi p.desc" }
+  tags: { css: "#Informasi ul.genre li a", all: true }
+
+toc:
+  request:
+    page: novel
+  items:
+    css: "#daftarChapter tr[itemprop='itemListElement']"
+    reverse: true
+    fields:
+      title: { css: "td.judulseries a" }
+      url: { css: "td.judulseries a", attr: href }
+
+chapter:
+  body:
+    css: "#Baca_Komik"
+    pipe:
+      # The reader opens with the site's own banner, which is the one picture with no lazy address.
+      - strip_css: ["h2", ".srv-pilih", "img:not([data-src])", ".iklan", "div", "span"]
+      - unlazy_images
+      - keep_attrs: [src, alt]

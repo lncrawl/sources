@@ -1,0 +1,5 @@
+spec: 1
+base_url: https://www.ebooks.am/
+disabled: "The site opens its books only to signed-in accounts, the free ones included. Checked 2026-12-26."
+
+novel: {}

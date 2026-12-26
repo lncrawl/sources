@@ -1,0 +1,63 @@
+# Hentai Foundry, its stories section. A story is a novel, and its page lists the chapters.
+#
+# The site sits behind a proof-of-work page that a script answers by itself, so a plain request
+# gets a 401 and a browser gets the site. `wait_for` names the footer, which that page does not
+# have and which arrives after everything a stage reads.
+#
+# A first visit is then answered with a page asking the reader to confirm their age. Its button is
+# a link to the same address with `enterAgree=1`, so every request here carries it.
+spec: 1
+base_url: https://www.hentai-foundry.com/
+language: en
+
+vars:
+  # A chapter's address begins with its story's, so either one names the story.
+  story: { on: url, regex: '(/stories/user/[^/?#]+/\d+/[^/?#.]+)' }
+
+search:
+  request:
+    get: "{origin}/search/stories?query={query|urlencode_plus}&search_in=all&enterAgree=1"
+    render: true
+    wait_for: "#footer"
+  css: ".storyRow"
+  fields:
+    title: { css: ".titlebar > a" }
+    url: { css: ".titlebar > a", attr: href }
+    info: { css: ".storyInfo .col1 a" }
+
+novel:
+  request:
+    get: "{origin}{vars.story}?enterAgree=1"
+    render: true
+    wait_for: "#footer"
+  title: { css: ".storyRow .titlebar > a" }
+  authors: { css: ".storyRow .storyInfo .col1 a", all: true }
+  tags: { css: ".storyRow .categoryBreadcrumbs a", all: true }
+  # "Submitted", "Updated" and "Status" share one column, and the status is the last of them.
+  # The site's two words are "Complete" and "Incomplete".
+  status:
+    css: ".storyRow .storyInfo .col2 span.indent:last-child"
+    pipe: [text, trim, { replace: { pattern: "(?i)^incomplete$", with: ongoing } }]
+  synopsis:
+    css: ".storyRow .storyDescript"
+    pipe:
+      # The cell also holds the link to read the story, its category and its ratings.
+      - strip_css: [".storyRead", ".storyCategoryRating", ".storyVote"]
+      - unwrap: [a, span]
+      - paragraphs
+
+toc:
+  request: { page: novel }
+  items:
+    # The comments are a box of the same kind, and a comment may link to a chapter.
+    css: "main section.box:not(#comments_box) .boxbody p > a[href*='/stories/user/']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  request:
+    get: "{chapter.url}?enterAgree=1"
+    render: true
+    wait_for: "#footer"
+  body: { css: "#viewChapter .boxbody" }
