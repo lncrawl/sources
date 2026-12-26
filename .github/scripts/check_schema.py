@@ -65,13 +65,6 @@ def main() -> int:
     jsonschema.Draft202012Validator.check_schema(schema)
     validator = jsonschema.Draft202012Validator(schema)
 
-    # The interpreter version that regenerates this file. Its absence would leave CI
-    # installing whatever is latest, so an interpreter release could fail a source pull
-    # request that touched neither the schema nor the interpreter.
-    if not schema.get("x-generator"):
-        print(f"error: {SCHEMA.name} declares no x-generator", file=sys.stderr)
-        return 1
-
     files = documents()
     failed = 0
     for path in files:

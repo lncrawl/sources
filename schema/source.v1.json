@@ -728,12 +728,7 @@
           ],
           "default": null,
           "description": "Reuse a document already fetched in this operation, by stage name or declared request name.",
-          "examples": [
-            "search",
-            "novel",
-            "toc",
-            "chapter"
-          ],
+          "examples": ["search", "novel", "toc", "chapter"],
           "title": "Page"
         },
         "paginate": {
@@ -1065,15 +1060,11 @@
               "description": "Removes a heading among the first `within` children whose text matches, such as a repeated chapter title."
             },
             "join": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Joins the entries."
             },
             "keep_attrs": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Removes every other attribute, from the node and everything in it."
             },
             "lines_to_html": {
@@ -1090,9 +1081,7 @@
               "description": "Wraps each entry that is not empty in `tag`, or in an empty `tag` with the entry as its `attr`."
             },
             "normalize_unicode": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Normalises to `NFC`, `NFD`, `NFKC` or `NFKD`. The default is `NFKC`."
             },
             "paragraphs": {
@@ -1109,9 +1098,7 @@
               "description": "Rebuilds the content as paragraphs. What most chapters need."
             },
             "parse_html": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Parses text as markup."
             },
             "regex": {
@@ -1128,9 +1115,7 @@
               "description": "Keeps the first group of the match, or the whole match without one. Empty where nothing matches."
             },
             "reject": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Empty where the pattern matches, and otherwise unchanged."
             },
             "replace": {
@@ -1147,15 +1132,11 @@
               "description": "Replaces every match of the pattern. `with` may name groups as `\\1`."
             },
             "split": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Splits at every separator and keeps empty entries."
             },
             "strip_css": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Removes what these selectors match, and its content."
             },
             "strip_matching": {
@@ -1172,27 +1153,19 @@
               "description": "Removes elements whose text matches the pattern. Considers `tags`, or without it only elements that contain no others."
             },
             "strip_prefix": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Removes this text from the start, if it is there."
             },
             "strip_suffix": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Removes this text from the end, if it is there."
             },
             "strip_tags": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Removes these elements and their content."
             },
             "unwrap": {
-              "anyOf": [
-                {}
-              ],
+              "anyOf": [{}],
               "description": "Removes these elements and keeps their content."
             }
           },
@@ -1390,11 +1363,7 @@
             {
               "anyOf": [
                 {
-                  "enum": [
-                    "url",
-                    "novel",
-                    "chapter"
-                  ],
+                  "enum": ["url", "novel", "chapter"],
                   "type": "string"
                 },
                 {
@@ -1730,10 +1699,7 @@
       ],
       "default": null,
       "description": "The markup parser. Defaults to lxml; set html.parser for a page lxml restructures.",
-      "examples": [
-        "lxml",
-        "html.parser"
-      ],
+      "examples": ["lxml", "html.parser"],
       "title": "Parser"
     },
     "pipes": {
@@ -1814,53 +1780,19 @@
       "title": "Vars"
     }
   },
-  "required": [
-    "spec"
-  ],
+  "required": ["spec"],
   "title": "Source definition",
   "type": "object",
-  "x-generator": "lncrawl-sourcelib==0.5.6",
   "x-templates": {
-    "fields": [
-      "item"
-    ],
-    "filters": [
-      "plus",
-      "urlencode",
-      "urlencode_plus",
-      "lower",
-      "slug"
-    ],
-    "paginate": [
-      "page",
-      "request_url"
-    ],
+    "fields": ["item"],
+    "filters": ["plus", "urlencode", "urlencode_plus", "lower", "slug"],
+    "paginate": ["page", "request_url"],
     "stages": {
-      "chapter": [
-        "chapter",
-        "novel_url",
-        "origin",
-        "vars"
-      ],
-      "novel": [
-        "novel_url",
-        "origin",
-        "vars"
-      ],
-      "search": [
-        "origin",
-        "query",
-        "vars"
-      ],
-      "toc": [
-        "novel_url",
-        "origin",
-        "vars"
-      ],
-      "var": [
-        "origin",
-        "vars"
-      ]
+      "chapter": ["chapter", "novel_url", "origin", "vars"],
+      "novel": ["novel_url", "origin", "vars"],
+      "search": ["origin", "query", "vars"],
+      "toc": ["novel_url", "origin", "vars"],
+      "var": ["origin", "vars"]
     }
   }
 }

@@ -36,13 +36,17 @@ fixtures = { cmd = "sourcelib run replay --strict", help = "Replay recorded page
 bodies = { cmd = "python .github/scripts/check_bodies.py", help = "Look for menus, forms and links in the recorded chapters" }
 schema = { cmd = "python .github/scripts/check_schema.py", help = "Check every document against the committed schema" }
 layout = { cmd = "python .github/scripts/check_layout.py", help = "Check the filename, folder and reference invariants" }
-pin = { cmd = "python .github/scripts/check_pin.py", help = "Check the installed interpreter is the one the schema pins" }
+schema-current = { cmd = "python .github/scripts/check_schema_current.py", help = "Check the committed schema is what the interpreter generates" }
+# The interpreter of the oldest app that still has to work: 4.15.0 has 0.5.6. Raise it only to drop
+# that app, never to make a spec pass. `--isolated` keeps it out of this environment.
+compat = { cmd = "uv run --isolated --no-project --with lncrawl-sourcelib==0.5.6 python .github/scripts/check_compat.py", help = "Check the oldest supported app can read every served spec" }
 all = { sequence = [
     "lint",
-    "pin",
     "layout",
     "schema",
+    "schema-current",
     "check",
+    "compat",
     "fixtures",
     "bodies",
 ], help = "Every gate a pull request has to pass" }

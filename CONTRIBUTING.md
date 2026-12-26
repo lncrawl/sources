@@ -22,9 +22,11 @@ cannot reproduce before pushing:
 uv run poe all
 ```
 
-The interpreter version matters and `poe pin` reports it. `schema/source.v1.json` names the
-version in its `x-generator` field and CI installs that one, so a fix you rely on has to be
-released and the pin moved. Otherwise the same spec passes for you and fails here.
+`uv.lock` says which version of the interpreter runs those checks, for you and for CI. A fix you rely
+on has to be released and `uv.lock` upgraded, or the same spec passes for you and fails here.
+
+Installed apps have an older interpreter, and lose a site whose definition uses a key it does not know.
+`poe compat` checks for that.
 
 **If you are also working on the interpreter**, point this repository at your checkout of it so
 an edit there takes effect here without reinstalling:

@@ -49,20 +49,24 @@ you touch one in a base — the same family can disagree, and freewebnovel's doe
 
 `poe all` is what CI runs, so there is no gate here that cannot be reproduced before pushing.
 
-## The interpreter version is pinned, and the pin is in the schema
+## Two interpreters read every spec
 
-`x-generator` inside [schema/source.v1.json](schema/source.v1.json) names the interpreter version CI
-installs. That is deliberate: an unpinned install would let an interpreter release fail a pull request
-that touched neither the spec nor the interpreter. `uv run poe pin` reports a local mismatch.
+**The one in `uv.lock`** runs the gates, here and in CI, so an interpreter release cannot fail a pull
+request that touched neither. `uv lock --upgrade-package lncrawl-sourcelib` moves to a newer one.
+
+**The one in the oldest supported app** reads what is published. It refuses a whole spec over one key or
+step it does not know, and the site disappears from that app at its next sync. In a base, that is every
+site extending it. `uv run poe compat` loads every served spec with that version, which is written in the
+`compat` task. Raise it only when that app no longer has to work, never to make a spec pass. It cannot see
+a spec that loads there but relies on a later bug fix.
 
 A fix you need from the interpreter is still testable before it ships: `poe link ../sourcelib` puts a
 sibling checkout in the environment. **Then run the CLI as `.venv/bin/sourcelib`, not through `uv run`
-or `poe`**, both of which sync first and reinstall the pinned version over the link without saying so —
+or `poe`**, both of which sync first and reinstall the locked version over the link without saying so —
 the flag you just added comes back as `unrecognized arguments`.
 
-What cannot be short-circuited is the pin itself. Only a release lets CI and everyone else have the
-fix, so the sequence stays: release it there, then bump the pin here and re-record any affected
-fixture. A recording made under a different interpreter will not replay, and nothing can make one
+Only a release lets CI and everyone else have the fix, so the sequence stays: release it there, then
+upgrade `uv.lock` here and re-record any affected fixture. A recording made under a different interpreter will not replay, and nothing can make one
 fixture satisfy both.
 
 ## What reaches users, and when

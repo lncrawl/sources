@@ -51,13 +51,13 @@ set) to delete the inherited one. `uv run poe resolve` shows what actually merge
 metadata had nothing either. Check the page is what you think: a parked domain and a Cloudflare
 challenge both answer `200` with a plausible-looking document.
 
-**`is out of date; run sourcelib spec schema -o …`**: the committed schema does not match the model of
-the installed interpreter. Usually the interpreter is a different version than the schema pins; run
-`uv run poe pin`.
+**`schema/source.v1.json is out of date`**: the committed schema does not say what the installed
+interpreter generates. Usually `uv.lock` was upgraded without generating the schema again. The message
+has the command.
 
-**`lncrawl-sourcelib X is installed but the schema pins Y`**: your interpreter is not the one CI
-uses, so a spec can pass here and fail on the pull request, or the reverse. The message names both
-ways to fix it.
+**`lncrawl-sourcelib X refuses N of M served specs`**: `poe compat` found something that the oldest
+supported app does not know, usually a key or step added to the format since. Those sites would disappear
+from that app. Leave the new key out until the app no longer has to be supported.
 
 ## The site fights back
 
