@@ -36,7 +36,13 @@ toc:
     css: "ul.chapter-list li a"
     fields:
       title: { css: ".chapter-title" }
-      url: { attr: href }
+      # Sites on this theme sometimes link a chapter to a mirror such as novelphoenix.com, so only the
+      # last part of the address is kept. Declared before `url`, which is built from it.
+      part:
+        attr: href
+        pipe: [{ regex: { pattern: "([^/\\\\?#]+)/?$" } }]
+      url: { const: "{novel_url}/{item.part}" }
+    require: [part]
 
 chapter:
   body:
