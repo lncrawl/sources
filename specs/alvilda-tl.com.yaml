@@ -1,0 +1,26 @@
+# Alvilda's Translations. A hand-made site: one page per novel, and one script that serves its chapters.
+spec: 1
+base_url: https://alvilda-tl.com/
+language: en
+
+novel:
+  title: { css: "h2" }
+  cover: { css: "img[src*='novel_covers']", attr: src }
+
+toc:
+  request:
+    page: novel
+  items:
+    css: "#toc a[href*='chapter.php']"
+    fields:
+      title: {}
+      url: { attr: href }
+
+chapter:
+  body:
+    css: "#div_text"
+    pipe:
+      # Later chapters carry stray letters inside the words, in spans a browser draws at no size.
+      - strip_css: ["span[style*='font-size:0%']"]
+      - unwrap: [a, abbr, acronym, label, span, time]
+      - paragraphs
