@@ -4,6 +4,7 @@ base_url: https://localizermeerkat.github.io/
 
 novel:
   title: { css: "h1.entry-title" }
+  cover: { css: ".entry-content figure img", attr: [data-src, src] }
 
 toc:
   items:

@@ -5,6 +5,7 @@ base_url: https://americanfaux.com/
 novel:
   # The page carries no OpenGraph, and the document title ends in the site's name.
   title: { css: "h1.entry-title" }
+  cover: { css: "article .post-thumbnail img", attr: [data-src, src] }
   synopsis: { const: "" }
 
 toc:

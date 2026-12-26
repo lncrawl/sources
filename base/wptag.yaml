@@ -20,6 +20,10 @@ vars:
     on: novel
     json: "0.id"
 
+hooks:
+  # A tag has no picture. The cover is on a page that only the novel's chapters link to.
+  novel.cover: hooks/shared/blog_cover.py
+
 search:
   request:
     get: "{origin}/wp-json/wp/v2/tags?search={query|urlencode}&per_page=20&_fields=id,name,slug,count,link"

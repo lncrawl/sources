@@ -6,6 +6,7 @@ language: en
 
 novel:
   title: { css: "h1.title" }
+  cover: { css: "img#novel_cover", attr: [data-src, src] }
   status: { css: 'a[class*="_status"]' }
 
 toc:

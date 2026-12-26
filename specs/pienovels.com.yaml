@@ -4,6 +4,7 @@ language: en
 
 novel:
   title: { css: "h1" }
+  cover: { css: "img.main-img-single", attr: [data-src, src] }
 
 toc:
   request: { page: novel }

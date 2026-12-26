@@ -4,6 +4,7 @@ base_url: https://ifreedom.su/
 novel:
   # The document title appends the site name.
   title: { css: "h1" }
+  cover: { css: ".book-img img", attr: [data-src, src] }
 
 toc:
   request:

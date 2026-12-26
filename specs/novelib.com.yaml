@@ -4,6 +4,7 @@ language: en
 
 novel:
   title: { css: "h1" }
+  cover: { css: "img.story__thumbnail-image", attr: [data-src, src] }
   authors: { css: "div.story-author-meta" }
   status: { css: ".story-status-badge" }
 

@@ -4,6 +4,8 @@ language: vi
 
 novel:
   title: { css: "h1, h3.title" }
+  # A novel without a cover shows one of the site's own pictures.
+  cover: { css: ".book img", attr: [data-src, src], pipe: [trim, { reject: { pattern: "/images/default/" } }] }
   authors: { css: "a[href*='tac-gia/'] > span[itemprop='name']" }
   status: { css: 'h3:-soup-contains("Trạng thái") + span' }
 

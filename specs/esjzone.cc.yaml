@@ -4,6 +4,7 @@ language: zh
 
 novel:
   title: { css: "h2.text-normal" }
+  cover: { css: ".product-gallery img", attr: [data-src, src] }
   authors: { css: "li:has(> strong:-soup-contains(作者)) a" }
 
 toc:

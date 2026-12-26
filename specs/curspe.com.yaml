@@ -4,6 +4,7 @@ language: en
 
 novel:
   title: { css: "h1.wn-title" }
+  cover: { css: ".wn-cover img", attr: [data-src, src] }
   authors: { regex: "(?i)Authors?(?:\\s|&nbsp;|<[^>]+>|[:：])*([^<\\n]{1,80})" }
   status: { css: ".wn-status-pill" }
 

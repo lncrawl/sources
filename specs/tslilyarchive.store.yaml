@@ -4,6 +4,7 @@ language: en
 
 novel:
   title: { css: "h1" }
+  cover: { css: ".dossier-image-frame img", attr: [data-src, src] }
   status: { css: ".status-seal" }
 
 toc:

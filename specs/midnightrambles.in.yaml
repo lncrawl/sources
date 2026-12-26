@@ -4,6 +4,8 @@ base_url: https://midnightrambles.in/
 
 novel:
   title: { css: "h1.entry-title" }
+  # The page's own metadata names the site's logo.
+  cover: { css: ".post-thumbnail img", attr: [data-src, src] }
 
 toc:
   items:

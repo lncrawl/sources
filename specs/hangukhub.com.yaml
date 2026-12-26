@@ -7,6 +7,7 @@ vars:
 
 novel:
   title: { css: "h1" }
+  cover: { css: "img.object-cover.shadow-lg", attr: [data-src, src] }
   authors: { css: "p:-soup-contains('by ') > span.font-medium" }
 
 toc:

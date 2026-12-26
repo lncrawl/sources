@@ -20,6 +20,7 @@ novel:
   request:
     get: "https://api.starlit-tales.com/api/novels/{vars.slug}"
   title: { json: title }
+  cover: { json: coverImage }
   authors: { json: author }
   tags: { json: genres }
   synopsis: { json: synopsis, pipe: [parse_html, paragraphs] }

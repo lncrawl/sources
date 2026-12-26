@@ -4,6 +4,8 @@ language: en
 
 novel:
   title: { css: "h1" }
+  # A picture inside a link asks for a donation.
+  cover: { css: ".entry-content figure.wp-block-image > img", attr: [data-src, src] }
 
 toc:
   request: { page: novel }

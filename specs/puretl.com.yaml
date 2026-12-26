@@ -6,7 +6,8 @@ novel:
     css: 'meta[property="og:title"]'
     attr: content
     pipe: [{ replace: { pattern: "\\s+[—-]\\s+Pure Love Translations.*$", with: "" } }]
-  cover: { css: 'meta[property="og:image"]', attr: content }
+  # The page's own metadata names a banner the whole site shares.
+  cover: { css: "a.sqs-block-image-link img", attr: [data-src, src] }
   synopsis: { css: 'meta[property="og:description"], meta[name="description"]', attr: content }
 
 toc:

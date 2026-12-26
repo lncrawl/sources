@@ -4,6 +4,8 @@ base_url: https://infinitenoveltranslations.net/
 
 novel:
   title: { css: "h1.entry-title" }
+  # The page's own metadata names a banner the whole site shares.
+  cover: { css: ".bs-card-box > p > img", attr: [data-src, src] }
 
 toc:
   items:

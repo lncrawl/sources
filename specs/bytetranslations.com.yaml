@@ -5,6 +5,7 @@ language: en
 novel:
   authors: { regex: '(?i)>\s*(?:Original\s+)?(?:Author|Writer|Written by)(?:\(s\)|s)?(?:&nbsp;|\s|<[^>]+>)*[:：](?:&nbsp;|\s|<[^>]+>)*([^<\n]{1,80})' }
   title: { css: "h1" }
+  cover: { css: ".novel-hero img.novel-cover", attr: [data-src, src] }
   status: { css: ".cover-status" }
 
 toc:

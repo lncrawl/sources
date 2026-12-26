@@ -6,7 +6,8 @@ novel:
     css: 'meta[property="og:title"]'
     attr: content
     pipe: [{ replace: { pattern: "\\s+—\\s+Fuyu Neko's Translations$", with: "" } }]
-  cover: { css: 'meta[property="og:image"]', attr: content }
+  # The page's own metadata names the site's logo.
+  cover: { css: ".sqs-image-shape-container-element img", attr: [data-src, src] }
 
 toc:
   request:

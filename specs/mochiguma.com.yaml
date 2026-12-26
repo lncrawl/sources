@@ -4,6 +4,7 @@ language: en
 
 novel:
   title: { css: "h2" }
+  cover: { css: "section img[src^='/files/']", attr: [data-src, src] }
 
 toc:
   request: { page: novel }

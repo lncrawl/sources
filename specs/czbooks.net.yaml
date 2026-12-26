@@ -4,6 +4,8 @@ language: zh
 
 novel:
   title: { css: "h1", pipe: [text, trim, { strip_prefix: "《" }, { strip_suffix: "》" }] }
+  # A novel without a cover shows the site's own picture for that.
+  cover: { css: ".novel-detail .thumbnail img", attr: src, pipe: [trim, { reject: { pattern: "no_thumbnail" } }] }
   authors: { css: "span.author > a" }
   status: { css: 'td:-soup-contains("連載狀態") + td' }
 

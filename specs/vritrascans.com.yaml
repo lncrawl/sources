@@ -3,4 +3,5 @@ extends: base/novelmtl.yaml
 base_url: https://vritrascans.com/
 
 novel:
+  cover: { css: ".novel-header__cover img", attr: [data-src, src] }
   status: { css: ".novel-meta .badge" }

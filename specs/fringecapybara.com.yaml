@@ -7,7 +7,7 @@ novel:
     css: 'meta[property="og:title"]'
     attr: content
     pipe: [{ replace: { pattern: "\\s+—\\s+fringecapybara$", with: "" } }]
-  cover: { css: 'meta[property="og:image"]', attr: content }
+  cover: { css: ".sqs-image-shape-container-element img", attr: [data-src, src] }
 
 toc:
   request:

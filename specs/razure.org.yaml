@@ -4,6 +4,7 @@ language: en
 
 novel:
   title: { css: "h1" }
+  cover: { css: "img.cn-series-cover-img", attr: [data-src, src] }
   status: { css: ".cn-status-badge" }
 
 toc:

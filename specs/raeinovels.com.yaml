@@ -10,6 +10,7 @@ novel:
   request:
     get: "https://api.raeinovels.com/novels/{vars.slug}?public=true"
   title: { json: data.novelTitle }
+  cover: { json: data.coverUrl }
   authors: { json: data.novelAuthor }
   tags: { json: data.novelTags }
   synopsis: { json: data.novelSummary }

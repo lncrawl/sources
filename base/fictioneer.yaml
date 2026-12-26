@@ -16,7 +16,8 @@ novel:
   title: { css: "h1.story__identity-title" }
   cover:
     css: "img.story__thumbnail-image"
-    attr: src
+    # Where pictures load late, `src` is an empty picture written into the page.
+    attr: [data-src, src]
     fallback:
       - { css: 'meta[property="og:image"]', attr: content }
   tags: { css: "a.tag-pill._taxonomy-genre", all: true }

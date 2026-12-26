@@ -4,6 +4,8 @@ language: ru
 
 novel:
   title: { css: "h1" }
+  # The page's own metadata names the site's logo.
+  cover: { css: ".FicCover img", attr: [data-src, src] }
   authors: { css: "a[href*='/author/']" }
 
 toc:

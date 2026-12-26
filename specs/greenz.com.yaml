@@ -21,6 +21,7 @@ novel:
   request:
     get: "https://api.greenz.com/api/v1/novels/slug/{vars.slug}"
   title: { json: data.name }
+  cover: { json: data.cover.url }
   authors: { json: data.author }
   synopsis: { json: data.description }
 

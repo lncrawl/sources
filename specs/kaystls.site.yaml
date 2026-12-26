@@ -4,6 +4,7 @@ language: en
 
 novel:
   title: { css: "h1.has-text-align-center.alignwide" }
+  cover: { css: "img.wp-block-cover__image-background", attr: [data-src, src] }
 
 toc:
   request: { page: novel }

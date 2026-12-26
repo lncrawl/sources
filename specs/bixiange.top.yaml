@@ -5,6 +5,7 @@ encoding: gb18030
 
 novel:
   title: { css: "h1" }
+  cover: { css: ".info .cover img", attr: [data-src, src] }
 
 toc:
   request: { page: novel }

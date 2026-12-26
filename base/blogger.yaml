@@ -8,7 +8,7 @@ spec: 1
 
 # Blogger answers the first feed call of a burst and challenges the ones behind it with a Google
 # challenge no Cloudflare-shaped solver clears. One request a second keeps it answering, and the
-# feed is cheap enough that this costs a novel two calls.
+# feed is cheap enough that this costs a novel a few seconds.
 rate_limit: 1
 
 vars:
@@ -21,6 +21,9 @@ vars:
 
 hooks:
   novel.title: hooks/shared/blogger_feed.py
+  # The metadata here names whatever picture the newest post has. The cover is on a page that only the
+  # novel's chapters link to.
+  novel.cover: hooks/shared/blog_cover.py
   toc.items: hooks/shared/blogger_feed.py
   search.items: hooks/shared/blogger_feed.py
 

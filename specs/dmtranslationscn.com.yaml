@@ -5,6 +5,7 @@ base_url: https://dmtranslationscn.com/
 novel:
   # The page carries no OpenGraph, and the document title ends in the site's name.
   title: { css: "h1.entry-title" }
+  cover: { css: ".entry-content img", attr: [data-src, src] }
 
 toc:
   items:

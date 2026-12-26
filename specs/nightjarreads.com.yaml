@@ -4,6 +4,7 @@ language: en
 
 novel:
   title: { css: "h1" }
+  cover: { css: "div[class*='aspect-[2/3]'] > img.object-cover", attr: [data-src, src] }
   authors: { css: "dt:-soup-contains('Author') + dd" }
 
 toc:
