@@ -1,0 +1,30 @@
+# ReadTheDrama. The chapter text arrives scrambled inside the page's script, and the hook undoes it.
+spec: 1
+base_url: https://www.readthedrama.com/
+language: en
+
+hooks:
+  chapter.body: hooks/sites/readthedrama.com.py
+
+novel:
+  title: { css: "main h1" }
+  alt_titles: { css: "main h1 + div p" }
+  authors:
+    css: 'main div:has(> h3:-soup-contains("Original Novel")) + p'
+    pipe: [collapse_spaces, { regex: { pattern: "\\bby\\s+(.+)$" } }]
+  tags: { css: "main div:has(~ h1) div.rounded-full", all: true }
+  synopsis: { css: "main h1 ~ div p.mb-3, main h1 ~ p.mb-3", all: true }
+
+toc:
+  request:
+    page: novel
+  items:
+    # The two buttons above the list, to the first and the last chapter, link the same addresses.
+    css: "div.divide-y a[href*='/chapters/']"
+    fields:
+      title: { pipe: [trim, collapse_spaces, { replace: { pattern: "\\s*Read$", with: "" } }] }
+      url: { attr: href }
+
+chapter:
+  # Replaced by the hook, which reads the page's script.
+  body: { css: "main" }
