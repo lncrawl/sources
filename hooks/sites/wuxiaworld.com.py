@@ -13,6 +13,7 @@ import json
 import re
 import struct
 import threading
+from contextlib from suppress
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -158,10 +159,8 @@ def _load_config() -> dict[str, Any]:
             "unlock method list": list(UNLOCK_METHODS),
             "auth": {"email": "Bearer", "password": ""},
         }
-        try:
+        with suppress(OSError):
             CONFIG_FILE.write_text(json.dumps(template, indent=4), encoding="utf-8")
-        except OSError:
-            pass
         return settings
 
     config = json.loads(CONFIG_FILE.read_text(encoding="utf-8-sig"))
