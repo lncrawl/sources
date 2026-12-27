@@ -8,8 +8,12 @@ or write wuxiaworld_config.json in the working directory:
      "auto unlock chapter": false, "auto unlock method": "Cultivation Key",
      "auth": {"email": "Bearer", "password": "<token>"}}
 
-Unlocking spends your own karma or keys, and is off unless that file turns it on. With it off,
-a locked chapter is never read through the service, and keeps the page's teaser.
+A locked chapter fails instead of being saved as the page's teaser, which is also what an expired
+token leads to. Set "download only owned chapter" to false to list locked chapters and keep teasers.
+
+Unlocking spends your own karma or keys. It needs "auto unlock chapter" true and "download only owned
+chapter" false. On a shared server, anyone who can start a download can then spend them. While
+unlocking is off, a locked chapter is never read through the service.
 Advance chapters are left out unless "download advance chapter" is true, and are never unlocked.
 
 Only the message fields used here are named, by the numbers in the site's protobuf definitions.
@@ -33,7 +37,7 @@ API = "https://api2.wuxiaworld.com/wuxiaworld.api.v2"
 
 SLUG = re.compile(r"/novel/([^/?#]+)")
 CHAPTER_URL = re.compile(r"/novel/([^/?#]+)/([^/?#]+)")
-COLOR = re.compile(r"(?<![\w-])(?:background-)?color\s*:[^;]*;?", re.I)
+PAGE_STATE = re.compile(r"__REACT_QUERY_STATE__\s*=\s*")
 CONFIG_FILE = Path("wuxiaworld_config.json")
 UNLOCK_METHODS = {"karma": 1, "Cultivation Key": 5}
 
@@ -105,24 +109,30 @@ def toc_volumes(value: Any, document: Any, ctx: Any) -> list[dict[str, str]]:
 def chapter_body(value: Any, document: Any, ctx: Any) -> str:
     """The page's text, unless the account can read more of the chapter than the page shows."""
     settings = _settings(ctx)
-    if not settings["token"]:
-        return value
-
     found = CHAPTER_URL.search(str(document.url))
     if found is None:
         raise ValueError(f"no chapter in this address: {document.url}")
     novel, slug = found.group(1), found.group(2)
 
+    # Asked first because the chapter list is large, and the app starts a crawl for each chapter.
+    free = _free_on_page(document, slug)
+    if free or (free is None and not settings["token"]):
+        return value
+    if not settings["token"]:
+        return _teaser(value, settings)
+
     # The chapter list says what is locked. Asking it, unlike GetChapter, reads no chapter.
     novel_id, chapter = _listed(ctx, novel, slug)
-    advance = _advance(chapter)[0]
-    if _is_free(chapter) or (advance and not settings["advance"]):
+    if _is_free(chapter):
         return value
+    advance = _advance(chapter)[0]
+    if advance and not settings["advance"]:
+        return _teaser(value, settings)
     if _can_read(ctx, novel_id, chapter):
         return _signed_in_body(ctx, novel, slug)
     # Sponsorship is what opens an advance chapter, so karma and keys are not offered for one.
-    if advance or not settings["auto_unlock"]:
-        return value
+    if advance or settings["owned_only"] or not settings["auto_unlock"]:
+        return _teaser(value, settings)
 
     # One unlock at a time across every crawl in this process. Kept on `threading` because
     # this file is loaded again for each crawl.
@@ -145,6 +155,36 @@ def chapter_body(value: Any, document: Any, ctx: Any) -> str:
             raise ValueError(f"{error} (unlock: {failure or 'accepted'})") from failure
 
 
+def _free_on_page(document: Any, slug: str) -> bool | None:
+    """Whether the page calls its chapter free, or None where it does not say."""
+    found = PAGE_STATE.search(document.text)
+    if found is None:
+        return None
+    try:
+        state, _ = json.JSONDecoder().raw_decode(document.text, found.end())
+    except ValueError:
+        return None
+    for query in state.get("queries") or []:
+        data = (query.get("state") or {}).get("data")
+        item = data.get("item") if isinstance(data, dict) else None
+        if isinstance(item, dict) and item.get("slug") == slug and item.get("pricingInfo"):
+            return bool(item["pricingInfo"].get("isFree"))
+    return None
+
+
+def _teaser(value: str, settings: dict[str, Any]) -> str:
+    """The start of a locked chapter, only for those who asked for teasers.
+
+    The service answers a token it does not know as it answers a visitor. Without this, a token
+    that expired would leave teasers saved as though they were whole chapters.
+    """
+    if not settings["owned_only"]:
+        return value
+    if settings["token"]:
+        raise ValueError("this chapter is locked for the given token, which may have expired")
+    raise ValueError("this chapter is locked, and no token was given")
+
+
 def _signed_in_body(ctx: Any, novel: str, slug: str) -> str:
     slugs = _field(1, novel.encode()) + _field(2, slug.encode())
     request = _field(1, _field(2, slugs))
@@ -162,16 +202,10 @@ def _signed_in_body(ctx: Any, novel: str, slug: str) -> str:
 
 
 def _clean(markup: str) -> str:
-    """The cleaning the spec gives the page, plus the text colours in `style`."""
+    """The cleaning the spec gives the page."""
     if not markup:
         return ""
     page = Document.from_html(f'<div id="body">{markup}</div>')
-    for tag in page.node.find_all(style=True):
-        style = COLOR.sub("", tag["style"]).strip()
-        if style:
-            tag["style"] = style
-        else:
-            del tag["style"]
     spec = Extractor.model_validate(
         {"css": "#body", "pipe": [{"strip_tags": ["button", "script"]}, "paragraphs"]}
     )
@@ -244,6 +278,8 @@ def _load_config() -> dict[str, Any]:
 
     if email != "Bearer":
         raise ValueError(f"{CONFIG_FILE}: auth.email must be 'Bearer', with the token as password")
+    if token is not None and not isinstance(token, str):
+        raise ValueError(f"{CONFIG_FILE}: auth.password must be the token, in quotes")
     method = config.get("auto unlock method", "Cultivation Key")
     if method not in UNLOCK_METHODS:
         raise ValueError(f"{CONFIG_FILE}: unknown auto unlock method {method!r}")
