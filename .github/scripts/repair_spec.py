@@ -88,6 +88,7 @@ class Watching:
     def __init__(self, inner: Fetcher) -> None:
         self.inner = inner
         self.pages: list[Fetched] = []
+        self.seen: dict[str, Fetched] = {}
         self.failed: dict[str, Exception] = {}
 
     def fetch(self, method: str, url: str, **options: Any) -> Fetched:
@@ -103,6 +104,7 @@ class Watching:
             self.failed[url] = error
             raise
         self.pages.append(page)
+        self.seen[url] = page
         return page
 
 
@@ -302,6 +304,17 @@ class Repairer:
         """What the site gave when it was recorded, and does not give any more."""
         parts = extra_parts(self.novel(text)) if self.had else []
         return [part for part in self.had if part not in parts]
+
+    def keeps(self, before: str, after: str) -> bool:
+        """Whether *after* reads this novel just as *before* did: the same list, and the text."""
+        old, new = self.run(before), self.run(after)
+        if not (old.ok and new.ok):
+            return new.ok
+        lists = [
+            [(c.url, c.title, c.volume) for c in self.novel(text).chapters]
+            for text in (before, after)
+        ]
+        return lists[0] == lists[1] and self.off(after, new) <= self.off(before, old)
 
     def improve(self, text: str, trial: Trial, symptom: str = "") -> Repaired:
         """Change a spec that passes, where the page itself shows that the result is wrong.
@@ -660,6 +673,8 @@ class Repairer:
         told = set.intersection(*shut) - set.union(*open_)
         for mark in sorted(told, key=lambda m: (not LOCK.search(m), len(m), m))[:TRIES]:
             behind = {known for known, _, marks in rows if mark in marks}
+            if len(behind) == 1 and not (LOCK.search(mark) or mark.startswith("[href")):
+                continue  # One row may look different for any reason.
             if self._as_told(done.text, behind, set(number.values()) - behind):
                 wanted = deepcopy(whole)
                 whole_css = f":is({css})" if "," in re.sub(r"\([^()]*\)", "", css) else css

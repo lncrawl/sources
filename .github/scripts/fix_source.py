@@ -21,8 +21,18 @@ from typing import Any
 
 from build_spec import shape
 from check_bodies import accepted, check
-from draft_source import ROOT, PatientFetcher, draft, finish, link_in, links_in, run
-from repair_spec import Repaired, Repairer, Watching, _same, remember, rewrite
+from draft_source import (
+    GONE,
+    ROOT,
+    PatientFetcher,
+    draft,
+    finish,
+    link_in,
+    links_in,
+    missing,
+    run,
+)
+from repair_spec import Repaired, Repairer, Watching, _same, broken, remember, rewrite
 from scraper.exceptions import Blocked
 from scraper.failure import status_code
 from sourcelib.net.protocol import Fetched, Fetcher
@@ -34,8 +44,6 @@ from sourcelib.tools.render import format_trial
 from sourcelib.tools.trial import run_search_trial
 
 PUBLISHED = "https://lncrawl.github.io/sources/manifest.json"
-#: The page is not there, whoever asks.
-GONE = {404, 410}
 #: The answers of the report form, by the words that tell them apart.
 SYMPTOMS = {
     "count is too low": "low",
@@ -99,7 +107,8 @@ class Case:
         tool = self.repairer(self.url)
         trial = tool.run(self.text)
         self.log.append(format_trial(trial))
-        if trial.ok:
+        page = self.site.seen.get(self.url)
+        if trial.ok and not (page and missing(page, self.url)):
             return self.reads(tool, trial)
 
         try:
@@ -107,6 +116,9 @@ class Case:
         except Exception as error:
             self.log += describe_failure(error, self.url)
             return self.result("gone" if status_code(error) in GONE else "unreachable")
+        if missing(page, self.url):
+            self.log.append(f"{self.url} leads to {page.url}")
+            return self.result("gone")
         refused = [link for link, error in self.site.failed.items() if turned_away(error)]
         if (moved := normalise_host(page.url)) != self.host:
             return self.moved(moved, page)
@@ -114,7 +126,7 @@ class Case:
             for link in refused[:3]:
                 self.log += describe_failure(self.site.failed[link], link)
             return self.result("unreachable")
-        return self.repair()
+        return self.repair(trial)
 
     def repairer(self, url: str, path: Path | None = None) -> Repairer:
         tool = Repairer(path or self.path, url, self.site, ROOT, self.memory)
@@ -156,32 +168,39 @@ class Case:
 
     # --- It does not ----------------------------------------------------------------------------
 
-    def repair(self) -> dict[str, Any]:
+    def repair(self, trial: Any) -> dict[str, Any]:
         """Repair it with the recorded novel, which is known, and then with the reported one."""
-        text, changes, known = self.text, [], None
+        text, known, works, first = self.text, None, False, None
         if self.memory and not _same(self.memory.url, self.url):
             known = self.repairer(self.memory.url)
-            before = known.run(text)
-            if before.ok and self.no_novel():
+            works = known.run(text).ok
+            if works and self.no_novel():
                 return self.result("no-novel")
-            if not before.ok and self.opens(self.memory.url):
+            if not works and self.opens(self.memory.url):
                 first = known.repair(text)
                 self.log += first.log
-                if first.ok:
-                    text, changes = first.text, first.changes
-                else:
-                    known = None
-            elif not before.ok:
-                known = None
+                text = first.text if first.ok else text
+            if not works and not (first and first.ok):
+                known = first = None
         done = self.repairer(self.url).repair(text)
-        done.changes = changes + done.changes
+        if done.ok and known and not known.keeps(text, done.text):
+            done.log.append("What reads this page does not read the recorded novel as before")
+            done = Repaired(text, trial, stuck=broken(trial), log=done.log)
+        if not done.ok and first:
+            self.log += done.log
+            first.doubts.insert(0, "The novel in the report is not read, only the recorded one")
+            self.compare(first, self.memory.url)
+            return self.result("fixed", first)
+        if not done.ok and works and not trial.chapters:
+            # The site is as it was, so a page without a list of chapters is of another kind.
+            self.log += done.log
+            return self.result("no-novel")
         if not done.ok:
             return self.result("unfixed", done)
+        done.changes = (first.changes if first else []) + done.changes
         if not done.doubts:
             done.doubts = self.repairer(self.url).look_again(done)
-        if known and not known.run(done.text).ok:
-            done.doubts.insert(0, "The novel that was recorded is not read any more")
-        self.compare(done)
+        self.compare(done, self.url)
         return self.result("fixed", done)
 
     def no_novel(self) -> bool:
@@ -199,9 +218,9 @@ class Case:
             return False
         return True
 
-    def compare(self, done: Repaired) -> None:
+    def compare(self, done: Repaired, url: str) -> None:
         """Say what the recorded novel lost, where it is the one that was repaired."""
-        if self.memory and _same(self.memory.url, self.url):
+        if self.memory and _same(self.memory.url, url):
             before, after = len(self.memory.chapters), done.trial.chapters
             if after < before:
                 done.doubts.insert(0, f"It had {before} chapters when it was recorded, not {after}")

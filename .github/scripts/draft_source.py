@@ -22,7 +22,9 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import yaml
+from bs4 import BeautifulSoup
 from build_spec import SHOWN, Built, build
+from find_text import text_of
 from requests import RequestException
 from scraper.exceptions import Blocked
 from scraper.failure import status_code
@@ -43,6 +45,15 @@ PATIENCE = 5
 #: The results that come with a definition.
 MADE = ("drafted", "partly", "built", "fixed", "moved", "back")
 BUSY = {429, 500, 502, 503, 504}
+#: The page is not there, whoever asks.
+GONE = {404, 410}
+#: How the title and the heading of such a page start, where the site answers as if all was well.
+MISSING = re.compile(
+    r"\W*(?:(?:error|oops|sorry|whoops)\W+)*(?:404\W+(?:error|not found|page)|404$|(?:not|nothing) found"
+    r"|(?:th(?:e|is|at)\W+)?(?:page|novel|story|series|book|post|content)\b.{0,25}?"
+    r"(?:not found|not exist|n.t exist|n.t be found|no longer|not available|n.t available))",
+    re.IGNORECASE,
+)
 
 
 def may_pass(error: Exception) -> bool:
@@ -103,6 +114,18 @@ def run(*args: str) -> tuple[bool, str]:
     return done.returncode == 0, (done.stdout + done.stderr).strip()
 
 
+def missing(page: Fetched, url: str) -> bool:
+    """Whether the site says that there is no such page, though it answers as if all was well."""
+    if normalise_host(page.url) == normalise_host(url) and urlsplit(page.url).path in ("", "/"):
+        return urlsplit(url).path.strip("/") != ""  # Sent to the front page.
+    soup = BeautifulSoup(page.text, "lxml")
+    if soup.title is None or not MISSING.match(text_of(soup.title)):
+        return False
+    # The first heading is often the name of the site.
+    headings = [text_of(node) for node in soup.select("h1, h2")]
+    return not headings or any(MISSING.match(text) for text in headings)
+
+
 def saved(before: set[Path]) -> Path | None:
     """The spec that did not exist before. The site may have moved, so the link does not name it."""
     return next(iter(set((ROOT / "specs").glob("*.yaml")) - before), None)
@@ -128,7 +151,10 @@ def draft(url: str) -> dict[str, Any]:
             page = fetcher.fetch("GET", url)
         except Exception as error:
             report = "\n".join(describe_failure(error, url))
-            return {"status": "unreachable", "host": host, "report": report}
+            status = "gone" if status_code(error) in GONE else "unreachable"
+            return {"status": status, "host": host, "report": report}
+        if missing(page, url):
+            return {"status": "gone", "host": host, "report": f"{url} leads to {page.url}"}
         # The site may have moved to an address that is known already.
         host = normalise_host(page.url)
         if answer := known(host):
