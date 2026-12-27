@@ -6,9 +6,6 @@ __pycache__/
 # Pages kept between runs by `--pages pages.gz`.
 /pages.gz
 
-# Holds an access token. Read by hooks/sites/wuxiaworld.com.py.
-/wuxiaworld_config.json
-
 # Build output. The manifest is a published artifact, never committed.
 /dist/
 /manifest.json
