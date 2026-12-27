@@ -28,3 +28,11 @@ novel:
 toc:
   request:
     page: novel
+
+chapter:
+  body:
+    css: ".chapter-content .chapter-body"
+    pipe:
+      # Every paragraph ends in a button with the number of its comments.
+      - strip_tags: [button]
+      - paragraphs

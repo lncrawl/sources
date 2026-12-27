@@ -1,8 +1,16 @@
 """Wuxiaworld's gRPC-Web service: the chapter list, chapter bodies, sign-in and unlocking.
 
 Without a token only the free chapters are listed. To sign in, use `--user Bearer --pass <token>`,
-or set "use this config file" in wuxiaworld_config.json (made in the working directory).
-Unlocking spends your own karma or keys, and is off unless the config file turns it on.
+or write wuxiaworld_config.json in the working directory:
+
+    {"use this config file": true, "download only owned chapter": true,
+     "download advance chapter": false,
+     "auto unlock chapter": false, "auto unlock method": "Cultivation Key",
+     "auth": {"email": "Bearer", "password": "<token>"}}
+
+Unlocking spends your own karma or keys, and is off unless that file turns it on. With it off,
+a locked chapter is never read through the service, and keeps the page's teaser.
+Advance chapters are left out unless "download advance chapter" is true, and are never unlocked.
 
 Only the message fields used here are named, by the numbers in the site's protobuf definitions.
 """
@@ -13,20 +21,24 @@ import json
 import re
 import struct
 import threading
-from contextlib from suppress
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+
+from sourcelib.core.document import Document
+from sourcelib.extract import extract
+from sourcelib.spec.model import Extractor
 
 API = "https://api2.wuxiaworld.com/wuxiaworld.api.v2"
 
 SLUG = re.compile(r"/novel/([^/?#]+)")
 CHAPTER_URL = re.compile(r"/novel/([^/?#]+)/([^/?#]+)")
-COLOR = re.compile(r"(?<![\w-])(?:background-)?color\s*:\s*[^;\"']+;?", re.I)
+COLOR = re.compile(r"(?<![\w-])(?:background-)?color\s*:[^;]*;?", re.I)
 CONFIG_FILE = Path("wuxiaworld_config.json")
 UNLOCK_METHODS = {"karma": 1, "Cultivation Key": 5}
 
 VARINT, FIXED64, BYTES, FIXED32 = 0, 1, 2, 5
+
 
 def login(ctx: Any) -> None:
     """Refuse a login that is not a token. The token itself is read by `_settings`."""
@@ -46,9 +58,7 @@ def toc_items(value: Any, document: Any, ctx: Any) -> list[dict[str, Any]]:
         raise ValueError(f"the service knows no novel called {slug}")
 
     allowed = _advance_allowed(ctx, novel_id)
-    answer = _call(ctx, "Chapters/GetChapterList", _field(1, novel_id))
-    groups = [_parse(raw) for number, raw in _fields(answer) if number == 1]
-    groups.sort(key=lambda group: group.get(3, [0])[0])
+    groups = _chapter_groups(ctx, novel_id)
 
     rows: list[dict[str, Any]] = []
     volumes: list[dict[str, str]] = []
@@ -58,6 +68,8 @@ def toc_items(value: Any, document: Any, ctx: Any) -> list[dict[str, Any]]:
         for raw in group.get(6, []):
             chapter = _parse(raw)
             if not chapter.get(7, [0])[0]:  # not visible
+                continue
+            if not _is_free(chapter) and _advance(chapter)[0] and not settings["advance"]:
                 continue
             if not _is_free(chapter) and not _is_owned(chapter):
                 if not settings["token"]:
@@ -71,7 +83,7 @@ def toc_items(value: Any, document: Any, ctx: Any) -> list[dict[str, Any]]:
 
             title = _text(chapter, 2)
             if chapter.get(10, [0])[0]:  # the title is a spoiler
-                title = f"Chapter {len(rows) + 1}"
+                title = f"Chapter {_chapter_number(chapter) or len(rows) + 1}"
             rows.append(
                 {
                     "title": title,
@@ -91,42 +103,105 @@ def toc_volumes(value: Any, document: Any, ctx: Any) -> list[dict[str, str]]:
 
 
 def chapter_body(value: Any, document: Any, ctx: Any) -> str:
+    """The page's text, unless the account can read more of the chapter than the page shows."""
+    settings = _settings(ctx)
+    if not settings["token"]:
+        return value
+
     found = CHAPTER_URL.search(str(document.url))
     if found is None:
         raise ValueError(f"no chapter in this address: {document.url}")
-    slugs = _field(1, found.group(1).encode()) + _field(2, found.group(2).encode())
+    novel, slug = found.group(1), found.group(2)
+
+    # The chapter list says what is locked. Asking it, unlike GetChapter, reads no chapter.
+    novel_id, chapter = _listed(ctx, novel, slug)
+    advance = _advance(chapter)[0]
+    if _is_free(chapter) or (advance and not settings["advance"]):
+        return value
+    if _can_read(ctx, novel_id, chapter):
+        return _signed_in_body(ctx, novel, slug)
+    # Sponsorship is what opens an advance chapter, so karma and keys are not offered for one.
+    if advance or not settings["auto_unlock"]:
+        return value
+
+    # One unlock at a time across every crawl in this process. Kept on `threading` because
+    # this file is loaded again for each crawl.
+    lock = vars(threading).setdefault("_wuxiaworld_unlock", threading.Lock())
+    with lock:
+        novel_id, chapter = _listed(ctx, novel, slug, fresh=True)
+        if _can_read(ctx, novel_id, chapter):
+            return _signed_in_body(ctx, novel, slug)
+        failure = None
+        try:
+            item = _field(2, chapter.get(1, [0])[0])  # UnlockedItem.chapterId
+            request = _field(1, settings["method"]) + _field(2, item)
+            _call(ctx, "Unlocks/UnlockItem", request)
+        except Exception as error:
+            # A resent request can fail although the first one went through.
+            failure = error
+        try:
+            return _signed_in_body(ctx, novel, slug)
+        except ValueError as error:
+            raise ValueError(f"{error} (unlock: {failure or 'accepted'})") from failure
+
+
+def _signed_in_body(ctx: Any, novel: str, slug: str) -> str:
+    slugs = _field(1, novel.encode()) + _field(2, slug.encode())
     request = _field(1, _field(2, slugs))
+    chapter = _parse(_message(_call(ctx, "Chapters/GetChapter", request), 1))
+    if chapter.get(8, [0])[0]:
+        raise ValueError("the chapter is still locked")
 
-    def fetch() -> dict[int, list[Any]]:
-        return _parse(_message(_call(ctx, "Chapters/GetChapter", request), 1))
-
-    chapter = fetch()
-    if not _readable(ctx, chapter):
-        settings = _settings(ctx)
-        if not (settings["token"] and settings["auto_unlock"]):
-            raise ValueError("this chapter is locked for your account")
-        # One unlock at a time, and a fresh look first, so nothing is paid for twice.
-        with ctx.state.setdefault("wuxiaworld/unlock", threading.Lock()):
-            chapter = fetch()
-            if not _readable(ctx, chapter):
-                unlocked = _field(2, chapter[1][0])  # UnlockedItem.chapterId
-                _call(
-                    ctx,
-                    "Unlocks/UnlockItem",
-                    _field(1, settings["method"]) + _field(2, unlocked),
-                )
-                chapter = fetch()
-                if not _readable(ctx, chapter):
-                    raise ValueError("the chapter is still locked after the unlock request")
-
-    body = _wrapped(chapter, 5)
+    body = _clean(_wrapped(chapter, 5))
     if not body:
         raise ValueError("the service sent no chapter content")
-    thoughts = _wrapped(chapter, 19)
+    thoughts = _clean(_wrapped(chapter, 19))
     if thoughts:
         body += f"<hr/><blockquote><b>Translator's Thoughts</b>{thoughts}</blockquote>"
-    body = re.sub(r"<(script|button)\b.*?</\1>", "", body, flags=re.S | re.I)
-    return COLOR.sub("", body)
+    return body
+
+
+def _clean(markup: str) -> str:
+    """The cleaning the spec gives the page, plus the text colours in `style`."""
+    if not markup:
+        return ""
+    page = Document.from_html(f'<div id="body">{markup}</div>')
+    for tag in page.node.find_all(style=True):
+        style = COLOR.sub("", tag["style"]).strip()
+        if style:
+            tag["style"] = style
+        else:
+            del tag["style"]
+    spec = Extractor.model_validate(
+        {"css": "#body", "pipe": [{"strip_tags": ["button", "script"]}, "paragraphs"]}
+    )
+    return extract(spec, page) or ""
+
+
+def _chapter_groups(ctx: Any, novel_id: int) -> list[dict[int, list[Any]]]:
+    answer = _call(ctx, "Chapters/GetChapterList", _field(1, novel_id))
+    groups = [_parse(raw) for number, raw in _fields(answer) if number == 1]
+    return sorted(groups, key=lambda group: group.get(3, [0])[0])
+
+
+def _listed(
+    ctx: Any, novel: str, slug: str, fresh: bool = False
+) -> tuple[int, dict[int, list[Any]]]:
+    """The novel's id, and the chapter as the chapter list has it."""
+    key = f"wuxiaworld/list/{novel}"
+    if fresh or key not in ctx.state:
+        item = _message(_call(ctx, "Novels/GetNovel", _field(2, novel.encode())), 1)
+        novel_id = _number(item, 1)
+        chapters = {}
+        for group in _chapter_groups(ctx, novel_id):
+            for raw in group.get(6, []):
+                chapter = _parse(raw)
+                chapters[_text(chapter, 3)] = chapter
+        ctx.state[key] = (novel_id, chapters)
+    novel_id, chapters = ctx.state[key]
+    if slug not in chapters:
+        raise ValueError(f"the chapter list has no {slug}")
+    return novel_id, chapters[slug]
 
 
 def _settings(ctx: Any) -> dict[str, Any]:
@@ -149,29 +224,34 @@ def _settings(ctx: Any) -> dict[str, Any]:
 
 
 def _load_config() -> dict[str, Any]:
-    settings = {"token": "", "owned_only": True, "auto_unlock": False, "method": 5}
+    settings = {
+        "token": "",
+        "owned_only": True,
+        "advance": False,
+        "auto_unlock": False,
+        "method": 5,
+    }
     if not CONFIG_FILE.exists():
-        template = {
-            "use this config file": False,
-            "download only owned chapter": True,
-            "auto unlock chapter": False,
-            "auto unlock method": "Cultivation Key",
-            "unlock method list": list(UNLOCK_METHODS),
-            "auth": {"email": "Bearer", "password": ""},
-        }
-        with suppress(OSError):
-            CONFIG_FILE.write_text(json.dumps(template, indent=4), encoding="utf-8")
         return settings
+    try:
+        config = json.loads(CONFIG_FILE.read_text(encoding="utf-8-sig"))
+        if config.get("use this config file") is not True:
+            return settings
+        auth = config.get("auth", {})
+        email, token = auth.get("email", "Bearer"), auth.get("password", "")
+    except (ValueError, AttributeError) as error:
+        raise ValueError(f"cannot read {CONFIG_FILE.resolve()}: {error}") from error
 
-    config = json.loads(CONFIG_FILE.read_text(encoding="utf-8-sig"))
-    if config.get("use this config file") is True:
-        settings["token"] = config.get("auth", {}).get("password", "")
-        settings["owned_only"] = config.get("download only owned chapter", True) is not False
-        settings["auto_unlock"] = config.get("auto unlock chapter") is True
-        method = config.get("auto unlock method", "Cultivation Key")
-        if method not in UNLOCK_METHODS:
-            raise ValueError(f"unknown auto unlock method: {method}")
-        settings["method"] = UNLOCK_METHODS[method]
+    if email != "Bearer":
+        raise ValueError(f"{CONFIG_FILE}: auth.email must be 'Bearer', with the token as password")
+    method = config.get("auto unlock method", "Cultivation Key")
+    if method not in UNLOCK_METHODS:
+        raise ValueError(f"{CONFIG_FILE}: unknown auto unlock method {method!r}")
+    settings["token"] = token
+    settings["owned_only"] = config.get("download only owned chapter", True) is not False
+    settings["advance"] = config.get("download advance chapter") is True
+    settings["auto_unlock"] = config.get("auto unlock chapter") is True
+    settings["method"] = UNLOCK_METHODS[method]
     return settings
 
 
@@ -183,14 +263,11 @@ def _advance_allowed(ctx: Any, novel_id: int) -> int:
     if key in ctx.state:
         return ctx.state[key]
     allowed = 0
-    try:
-        answer = _call(ctx, "Subscriptions/GetSubscriptions", _field(2, novel_id))
-        for number, raw in _fields(answer):
-            if number == 1:
-                sponsor = _message(_message(raw, 3), 2)  # plan.sponsor
-                allowed = max(allowed, _number(sponsor, 6))
-    except ValueError:
-        return 0
+    answer = _call(ctx, "Subscriptions/GetSubscriptions", _field(2, novel_id))
+    for number, raw in _fields(answer):
+        if number == 1:
+            sponsor = _message(_message(raw, 3), 2)  # plan.sponsor
+            allowed = max(allowed, _number(sponsor, 6))
     ctx.state[key] = allowed
     return allowed
 
@@ -201,8 +278,8 @@ def _is_free(chapter: dict[int, list[Any]]) -> bool:
 
 def _is_owned(chapter: dict[int, list[Any]]) -> bool:
     user = chapter.get(16, [b""])[0]
-    # isChapterUnlocked and isChapterOwned, each a BoolValue.
-    return any(_number(_message(user, field), 1) for field in (1, 5))
+    # isChapterUnlocked, isNovelUnlocked, isNovelOwned and isChapterOwned, each a BoolValue.
+    return any(_number(_message(user, field), 1) for field in (1, 2, 4, 5))
 
 
 def _advance(chapter: dict[int, list[Any]]) -> tuple[bool, int]:
@@ -210,13 +287,21 @@ def _advance(chapter: dict[int, list[Any]]) -> tuple[bool, int]:
     return bool(_number(sponsor, 1)), _number(_message(sponsor, 2), 1)
 
 
-def _readable(ctx: Any, chapter: dict[int, list[Any]]) -> bool:
-    if chapter.get(8, [0])[0]:  # only a teaser was sent
-        return False
-    if _is_free(chapter) or _is_owned(chapter):
+def _can_read(ctx: Any, novel_id: int, chapter: dict[int, list[Any]]) -> bool:
+    if _is_owned(chapter):
         return True
     advance, number = _advance(chapter)
-    return advance and number <= _advance_allowed(ctx, chapter.get(6, [0])[0])
+    return advance and number <= _advance_allowed(ctx, novel_id)
+
+
+def _chapter_number(chapter: dict[int, list[Any]]) -> str:
+    """The chapter's own number, a DecimalValue of units and billionths."""
+    if 4 not in chapter:
+        return ""
+    decimal = _parse(chapter[4][0])
+    units = decimal.get(1, [0])[0]
+    nanos = decimal.get(2, [0])[0]
+    return f"{units}.{nanos:09d}".rstrip("0").rstrip(".")
 
 
 def _text(message: dict[int, list[Any]], number: int) -> str:
