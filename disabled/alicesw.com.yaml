@@ -1,0 +1,5 @@
+spec: 1
+base_url: https://www.alicesw.com/
+disabled: "The site blocks reading apps on purpose: a chapter page carries no text, and its server refuses to hand the text over, to an automated browser as well. Checked 2026-12-26."
+
+novel: {}

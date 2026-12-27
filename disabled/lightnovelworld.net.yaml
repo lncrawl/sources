@@ -1,0 +1,8 @@
+spec: 1
+extends: base/mangastream.yaml
+base_url: https://lightnovelworld.net/
+disabled: "The site lists its chapters, but Cloudflare asks for proof of being human on the chapter pages, and no text comes before that. The definition below reads everything but the text. Checked from two networks on 2026-12-26."
+language: en
+
+novel:
+  authors: { css: ".sertoauth a[href*='/writer/']", all: true }
