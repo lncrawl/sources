@@ -5,7 +5,10 @@ name: Draft or fix a source
 # wrong, and repairs the spec where the pages show how. Either way it ends in a pull request or in a
 # short answer that says why there is none.
 #
-# Removing the label and adding it again tries once more. A maintainer can also start it from the
+# Before that it looks at the issue alone, and closes one that asks for the same as another.
+#
+# Changing a link or the problem in an open issue starts it again, because whoever wrote the issue
+# cannot set a label. A maintainer can also remove the label and add it, or start it from the
 # Actions tab with only a link, and it finds out by itself which of the two is needed.
 #
 # Many sites refuse the machines this runs on. That is reported as such, never as a site that is
@@ -13,7 +16,7 @@ name: Draft or fix a source
 
 on:
   issues:
-    types: [labeled]
+    types: [labeled, edited]
   workflow_dispatch:
     inputs:
       url:
@@ -23,16 +26,50 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: draft-${{ github.event.issue.number || github.run_id }}
+env:
+  # An edit names no label, and a start by hand has none.
+  LABEL: >-
+    ${{ github.event.label.name ||
+    contains(github.event.issue.labels.*.name, 'new source') && 'new source' || 'broken source' }}
 
 jobs:
+  look:
+    name: Look at the issue
+    if: >-
+      github.event.action == 'labeled' && (
+      github.event.label.name == 'new source' || github.event.label.name == 'broken source') ||
+      github.event.action == 'edited' && github.event.changes.body && github.event.issue.state == 'open' && (
+      contains(github.event.issue.labels.*.name, 'new source') ||
+      contains(github.event.issue.labels.*.name, 'broken source'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      answered: ${{ steps.look.outputs.answered }}
+      read: ${{ steps.look.outputs.read }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Answer what needs no look at the site
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          BEFORE: ${{ github.event.changes.body.from }}
+        run: python3 .github/scripts/publish_draft.py --issue "$ISSUE" --label "$LABEL"
+
   draft:
     name: Read the site
+    needs: look
+    # Also when the look failed, which says nothing about the site.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.label.name == 'new source' ||
-      github.event.label.name == 'broken source'
+      ${{ !cancelled() && needs.look.outputs.read != 'no' &&
+      (github.event_name == 'workflow_dispatch' || needs.look.result != 'skipped') }}
+    # One reading at a time for an issue. Only the newest one waits, so the look has to come first:
+    # an edit that changes nothing would else take the place of one that does.
+    concurrency:
+      group: read-${{ github.event.issue.number || github.run_id }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -52,7 +89,7 @@ jobs:
         timeout-minutes: 30
         env:
           REQUEST: ${{ inputs.url || github.event.issue.body }}
-          SCRIPT: ${{ github.event.label.name == 'new source' && 'draft_source.py' || 'fix_source.py' }}
+          SCRIPT: ${{ env.LABEL == 'new source' && 'draft_source.py' || 'fix_source.py' }}
         run: uv run python ".github/scripts/$SCRIPT" -o "$RUNNER_TEMP/draft"
 
       - uses: actions/upload-artifact@v7
@@ -63,9 +100,11 @@ jobs:
 
   publish:
     name: Answer
-    needs: draft
+    needs: [look, draft]
     # Also when reading the site failed or took too long: somebody is waiting for an answer.
-    if: ${{ !cancelled() && needs.draft.result != 'skipped' }}
+    if: ${{ !cancelled() && needs.draft.result != 'skipped' && needs.draft.result != 'cancelled' }}
+    concurrency:
+      group: answer-${{ github.event.issue.number || github.run_id }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -84,8 +123,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ github.event.issue.number }}
-          LABEL: ${{ github.event.label.name || 'broken source' }}
+          ANSWERED: ${{ needs.look.outputs.answered }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 .github/scripts/publish_draft.py "$RUNNER_TEMP/draft" --issue "$ISSUE" --label "$LABEL"
+          python3 .github/scripts/publish_draft.py "$RUNNER_TEMP/draft" --issue "$ISSUE" --label "$LABEL" ${ANSWERED:+--answered}

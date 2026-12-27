@@ -6,6 +6,9 @@ source can have are taken, and its text is only ever printed inside a code block
 An issue is closed only when something else covers it: the site is supported, or an older issue asks
 for the same thing. A site that is turned off, did not open or could not be read stays open, and so
 does a report about a site that works from here.
+
+What the issue alone settles is answered before anybody reads the site, which can take minutes. That
+is what this does when it is started without a result.
 """
 
 from __future__ import annotations
@@ -15,6 +18,7 @@ import json
 import os
 import re
 import subprocess
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -28,8 +32,8 @@ RUN = f"{HOME}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
 LINK = re.compile(r"https?://[^\s<>\"'()\[\]]+")
 
 ANSWERS = {
-    "no-link": "### 🔗 I need a link\n\nEdit this to add the link of one novel, not the front page "
-    "of the site. {again}",
+    "no-link": "### 🔗 I need a link\n\nEdit your issue and add the link of one novel, not the "
+    "front page of the site. {again}",
     "known": "### ✅ {host} is already supported\n\nI am closing this, because there is nothing to "
     f"add. If the site does not work for you, [report it]({HOME}/issues/new?template="
     "broken-source.yml) with the link of a novel that shows the problem.",
@@ -60,14 +64,14 @@ ANSWERS = {
     "release, once somebody has checked it.",
     "works": "### 🔍 {host} works from here\n\nI read **{chapters} chapters** of this novel, and "
     "the ones I opened have text.{notes}\n\n{refused}"
-    "Update the app and try again. If it is still wrong, comment with **the link of a chapter that "
-    "is wrong** and what you see there.\n\n{log}",
+    "Update the app and try again. If it is still wrong, edit your issue and add **the link of a "
+    "chapter that is wrong** and what you see there. {again}\n\n{log}",
     "moved-known": "### 🚚 {host} moved to {now}\n\nThe new address is supported already. Use the "
     "novel's link from there.\n\n{log}",
     "no-novel": "### 🔗 Is this the page of a novel?\n\nAnother novel on **{host}** works. Edit "
-    "this to give the link of the novel itself, not of a chapter. {again}\n\n{log}",
-    "gone": "### 🔗 This page is not there\n\n**{host}** answers, but not for this link. Edit this "
-    "to give a link that opens in your browser. {again}\n\n{log}",
+    "your issue and give the link of the novel itself, not of a chapter. {again}\n\n{log}",
+    "gone": "### 🔗 This page is not there\n\n**{host}** answers, but not for this link. Edit your "
+    "issue and give a link that opens in your browser. {again}\n\n{log}",
     "unfixed": "### ✍️ {host} needs somebody to fix it\n\nYou are right: {problem}.{notes} I could not "
     f"work out a change that helps. [How to fix it]({HOME}/blob/main/docs/troubleshooting.md), also "
     f"[with an AI tool]({HOME}#with-an-ai-tool).\n\n{{log}}",
@@ -103,6 +107,8 @@ PROBLEMS = {
 }
 #: The words that tell one problem of a report from another.
 SYMPTOM = re.compile(r"### What goes wrong\s+([^\n]+)")
+#: For how long another issue about the same site would only get the same answer again.
+FRESH = timedelta(days=7)
 HOST = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
 
 
@@ -137,8 +143,11 @@ def comment(
         notes.append("\n\n**This may be what you mean:** " + ". ".join(seen) + ".")
     # That can explain a site that gives nothing, but not a wrong title.
     empty = result.get("symptom") in ("", "empty", None)
-    first = "To try again from here," if status == "unreachable" else "Then"
-    again = f"remove the `{label}` label and add it again" if asked else "start this again"
+    again = "I look again as soon as you do." if asked else "Then start this again."
+    if status == "unreachable":  # There is nothing to edit, and only a maintainer can set a label.
+        again = "To try again from here, start this again."
+        if asked:
+            again = f"A maintainer can try again from here: remove the `{label}` label and add it."
     refused = "The site may have refused your app for a while. " if empty else ""
     text = ANSWERS[status].format(
         refused=refused,
@@ -148,7 +157,7 @@ def comment(
         chapters=number(result, "chapters"),
         problem=PROBLEMS.get(str(result.get("stuck")), "it is not read the way it should be"),
         notes="".join(notes),
-        again=f"{first} {again}.",
+        again=again,
         command=command,
         log=folded("What I tried", report) if report else "",
         **values,
@@ -189,14 +198,29 @@ def read_issue(number: str) -> dict[str, Any]:
     return json.loads(shown.stdout)
 
 
-def same_site(host: str, number: str, label: str, body: str) -> list[str]:
+def link_in(text: str) -> str:
+    """The first link to a page. A home page is often given with a novel, and is none."""
+    return next((link for link in LINK.findall(text) if urlsplit(link).path.strip("/")), "")
+
+
+def host_of(text: str) -> str:
+    """The host of that link, where it is written the way the files here are named."""
+    host = (urlsplit(link_in(text)).hostname or "").removeprefix("www.")
+    return host if HOST.fullmatch(host) else ""
+
+
+def age(issue: dict[str, Any]) -> timedelta:
+    return datetime.now(UTC) - datetime.fromisoformat(issue["createdAt"])
+
+
+def same_site(host: str, number: str, label: str, body: str) -> list[dict[str, Any]]:
     """Older open issues that ask for the same, the oldest first.
 
     Two reports about a site may be about two faults, so they also have to name the same one.
     """
     listed = call(
         *("gh", "issue", "list", "--repo", REPO, "--state", "open", "--label", label),
-        *("--limit", "500", "--json", "number,body"),
+        *("--limit", "500", "--json", "number,title,body,createdAt"),
     )
     symptom = SYMPTOM.findall(body)[:1]
     if label == "broken source" and (not symptom or "Something else" in symptom[0]):
@@ -204,12 +228,10 @@ def same_site(host: str, number: str, label: str, body: str) -> list[str]:
     found = []
     for other in json.loads(listed.stdout):
         text = other["body"] or ""
-        links = [link for link in LINK.findall(text) if urlsplit(link).path.strip("/")]
-        name = (urlsplit(links[0]).hostname or "").removeprefix("www.") if links else ""
         same = label == "new source" or SYMPTOM.findall(text)[:1] == symptom
-        if name == host and same and other["number"] < int(number):
-            found.append(str(other["number"]))
-    return sorted(found, key=int)
+        if host_of(text) == host and same and other["number"] < int(number):
+            found.append(other)
+    return sorted(found, key=lambda other: other["number"])
 
 
 def better_title(title: str, host: str) -> str | None:
@@ -286,12 +308,87 @@ def take_out(name: str, host: str) -> None:
         call("git", "rm", "-q", "-r", "--", f"fixtures/{old[2]}")
 
 
+def at_first_sight(issue: dict[str, Any], label: str, older: list[dict[str, Any]]) -> str:
+    """The answer that needs no look at the site, or nothing where the site has to be read."""
+    host = host_of(issue["body"] or "")
+    if not link_in(issue["body"] or ""):
+        return "no-link"
+    if host and label == "new source" and (ROOT / "specs" / f"{host}.yaml").is_file():
+        return "known"
+    return "duplicate" if older else ""
+
+
+def asks(text: str) -> tuple[list[str], list[str]]:
+    """What the bot goes by in an issue: the links, and the problem of a report."""
+    return LINK.findall(text), SYMPTOM.findall(text)[:1]
+
+
+def tell(answered: bool, read: bool) -> None:
+    """Tell the next jobs of the workflow what is left to do."""
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+        output.write(f"answered={'yes' if answered else ''}\nread={'yes' if read else 'no'}\n")
+
+
+def look_first(issue: dict[str, Any], number: str, label: str) -> None:
+    """Answer at once what the issue alone settles, and say whether the site is still to be read."""
+    before = os.environ.get("BEFORE")
+    if before and asks(before) == asks(issue["body"] or ""):
+        print("The edit changed neither a link nor the problem")  # A box was ticked, for example.
+        tell(answered=False, read=False)
+        return
+    host = host_of(issue["body"] or "")
+    older = same_site(host, number, label, issue["body"] or "") if host else []
+    status = at_first_sight(issue, label, older)
+    if status:
+        answer(status, {"host": host}, issue, number, label, older)
+    # The site may have changed since an old issue, so a new one is a reason to read it again.
+    stale = status == "duplicate" and all(age(other) > FRESH for other in older)
+    tell(answered=bool(status), read=stale or not status)
+
+
+def answer(
+    status: str,
+    result: dict[str, Any],
+    issue: dict[str, Any],
+    number: str,
+    label: str,
+    older: list[dict[str, Any]],
+    link: str = "",
+) -> None:
+    """Say it in the issue, and close the issue where something else covers it."""
+    first = str(older[0]["number"]) if older else ""
+    text = comment(status, result, label, asked=bool(number), link=link, older=first)
+    print(text)
+    if not number:
+        return
+    host = named(result, "was") or named(result, "host")
+    if host and (title := better_title(issue["title"], host)):
+        call("gh", "issue", "edit", number, "--repo", REPO, "--title", title)
+    call("gh", "issue", "comment", number, "--repo", REPO, "--body", text)
+    if status in ("known", "duplicate"):
+        call("gh", "issue", "close", number, "--repo", REPO, "--reason", "not planned")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("draft", type=Path)
+    parser.add_argument(
+        "draft",
+        type=Path,
+        nargs="?",
+        help="What the job that read the site left. Without it, only the issue is looked at",
+    )
     parser.add_argument("--issue", default="")
     parser.add_argument("--label", default="new source", choices=["new source", "broken source"])
+    parser.add_argument(
+        "--answered", action="store_true", help="The issue is closed already, as a duplicate"
+    )
     args = parser.parse_args()
+    if args.issue and not args.issue.isdigit():
+        raise SystemExit("not an issue number")
+    issue = read_issue(args.issue) if args.issue else {}
+    if args.draft is None:
+        look_first(issue, args.issue, args.label)
+        return
 
     left = args.draft / "result.json"
     # Reading the site may have failed or taken too long, and then it left nothing.
@@ -299,27 +396,21 @@ def main() -> None:
     host, status = result.get("host", ""), result["status"]
     if host and not HOST.fullmatch(host):
         raise SystemExit(f"not a host: {host!r}")
-    if args.issue and not args.issue.isdigit():
-        raise SystemExit("not an issue number")
 
-    issue = read_issue(args.issue) if args.issue else {}
     older = same_site(host, args.issue, args.label, issue["body"] or "") if host and issue else []
-    values = {}
+    link, number = "", args.issue
     if status in BODIES:
-        issues = [*older, args.issue] if args.issue else []
-        status, values["link"] = open_pull_request(result, args.draft / "files", issues)
-    elif older and status != "known":
-        status, values["older"] = "duplicate", older[0]
-
-    text = comment(status, result, args.label, asked=bool(args.issue), **values)
-    print(text)
-    if not args.issue:
+        issues = [str(other["number"]) for other in older] + [number] * bool(number)
+        status, link = open_pull_request(result, args.draft / "files", issues)
+        if args.answered and older:
+            # What was found belongs where the site is followed.
+            number, issue = issues[0], older[0]
+    elif args.answered:
+        print(f"{status}, and the issue was closed as a duplicate already")
         return
-    if host and (title := better_title(issue["title"], named(result, "was") or host)):
-        call("gh", "issue", "edit", args.issue, "--repo", REPO, "--title", title)
-    call("gh", "issue", "comment", args.issue, "--repo", REPO, "--body", text)
-    if status in ("known", "duplicate"):
-        call("gh", "issue", "close", args.issue, "--repo", REPO, "--reason", "not planned")
+    elif older and status != "known":
+        status = "duplicate"
+    answer(status, result, issue, number, args.label, older, link)
 
 
 if __name__ == "__main__":
