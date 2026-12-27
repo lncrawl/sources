@@ -8,7 +8,7 @@ the username says what may be done with it:
     Bearer karma    also unlock chapters, with karma
 
 Unlocking has no limit, and a login saved in the app is used for every user's downloads. Advance
-chapters are listed as far as the account's sponsorship opens them, and are never unlocked.
+chapters are listed as far as an active sponsorship opens them, and are never unlocked.
 
 A locked chapter fails instead of being saved as the page's teaser, which is also what an expired
 token leads to.
@@ -34,6 +34,8 @@ API = "https://api2.wuxiaworld.com/wuxiaworld.api.v2"
 SLUG = re.compile(r"/novel/([^/?#]+)")
 CHAPTER_URL = re.compile(r"/novel/([^/?#]+)/([^/?#]+)")
 PAGE_STATE = re.compile(r"__REACT_QUERY_STATE__\s*=\s*")
+#: The word a token is often copied with, which is not part of it.
+BEARER = re.compile(r"^Bearer(\s+|$)")
 
 #: What a username asks for, as the number of the service's unlock method. Zero never unlocks.
 UNLOCK = {"bearer": 0, "bearer karma": 1, "bearer key": 5}
@@ -147,7 +149,11 @@ def _login(ctx: Any) -> tuple[str, int]:
             "This source signs in with a token. Use the access token as the password, and 'Bearer' "
             "as the username. 'Bearer key' and 'Bearer karma' also spend those to unlock chapters."
         )
-    return credentials["password"].strip().removeprefix("Bearer ").strip(), UNLOCK[username]
+    token = BEARER.sub("", credentials["password"].strip())
+    if not token:
+        # Without one the account's chapters would be listed, and each would then fail to download.
+        raise ValueError("The password is empty. This source needs the access token there.")
+    return token, UNLOCK[username]
 
 
 def _on_page(document: Any, slug: str) -> dict[str, Any]:
@@ -234,9 +240,11 @@ def _advance_allowed(ctx: Any, novel_id: int) -> int:
     allowed = 0
     answer = _call(ctx, "Subscriptions/GetSubscriptions", _field(2, novel_id))
     for number, raw in _fields(answer):
-        if number == 1:
-            sponsor = _message(_message(raw, 3), 2)  # plan.sponsor
-            allowed = max(allowed, _number(sponsor, 6))
+        # A sponsorship that ended is still an item, and opens nothing. 2 is SubscriptionItem.active.
+        if number != 1 or not _number(raw, 2):
+            continue
+        sponsor = _message(_message(raw, 3), 2)  # plan.sponsor
+        allowed = max(allowed, _number(sponsor, 6))
     ctx.state[key] = allowed
     return allowed
 
