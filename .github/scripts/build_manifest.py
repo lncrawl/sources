@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -32,7 +33,33 @@ def normalize_host(url: str) -> str:
     return host[4:] if host.startswith("www.") else host
 
 
-def collect_specs(folder: str) -> dict:
+def git(*args: str) -> str:
+    done = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True)
+    return done.stdout
+
+
+def change_dates(*folders: str) -> dict[str, int]:
+    """File -> when it last changed, in UNIX seconds, which the app sorts its list by.
+
+    An app cannot find this out itself: its files carry the time it downloaded them. Empty in a
+    shallow checkout, where every file seems to come from the newest commit.
+    """
+    if git("rev-parse", "--is-shallow-repository").strip() == "true":
+        print("Shallow checkout, so the manifest has no dates", file=sys.stderr)
+        return {}
+    dates: dict[str, int] = {}
+    when = 0
+    for line in git(
+        "log", "--format=@%ct", "--name-only", "--no-renames", "--", *folders
+    ).splitlines():
+        if line.startswith("@"):
+            when = int(line[1:])
+        elif line:
+            dates[line] = max(when, dates.get(line, 0))
+    return dates
+
+
+def collect_specs(folder: str, dates: dict[str, int]) -> dict:
     out = {}
     for path in sorted((ROOT / folder).glob("*.yaml")):
         doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -41,6 +68,8 @@ def collect_specs(folder: str) -> dict:
             "sha": sha(path),
             "spec": doc.get("spec"),
         }
+        if entry["file"] in dates:
+            entry["updated"] = dates[entry["file"]]
         if doc.get("extends"):
             entry["extends"] = doc["extends"]
         hooks = doc.get("hooks") or {}
@@ -71,9 +100,10 @@ def collect_hooks() -> dict:
 
 
 def build() -> dict:
+    dates = change_dates("specs", "disabled")
     manifest = {
-        "specs": collect_specs("specs"),
-        "disabled": collect_specs("disabled"),
+        "specs": collect_specs("specs", dates),
+        "disabled": collect_specs("disabled", dates),
         "bases": collect_files("base", "*.yaml"),
         "hooks": collect_hooks(),
     }
