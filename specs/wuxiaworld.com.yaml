@@ -1,12 +1,15 @@
-# Wuxiaworld. The pages are served whole and only the chapter list is not: the site's gRPC service
-# holds it, which is what hooks/sites/wuxiaworld.com.py is for. A novel opens its first fifty chapters
-# to a visitor, and only those are listed.
+# Wuxiaworld. The novel page is served whole; the chapter list, chapter bodies and sign-in go
+# through the site's gRPC service, in hooks/sites/wuxiaworld.com.py. Visitors get the free
+# chapters; a token also opens what the account owns. See the hook for how to give one.
 spec: 1
 base_url: https://www.wuxiaworld.com/
 language: en
 
 hooks:
+  login: hooks/sites/wuxiaworld.com.py
   toc.items: hooks/sites/wuxiaworld.com.py
+  toc.volumes: hooks/sites/wuxiaworld.com.py
+  chapter.body: hooks/sites/wuxiaworld.com.py
 
 vars:
   slug: { on: url, regex: "/novel/([^/?#]+)" }
@@ -25,11 +28,3 @@ novel:
 toc:
   request:
     page: novel
-
-chapter:
-  body:
-    css: ".chapter-content .chapter-body"
-    pipe:
-      # Every paragraph ends in a button with the number of its comments.
-      - strip_tags: [button]
-      - paragraphs
