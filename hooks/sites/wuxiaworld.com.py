@@ -274,7 +274,8 @@ def _chapter_number(chapter: dict[int, list[Any]]) -> str:
         return ""
     decimal = _parse(chapter[4][0])
     units = decimal.get(1, [0])[0]
-    nanos = decimal.get(2, [0])[0]
+    # The billionths come as an sfixed32, four bytes, which `_parse` leaves undecoded.
+    nanos = int.from_bytes(decimal.get(2, [b""])[0], "little", signed=True)
     return f"{units}.{nanos:09d}".rstrip("0").rstrip(".")
 
 
