@@ -14,14 +14,19 @@ toc:
   request:
     get: "{novel_url}?tab=table_contents"
     paginate:
-      # A page holds the chapters of one volume, the one that is expanded.
+      # A page holds up to 50 chapters of one volume, the one that is expanded. The rest of that
+      # volume comes before the next one.
       next:
-        css: 'section.lnt-volume:has(a[aria-expanded="true"]) + section.lnt-volume a.lnt-volume-link'
+        css: '.lnt-page-nav a.lnt-page-link:-soup-contains("Next")'
         attr: href
+        fallback:
+          - css: 'section.lnt-volume:has(a[aria-expanded="true"]) + section.lnt-volume a.lnt-volume-link'
+            attr: href
   items:
-    css: "ul.lnt-chapter-rows a[href]"
+    css: ".novel_list_chapter_content li.unlock a"
     fields:
-      title: {}
+      # The link ends with a badge that says whether the chapter is free.
+      title: { pipe: [{ strip_tags: [span] }, text, trim] }
       url: { attr: href }
 
 chapter:
