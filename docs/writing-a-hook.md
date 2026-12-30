@@ -114,11 +114,15 @@ The checks enforce most of these, and `uv run poe layout` runs them on your comp
 - **Keep nothing in module-level variables.** The file is loaded once and shared by every download that runs
   at the same time. Whatever must be remembered goes in `ctx.state`.
 - **Make requests only through `ctx.session`.** It keeps to the speed the site allows.
-- **Import only what the list allows.** That is text handling, codecs, parsing, `bs4`, `Crypto` and other
-  hooks. The list is `HOOK_IMPORTS` in `.github/scripts/check_layout.py`. If you need another module, add it
-  there in the same pull request, so that the review sees it.
+- **Import only what the list allows.** That is text handling, codecs, parsing, `bs4`, `Crypto`, the errors
+  of the scraper and other hooks. The list is `HOOK_IMPORTS` in `.github/scripts/check_layout.py`. If you need
+  another module, add it there in the same pull request, so that the review sees it.
 - **Do not open files or start programs,** and do not use `eval` or `exec`.
 - **Import from `hooks/lib/` and `hooks/shared/` only.** A hook may not import from another site's file.
+
+Some sites say that you asked too much in an ordinary page, with no HTTP 429. Raise the error that the scraper
+raises for a 429, `Blocked(Layer.BEHAVIOURAL, reason, url)`, as `hooks/sites/wtr-lab.com.py` does. The app then
+leaves the site alone for a while instead of failing every chapter that is left.
 
 Format the file with `uv run poe lint-fix`, and then test the spec as usual, from
 [step 5 of Adding a source](adding-a-source.md#5-run-it-and-read-the-result).

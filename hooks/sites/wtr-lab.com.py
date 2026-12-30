@@ -49,12 +49,6 @@ SERVICE = "web"
 RAW_ID = re.compile(r"/api/chapters/(\d+)")
 
 
-class OverLimit(ValueError):
-    """This address had its share of chapters. The app reads `over_limit` and asks again later."""
-
-    over_limit = True
-
-
 def chapter_body(value: Any, document: Any, ctx: Any) -> str:
     raw_id, row = _from_slice(document)
     payload = {
@@ -70,8 +64,7 @@ def chapter_body(value: Any, document: Any, ctx: Any) -> str:
 
     answer = json.loads(ctx.session.fetch("POST", READER, json=payload).text)
     if not answer.get("success"):
-        refused = OverLimit if answer.get("requireTurnstile") else ValueError
-        raise refused(_refusal(answer))
+        raise _refusal(answer)
 
     # The POST answers with a signed address for the text rather than the text, where it once
     # carried both the refusal and the body itself.
@@ -98,17 +91,23 @@ def _from_slice(document: Any) -> tuple:
     return int(found.group(1)), rows[0]
 
 
-def _refusal(answer: dict) -> str:
+def _refusal(answer: dict) -> Exception:
     """Why the reader said no, in the site's own words.
 
     Worth separating: `CHAPTER_LOCKED` is a paywall and `requireTurnstile` is this address being
-    past its allowance, and the two want different responses from whoever reads the log.
+    past its allowance, and the two want different responses from whoever reads the log. The second
+    is the error the scraper raises for an HTTP 429, so the app leaves this site alone for a while
+    as it does any other that was asked too much.
     """
     if answer.get("requireTurnstile"):
+        from scraper.exceptions import Blocked
+        from scraper.layers import Layer
+
         seen, limit = answer.get("count"), answer.get("threshold")
         counted = f" ({seen} of {limit})" if seen and limit else ""
-        return f"this address is past the chapters it is allowed{counted}"
-    return str(answer.get("code") or answer.get("error") or "the reader refused the request")
+        reason = f"this address is past the chapters it is allowed{counted}"
+        return Blocked(Layer.BEHAVIOURAL, reason, READER)
+    return ValueError(answer.get("code") or answer.get("error") or "the reader refused the request")
 
 
 def _decrypt(blob: str) -> list:

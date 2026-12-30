@@ -41,8 +41,8 @@ instead of writing another copy.
 
 - **A hook must not import from `hooks/sites/`.** The loader refuses it, and so does CI.
 - **A hook imports only what `HOOK_IMPORTS` in `.github/scripts/check_layout.py` lists**: text, codecs, parsing,
-  `bs4`, `Crypto`, parts of `sourcelib`, and other hooks. A module the list lacks is added to it in the same
-  pull request.
+  `bs4`, `Crypto`, parts of `sourcelib`, the errors of the scraper, and other hooks. A module the list lacks is
+  added to it in the same pull request.
 - Every installed app runs a hook, so it never opens a file, starts a program or makes a client of its own: a
   request goes through `ctx.session`. `poe layout` also refuses `eval`, `exec`, `open` and dunder attributes.
 - If a base needs the hook, put it in `hooks/shared/` and bind it in the base.
@@ -69,6 +69,9 @@ The function's name is the point it serves, with an underscore for the dot: `toc
 - `ctx.state` lasts for one crawl. Use `ctx.key(name)` for a key in it, so that two hooks cannot collide. A
   chapter must not depend on what another chapter put there: chapters run in parallel.
 - **Never keep anything about a crawl in the module.** It is loaded once and shared by all of them.
+- When a page of the site says that it was asked too much, raise `Blocked(Layer.BEHAVIOURAL, reason, url)` from
+  `scraper.exceptions` and `scraper.layers`, as `hooks/sites/wtr-lab.com.py` does. The app then waits, as after an
+  HTTP 429, which needs nothing from a hook.
 - Type the parameters as `Any`.
 - The docstring says what YAML could not do, and what you tried. `hooks/shared/blogger_feed.py` is a good example.
 
