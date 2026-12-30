@@ -1,0 +1,17 @@
+spec: 1
+base_url: https://www.abertoverse.com/
+novel:
+  title: {css: h1.text-4xl.font-bold}
+toc:
+  request: {page: novel}
+  items:
+    css: a.block.p-4[href]
+    fields:
+      title:
+        pipe:
+          - strip_css: [div.flex.items-center]
+          - text
+          - trim
+      url: {attr: href}
+chapter:
+  body: {css: div.markdown-content}
