@@ -1,0 +1,50 @@
+# CSNovels. The pages are filled in by scripts, and the same values come from the site's own JSON
+# answers, which need no browser and no login. Books marked `paid` are for subscribers: the hook
+# gives those no chapters.
+spec: 1
+base_url: https://csnovels.com/
+language: en
+
+hooks:
+  toc.items: hooks/sites/csnovels.com.py
+
+vars:
+  slug: { on: url, regex: "/(?:book|chapter)/([^/?#]+)" }
+
+search:
+  request:
+    get: "{origin}/searchbook?query={query|urlencode}"
+  json: data
+  fields:
+    title: { json: title }
+    slug: { json: slug }
+    url: { const: "{origin}/book/{item.slug}" }
+    # The description here opens with a note about how the row matched, so it is left out.
+    info: { json: chaptercount, pipe: [{ replace: { pattern: "$", with: " chapters" } }] }
+
+novel:
+  request:
+    get: "{origin}/getSingleBook?slug={vars.slug}"
+  title: { json: book.title }
+  cover: { json: book.coverimage }
+  # Empty for most books.
+  authors: { json: book.author }
+  tags: { json: book.category }
+  status: { json: book.status }
+  synopsis:
+    json: book.description
+    pipe: [{ split: "\n" }, lines_to_html]
+
+toc:
+  request: { page: novel }
+
+chapter:
+  body:
+    # The server writes a free chapter into the page twice: as markup, where a chapter is one
+    # paragraph or many, and as the data the reader script starts from. The data is the same text
+    # in one shape, with a line for each paragraph.
+    css: 'script:-soup-contains("__INITIAL_CHAPTER__")'
+    regex: 'window\.__INITIAL_CHAPTER__\s*='
+    json: chaptercontent
+    # Most lines end the Windows way.
+    pipe: [{ replace: { pattern: "\\r", with: "" } }, { split: "\n" }, lines_to_html]
