@@ -890,19 +890,33 @@ def _different(pages: list[Fetched]) -> list[Fetched]:
 # --- Writing the change ---------------------------------------------------------------------------
 
 
-def _child(parent: Any, wanted: Any) -> Any:
-    """What a spec has to say so that, merged over *parent*, it comes to *wanted*."""
+def _child(parent: Any, wanted: Any, inside: str = "") -> Any:
+    """What a spec has to say so that, merged over *parent*, it comes to *wanted*.
+
+    *inside* is the key that holds them. A field that only the rows of *parent* have stays, empty.
+    """
     if not (isinstance(parent, dict) and isinstance(wanted, dict)):
         return wanted
-    out: dict[str, Any] = {key: None for key in parent if key not in wanted}
+    out: dict[str, Any] = {key: _gone(key, inside) for key in parent if key not in wanted}
     for key, value in wanted.items():
         old = parent.get(key)
         if key == "fallback" and isinstance(old, list) and value[-len(old) :] == old:
             value = value[: -len(old)]  # A parent's fallbacks follow the child's by themselves.
         elif key in parent and old == value:
             continue
-        out[key] = _child(old, value)
+        out[key] = _child(old, value, key)
     return out
+
+
+def _gone(key: str, inside: str) -> Any:
+    """What takes an inherited *key* out of the mapping that *inside* names."""
+    if inside == "fields":
+        return ""  # The schema has no null for a field of a row, but an empty one reads nothing.
+    if key == "require":
+        # Null takes it out of the nearest base only. Where that one extends another with a `require`
+        # of its own, that would come back, name a field that is empty now, and drop every row.
+        return []
+    return None
 
 
 def rewrite(text: str, before: dict[str, Any], after: dict[str, Any]) -> str:

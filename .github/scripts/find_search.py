@@ -768,9 +768,6 @@ def with_search(text: str, own: dict[str, Any], stage: dict[str, Any], root: Pat
     """*text* with *stage* as its search, so that nothing is left of the one in its base."""
     base = resolve_document({k: v for k, v in own.items() if k == "extends"}, root)
     said = _child(base.get("search"), stage)
-    # The format has no way to take a field out of a row, but an empty one reads nothing.
-    for name, how in (said.get("fields") or {}).items():
-        said["fields"][name] = "" if how is None else how
     if not said:  # The base has it already.
         return rewrite(text, own, {key: value for key, value in own.items() if key != "search"})
     if "search" in own:
