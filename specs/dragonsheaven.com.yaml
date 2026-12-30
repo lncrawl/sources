@@ -2,18 +2,42 @@ spec: 1
 base_url: https://dragonsheaven.com/
 language: en
 
+vars:
+  # The address may be the novel, its /chapters tab, or an old /novel/ link.
+  slug: { on: url, regex: "/(?:series|novel)/([^/?#]+)" }
+
+search:
+  request: { get: "{origin}/catalog?q={query|urlencode_plus}" }
+  css: "div.grid a[href^='/series/']"
+  fields:
+    title: { css: b }
+    url: { attr: href }
+
 novel:
+  request: { get: "{origin}/series/{vars.slug}" }
   title: { css: "h1" }
-  authors: { css: "p.eyebrow:-soup-contains('Author') + a" }
+  # Some authors are drawn as a picture, with no name in the page. Those stay empty.
+  authors: { css: ".row a[href^='/writers/']:not(.dh-author-link)", pipe: [{ regex: { pattern: '^\s*(.*?)\s*↗?\s*$' } }] }
+  tags: { css: ".xi-classification a.chip", all: true }
+  synopsis: { css: "section.synopsis" }
+  status: { css: ".novel-type em" }
 
 toc:
-  request:
-    page: novel
+  # The page of the novel lists only the three newest chapters.
+  request: { get: "{origin}/series/{vars.slug}/chapters" }
   items:
-    css: "a.item[href]"
+    # A chapter that costs coins shows its price, and its page has no text.
+    css: "a.item[href*='/chapter-']:not(:has(.dh-chapter-price))"
     fields:
-      title: {}
+      # "1. Prologue", or only "2." for a chapter with no name.
+      title:
+        css: .xi-ch-name
+        pipe:
+          - text
+          - trim
+          - replace: { pattern: '^(\d+)\.$', with: 'Chapter \1' }
+          - replace: { pattern: '^\d+\.\s+', with: "" }
       url: { attr: href }
 
 chapter:
-  body: { css: "article.protected", pipe: [{ strip_css: ["p#p0", "p#p2", "p#p4", "p#p6", "p#p8", "p#p10", "p#p12", "p#p14", "p#p16", "p#p18", "p#p20", "p#p22"] }, { unwrap: ["a", "span"] }, paragraphs] }
+  body: { css: "article.protected" }
