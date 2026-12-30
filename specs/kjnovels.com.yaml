@@ -1,0 +1,44 @@
+# KJNovels. A Next.js site whose novel page lists only the newest chapters. The button for the rest
+# calls `/api/`, which robots.txt disallows, but every chapter page carries the whole list.
+spec: 1
+base_url: https://kjnovels.com/
+language: en
+
+hooks:
+  toc.items: hooks/sites/kjnovels.com.py
+
+vars:
+  # Any chapter will do.
+  chapter: { on: novel, css: 'a[href^="/novel/"][href*="/chapter-"]', attr: href }
+
+search:
+  request: { get: "{origin}/search?q={query|urlencode}" }
+  css: 'div.group:has(> a[href^="/novel/"])'
+  fields:
+    # The heading of some cards arrives in a script, and the picture is always there.
+    title: { css: "img", attr: alt }
+    url: { css: 'a[href^="/novel/"]', attr: href }
+    info: { css: "p" }
+
+novel:
+  title: { css: "h1" }
+  authors: { css: 'meta[name="author"]', attr: content }
+  synopsis: { css: ".prose" }
+  tags: { css: 'a[href^="/browse?genre="]', all: true }
+
+# The rows come from hooks/sites/kjnovels.com.py, which leaves out the chapters for patrons only.
+toc:
+  request: { get: "{origin}{vars.chapter}" }
+
+chapter:
+  body:
+    css: "article > div"
+    pipe:
+      - unwrap: [a, span]
+      - paragraphs
+      # Invisible characters, in runs of hundreds. Text can need a few joiners and direction marks.
+      - replace: { pattern: '[\u200b-\u200f\u2060-\u2064\ufeff]{8,}|[\u200b\u2060-\u2064\ufeff]', with: "" }
+      # An invitation to the site's Discord, and the line of tildes above it.
+      - replace: { pattern: '(?:<p>\s*~~~\s*</p>)?<p>(?:(?!</p>).)*Join our Discord server(?:(?!</p>).)*</p>', with: "" }
+      # Last, so that a chapter with nothing else in it fails instead of being stored empty.
+      - replace: { pattern: '<p>(?:[\s\u200c-\u200f]|</?(?:b|br|em|i|strong)\s*/?>)*</p>', with: "" }
