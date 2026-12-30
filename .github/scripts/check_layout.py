@@ -20,10 +20,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SPECS, DISABLED, BASE, HOOKS = "specs", "disabled", "base", "hooks"
 HOOK_DIRS = ("shared", "sites")
 
-#: What a hook may import, with every module under each: text, codecs and parsing. Nothing that
-#: reaches the disk, another program or the network, since a request goes through `ctx.session`,
-#: which paces it and keeps it off private addresses. A hook that needs another module adds it here
-#: in the same pull request, where review sees it.
+#: What a hook may import, with every module under each: text, codecs, parsing and the errors of
+#: the scraper. Nothing that reaches the disk, another program or the network, since a request goes
+#: through `ctx.session`, which paces it and keeps it off private addresses. A hook that needs
+#: another module adds it here in the same pull request, where review sees it.
 HOOK_IMPORTS = frozenset(
     {"__future__", "base64", "binascii", "bisect", "collections", "dataclasses", "datetime"}
     | {"decimal", "enum", "functools", "hashlib", "hmac", "heapq", "html", "itertools", "json"}
@@ -31,6 +31,7 @@ HOOK_IMPORTS = frozenset(
     | {"unicodedata", "urllib.parse", "uuid", "zlib"}
     | {"bs4", "Crypto.Cipher", "Crypto.Util.Padding"}
     | {"sourcelib.core", "sourcelib.extract", "sourcelib.models", "sourcelib.spec"}
+    | {"scraper.exceptions", "scraper.layers"}
     | {"hooks.lib", "hooks.shared"}
 )
 #: Builtins that run text as code, read a file, stop for a person, or hand out the namespace.
