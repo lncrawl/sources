@@ -98,6 +98,10 @@ An installed app may be older than the tools you run here. An app loses a whole 
 that the app does not know yet. `uv run poe compat` checks that the oldest supported app can still read every
 spec, and the pull request runs it too. If it complains, leave the new key out.
 
+It also fails when that app would merge a spec with its bases another way, and names the site and the keys. The
+usual cause is a `null` for a key that two bases set: an older app deletes only the nearer one. Give the key a
+value of its own, or extend the base above.
+
 ## Style
 
 - A comment in a spec says why something is odd, or what the obvious selector would break. Nothing else needs

@@ -80,7 +80,7 @@ uv run poe resolve specs/<host>.yaml                # the spec with its base mer
 uv run poe record specs/<host>.yaml <novel-url>     # save the pages as an offline test
 uv run poe fixtures <host>                          # replay that recording, and look for menus in the text
 uv run poe layout                                   # filenames, `extends`, hook imports
-uv run poe compat                                   # the oldest supported app can read every spec
+uv run poe compat                                   # the oldest supported app reads every spec, and the same way
 ```
 
 | Flag                           | On                    | Does                                                      |
@@ -118,6 +118,8 @@ command prints nothing for about 90 seconds and then says so. See "The site asks
   keeps locked chapters out, so repeat what the base named.
 - **Installed apps have an older interpreter** and lose a whole site over one key they do not know. In a base
   that is every site below it. `poe compat` checks for it. Never raise its version to make a spec pass.
+- **In those apps a `null` deletes a key only from the nearest base that sets it**, and the value of the base
+  above comes back. `poe compat` names the host and the keys. `poe resolve` shows only the newer result.
 - **Disabling is a `git mv` to `disabled/`** with a reason that says what was seen, in words a reader
   understands. Never delete a spec. A dead site nobody wrote a spec for gets `base_url`, `disabled` and
   `novel: {}`. `extends` may not point into `disabled/`.
