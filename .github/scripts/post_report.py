@@ -23,6 +23,15 @@ VERDICTS = {
     None: "❔ **{host}** was not tried. Add the link of a novel on it to the description.",
 }
 
+#: How the search did. Any other word is not shown.
+SEARCHES = {
+    "found": "Its search finds the novel.",
+    "others": "⚠️ Its search gives results, but not this novel.",
+    "nothing": "⚠️ Its search finds nothing.",
+    "refused": "The site refused the search from here.",
+    "none": "It has no search. Add one if the site has a search box.",
+}
+
 
 def api(*args: str) -> Any:
     done = subprocess.run(["gh", "api", *args], capture_output=True, text=True, check=True)
@@ -36,6 +45,8 @@ def render(data: dict[str, Any]) -> str:
         host = "".join(c for c in str(result["host"]) if c.isalnum() or c in ".-")[:100]
         ok = result["ok"] if isinstance(result["ok"], bool) else None
         verdict = VERDICTS[ok].format(host=host)
+        if said := SEARCHES.get(str(result.get("search"))):
+            verdict += f". {said}"
         if ok is None:
             parts.append(verdict)
             continue

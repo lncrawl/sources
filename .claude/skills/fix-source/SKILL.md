@@ -117,10 +117,15 @@ Three traps when the spec extends a base:
 ## 7. Only search is broken
 
 ```bash
-uv run poe search specs/<host>.yaml "<a title from the site's front page>"
+uv run poe find-search specs/<host>.yaml <novel-url>
 ```
 
-If the site's own search fails in a browser too, set `can_search: false` and leave the rest alone.
+It asks the search for that novel. When it does not find it, it works another stage out from the site's search
+box. Run it again with `--save` to keep that, then with a second novel. If it finds no way, look at what the
+site's own search box asks for, and write it by hand: "The site has a search" in `docs/patterns.md`.
+
+If the site's own search fails in a browser too, set `can_search: false` and leave the rest alone. A site that
+refuses the search from this network proves nothing.
 
 ## 8. Prove it
 
@@ -132,15 +137,18 @@ If the site's own search fails in a browser too, set `can_search: false` and lea
 3. **Compare with the recording before you replace it.** The titles should be the same, and the number of
    chapters the same or higher. If it is lower, name the missing chapters and say why.
 4. `uv run poe record specs/<host>.yaml <novel-url>`, with the recorded novel if it still exists.
-5. `uv run poe layout` and `uv run poe fixtures <host>`. If you changed a base, run `uv run poe fixtures`
+5. `uv run poe find-search --check specs/<host>.yaml <novel-url>`. A new design often breaks the search as well,
+   and nothing else here runs it.
+6. `uv run poe layout` and `uv run poe fixtures <host>`. If you changed a base, run `uv run poe fixtures`
    for every site and `uv run poe compat`, and `try` its other sites that answer. CI runs the rest.
-6. Delete the `--pages` files, report as below, and wait. Do not commit.
+7. Delete the `--pages` files, report as below, and wait. Do not commit.
 
 ```text
 Cause: <what changed on the site, or what was wrong in the spec>
 Changed: <file>: <field>, old -> new
 Novels tested: <reported url>, <recorded url>
 Chapters: <n> before, <n> now, <n> on the site
+Search: finds the novel / the site has none / broken, and why
 Could not check: <what, and why>
 <the output of `poe try` for both>
 ```

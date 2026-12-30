@@ -1,8 +1,8 @@
 name: Try on the live site
 
-# Reviewing a source means seeing what it reads. This runs the changed specs, and "Post the live
-# report" puts the result on the pull request. Nothing here can fail the pull request: a site may be
-# down, or refuse the machine this runs on.
+# Reviewing a source means seeing what it reads. This runs the changed specs and their search, and
+# "Post the live report" puts the result on the pull request. Nothing here can fail the pull request:
+# a site may be down, or refuse the machine this runs on.
 #
 # The two are separate because this one runs code from the pull request, so it may not hold a token
 # that writes.
@@ -22,7 +22,7 @@ jobs:
   try:
     name: Run the changed specs
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:

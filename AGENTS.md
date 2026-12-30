@@ -74,7 +74,8 @@ uv run poe text <chapter-url>                       # the element that holds a c
 uv run sourcelib spec check specs/<host>.yaml       # validate one file
 uv run poe try specs/<host>.yaml <novel-url>        # run on the live site, field by field
 uv run poe read specs/<host>.yaml <novel-url>       # the chapter list, and how three chapters start and end
-uv run poe search specs/<host>.yaml "<a title>"     # the only test of a `search` stage
+uv run poe find-search specs/<host>.yaml <novel-url>  # does its search find this novel? If not, work a stage out
+uv run poe search specs/<host>.yaml "<a title>"     # run its search with words of your own
 uv run poe resolve specs/<host>.yaml                # the spec with its base merged in
 uv run poe record specs/<host>.yaml <novel-url>     # save the pages as an offline test
 uv run poe fixtures <host>                          # replay that recording, and look for menus in the text
@@ -90,6 +91,7 @@ uv run poe compat                                   # the oldest supported app c
 | `--chapter N`                  | `read`                | Prints chapter N whole                                    |
 | `--render`                     | `explain`, `text`     | Runs the page's scripts first, for a page that is empty   |
 | `--headed`                     | `draft`, `fix`        | Shows the browser, so that a person can answer a check    |
+| `--check`, `--save`            | `find-search`         | Only says whether it works, or writes the stage to the spec |
 
 A novel URL is one novel's own page, never the site's front page.
 
@@ -125,6 +127,8 @@ command prints nothing for about 90 seconds and then says so. See "The site asks
 - **What a site publishes is never a reason to turn it off**, adult stories and comics included. Comics need
   `has_manga: true`.
 - **A fixture passes long after the site changed.** Only `try` tests the site.
+- **A broken search looks like one that found nothing.** `try`, `record` and the fixtures never run it. Only
+  `find-search` tells the two apart, because it asks for a novel the site has.
 
 ## Conventions
 

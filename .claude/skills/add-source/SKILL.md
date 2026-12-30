@@ -14,12 +14,12 @@ dozen chapters. If you only have a front page, ask for a novel. `<host>` is the 
 uv run poe draft <novel-url>
 ```
 
-It looks for an existing file, tries every base, and otherwise builds a spec from the pages by rules. Act on
-its **last line**:
+It looks for an existing file, tries every base, and otherwise builds a spec from the pages by rules. Then it
+tries the search, and adds one where the spec has none. Act on its **last line**:
 
 | Last line                       | Do                                                                                  |
 | ------------------------------- | ----------------------------------------------------------------------------------- |
-| `drafted: specs/<host>.yaml`    | A base reads it. Go to step 4                                                       |
+| `drafted: specs/<host>.yaml`    | A base reads it. Go to step 4, and check every `look:` line it printed              |
 | `built: specs/<host>.yaml`      | Built by rules. Go to step 4, and check every `look:` line it printed               |
 | `partly: specs/<host>.yaml`     | A base found the chapters and could not read them. Go to step 2 for `chapter.body` only |
 | `unread`                        | No spec. It lists links that may be the chapters. Go to step 2                      |
@@ -117,7 +117,10 @@ request, since everything else is answered from it.
 1. `uv run poe read` on **a second novel** of the site, with another `--pages` file. Nothing in the spec may
    name one novel: no title, no author, no chapter words that only this novel uses.
 2. `uv run poe try specs/<host>.yaml <novel-url> --sample 10`, since odd chapters come in groups.
-3. If the spec or its base has a `search`: `uv run poe search specs/<host>.yaml "<the novel's title>"`.
+3. `uv run poe find-search specs/<host>.yaml <second novel-url>`. It says whether the search finds that novel.
+   Where there is no search, or it finds nothing, it works a stage out: run it again with `--save` to keep that,
+   and read the titles it printed. If it finds no way and the site has a search box, write the stage by hand:
+   "The site has a search" in `docs/patterns.md`.
 4. `uv run poe record specs/<host>.yaml <novel-url>`, on the short novel. Skip it when the spec uses `render`
    and the list is long.
 5. `uv run poe layout` and `uv run poe fixtures <host>`. Add `uv run poe compat` when the spec uses a key or a
@@ -129,7 +132,7 @@ Spec: specs/<host>.yaml (extends <base>, or standalone)
 Novels tested: <url 1>, <url 2>
 Chapters: <n> found, <n> on the site. First "<title>", last "<title>"
 Fields with none: <list>
-Search: works / none on this site / not checked
+Search: finds the novel / the site has none / could not be worked out, and why
 Could not check: <what, and why>
 <the output of `poe try`>
 ```

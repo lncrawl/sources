@@ -167,8 +167,12 @@ If the spec extends a template and your change seems to do nothing, read
 ## Only the search is broken
 
 ```bash
-uv run poe search specs/example.com.yaml "a title from the front page"
+uv run poe find-search specs/example.com.yaml https://example.com/novel/some-title
 ```
+
+This asks the search for a novel you know the site has. If the search does not find it, the command works
+another one out from the search box of the site. Run it again with `--save` to write that to the spec. If it
+finds no way, see [The site has a search](patterns.md#the-site-has-a-search).
 
 Try the search on the site itself as well. If it fails there too, set `can_search: false` in the spec and
 leave the rest alone. Keep the `search` section in the file, so that it can be turned on again later.

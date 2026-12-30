@@ -105,8 +105,28 @@ PROBLEMS = {
     "text": "the chapters are there, but some of their text is not found",
     "request": "the site does not answer the way this source asks",
 }
+#: How the search of the source did, in the pull request and in an issue. Not every answer matters in
+#: an issue, and nothing is said where the search was not looked at.
+SEARCHES = {
+    "found": "It finds this novel.",
+    "others": "It gives results, but not this novel. Somebody has to look at it.",
+    "nothing": "It finds nothing. Somebody has to look at it.",
+    "refused": "The site refused it from here, so it is not tested.",
+    "none": "There is none. Add one if the site has a search box.",
+    "off": "It is turned off.",
+}
+SEARCH_NOTES = {
+    "found": " Its search finds this novel too.",
+    "others": " **Search does not find this novel here either**, so that needs somebody to fix it.",
+    "nothing": " **Search finds nothing here either**, so that needs somebody to fix it.",
+    "refused": " The site refused the search from here, so I could not test that.",
+    "none": " **This source has no search**, and I could not work one out.",
+    "off": " Its search is turned off, because the one of the site did not work.",
+}
 #: The words that tell one problem of a report from another.
 SYMPTOM = re.compile(r"### What goes wrong\s+([^\n]+)")
+#: What shows a reviewer the result, each given the spec and the link of the novel.
+TASKS = ("read", "find-search --check")
 #: For how long another issue about the same site would only get the same answer again.
 FRESH = timedelta(days=7)
 HOST = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
@@ -129,8 +149,9 @@ def comment(
     notes = []
     if left_out := number(result, "left_out"):
         notes.append(f" It leaves out {left_out} more, which usually are locked.")
-    if result.get("search") is False:
-        notes.append(" **Search finds nothing here either**, so that needs somebody to fix it.")
+    search = str(result.get("search"))
+    if result.get("symptom") == "search" or search in ("nothing", "others"):
+        notes.append(SEARCH_NOTES.get(search, ""))
     if status == "unfixed" and named(result, "now"):
         notes.append(" Its address leads to **{now}** now.".format(now=named(result, "now")))
     if result.get("unreleased") is True:
@@ -191,15 +212,17 @@ def named(result: dict[str, Any], name: str) -> str:
 def describe(result: dict[str, Any], issues: list[str]) -> str:
     """The body of the pull request."""
     parts = [BODIES[result["status"]]]
+    if said := SEARCHES.get(str(result.get("search"))):
+        parts.append(f"**Search:** {said}")
     if changes := [plain(change) for change in result.get("changes") or []][:10]:
         parts.append("**What changed**\n\n" + "\n".join(f"- {c}" for c in changes))
     if doubts := [plain(doubt) for doubt in result.get("doubts") or []][:10]:
         parts.append("**Look at these first**\n\n" + "\n".join(f"- [ ] {d}" for d in doubts))
-    if result["status"] != "drafted":
-        host, link = result["host"], str(result.get("url"))
-        if LINK.fullmatch(link):
-            command = f"uv run poe read specs/{host}.yaml {quoted(link)}"
-            parts.append(f"To see the list and the text:\n\n{code_block(command)}")
+    host, link = result["host"], str(result.get("url"))
+    if result["status"] != "drafted" and LINK.fullmatch(link):
+        commands = [f"uv run poe {task} specs/{host}.yaml {quoted(link)}" for task in TASKS]
+        shown = code_block("\n".join(commands))
+        parts.append(f"To see the list and the text, and to try the search:\n\n{shown}")
     parts.append(folded("What it read", result.get("report") or ""))
     parts += [f"Closes #{issue}" for issue in issues]
     return "\n\n".join(parts)

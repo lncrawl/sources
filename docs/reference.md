@@ -86,6 +86,9 @@ Filters: `{query|urlencode}`, `urlencode_plus`, `plus`, `lower`, `slug`. There i
 A **var** is an extractor plus `on`: `url`, `novel` (the default), `chapter`, or a request of its own. `renew: true`
 reads it again when a request that uses it is refused.
 
+The app downloads a chapter without reading the novel again, so a chapter cannot use an `on: novel` var. Save the
+value with each row instead, as `manga: { const: "{vars.manga_id}" }`, and use `{chapter.manga}`.
+
 ## Pipe steps
 
 Steps that work on markup come first. `paragraphs` and `text` end that part, so a text step after a markup step
@@ -162,6 +165,7 @@ Each starts with `uv run poe`. `uv run poe` alone lists them all.
 | `try <spec> <novel-url>`             | Runs a spec on the live site, field by field. `--pages FILE` keeps the pages, `--sample N` reads N chapters, `--toc-pages N` walks only N pages of the list |
 | `read <spec> <novel-url>`            | Prints the chapter list, and how three chapters start and end. `--pages FILE`, and `--chapter N` for one chapter in full |
 | `search <spec> "<words>"`            | Runs the search of a spec                                               |
+| `find-search <spec> <novel-url>`     | Says whether the search finds that novel, and works a `search` stage out where it does not. `--check` only says it, and `--save` writes the stage to the spec |
 | `resolve <spec>`                     | Prints a spec with its base merged in                                   |
 | `record <spec> <novel-url>`          | Saves the pages as an offline test in `fixtures/`                       |
 | `fixtures [host ...]`                | Replays recordings offline, and looks for menus and forms in the text   |

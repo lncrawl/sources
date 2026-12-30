@@ -17,6 +17,7 @@ Paste the output of:
 - [ ] The number of chapters matches the site, and I read the first and last titles
 - [ ] I read how a chapter starts and ends, and the text has no adverts, menus or buttons in it
 - [ ] It works on a second novel of the site
+- [ ] `poe find-search` finds the novel, or the site has no search
 - [ ] The filename is the host of the site, and `base_url` agrees with it
 
 ## Notes

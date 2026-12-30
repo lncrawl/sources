@@ -1,12 +1,13 @@
 name: Search health
 
-# Nothing else tests a `search` stage: `try` skips it, a recording does not capture it, and the
-# rest of CI never runs it. A site does not report the failure either — a renamed form field or a
-# dropped class answers 200 with the empty results page — so a search that finds nothing is
-# indistinguishable from a search nobody has used. Seven hosts were in that state on 2026-08-09.
+# Asks every site with a search for a novel it has. `try` skips the `search` stage and a recording
+# does not hold it. A site does not report the failure either: a renamed form field or a dropped
+# class answers 200 with the empty results page, so a search that finds nothing is indistinguishable
+# from a search nobody has used. Seven hosts were in that state on 2026-08-09.
 #
-# The query is the title of the novel each host's own fixture was recorded from, so every host is
-# asked for a book it demonstrably carries and there is no list of search terms to maintain.
+# The query is the title of the novel each host's own fixture was recorded from, so there is no list
+# of search terms to maintain. The page of the run lists the searches that did not find it. To repair
+# one, run `poe find-search` on it.
 
 on:
   schedule:

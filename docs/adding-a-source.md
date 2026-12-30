@@ -220,11 +220,16 @@ Then two last checks:
 
 1. **Try a second novel.** One spec serves every novel on the site, so nothing in it may depend on the one
    you tested with.
-2. **Try the search, if the site has one.** Nothing else tests it:
+2. **Try the search.** The commands above never run it, and a broken search looks just like one that found
+   nothing. This asks it for a novel you know the site has:
 
    ```bash
-   uv run poe search specs/example.com.yaml "a title the site has"
+   uv run poe find-search specs/example.com.yaml https://example.com/novel/some-title
    ```
+
+   If the spec has no search yet, or the search does not find the novel, the command looks for the search box
+   of the site and works the `search` section out. Run it again with `--save` to write that to your spec. If it
+   finds no way, see [The site has a search](patterns.md#the-site-has-a-search).
 
 ## 6. Record it
 
