@@ -1,0 +1,40 @@
+spec: 1
+base_url: https://www.abertoverse.com/
+language: en
+
+vars:
+  slug: { on: url, regex: "/novels/([^/?#]+)" }
+
+novel:
+  title: { css: h1.text-4xl }
+  # The page's own metadata names the site, with a cover on localhost.
+  cover: { css: "img.object-cover[src*='novel-covers']", attr: src }
+  authors: { css: "h1.text-4xl ~ p a[href^='/profile']" }
+  tags: { css: "h1.text-4xl ~ div.flex-wrap.gap-2 span", all: true }
+  synopsis: { css: "h1.text-4xl ~ p.leading-relaxed" }
+  status: { css: "h1.text-4xl ~ div:last-of-type span" }
+
+toc:
+  # The page shows 15 chapters and keeps the rest in script. With this header the
+  # site answers with that data alone, as plain JSON. The address differs from the
+  # novel's because recordings keep one page for each address.
+  request:
+    get: "{origin}/novels/{vars.slug}?_rsc=1"
+    headers: { RSC: "1" }
+  items:
+    regex: '"chapters":(?=\[)'
+    json: "$"
+    fields:
+      title: { json: title }
+      # Not chapterNumber, which is another chapter wherever the two differ.
+      number: { json: id }
+      url: "{origin}/novels/{vars.slug}/chapter/{item.number}"
+
+chapter:
+  body:
+    css: div.markdown-content
+    pipe:
+      # Pictures come as a bare address, and most chapters close with a marker.
+      - strip_matching: { pattern: '(?i)^\s*(https?://\S+|\(end of (this )?chapter\))\s*$', tags: [p] }
+      - unwrap: [a, span]
+      - paragraphs
