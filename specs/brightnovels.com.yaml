@@ -1,0 +1,54 @@
+spec: 1
+base_url: https://brightnovels.com/
+
+# A Laravel site built on Inertia. A page carries its data in an attribute, with every quote
+# escaped, so it is asked for the way the site's own links ask: with the two Inertia headers
+# the answer is that data as JSON. The version is the site's build, and a request that
+# names another build is refused with a 409.
+vars:
+  slug: { on: url, regex: "/series/([^/?#]+)" }
+  version:
+    on: { get: "{origin}/privacy" }
+    regex: "&quot;version&quot;:&quot;([0-9a-f]+)&quot;"
+    renew: true
+
+search:
+  request: { get: "{origin}/api/search?query={query|urlencode}" }
+  json: data.series
+  fields:
+    title: { json: title }
+    slug: { json: slug }
+    url: "{origin}/series/{item.slug}"
+
+novel:
+  request:
+    get: "{origin}/series/{vars.slug}"
+    headers: { X-Inertia: "true", X-Inertia-Version: "{vars.version}" }
+  title: { json: props.series.title }
+  cover: { json: props.series.cover.url }
+  # The site names no author. The account that posts a series is its translator.
+  translators: { json: props.series.user.name }
+  tags: { json: "props.series.genres.*.name" }
+  synopsis: { json: props.series.description, pipe: [parse_html, { unwrap: [a, span] }, paragraphs] }
+  status: { json: props.series.story_state }
+  alt_titles: { json: props.series.alt_title }
+
+toc:
+  # The full list also names the paid chapters, which answer with their first lines only.
+  request: { get: "{origin}/series/{vars.slug}/chapters/free" }
+  items:
+    json: chapters
+    sort_by: index
+    fields:
+      title: { json: name }
+      index: { json: index }
+      slug: { json: slug }
+      url: "{origin}/series/{vars.slug}/{item.slug}"
+
+chapter:
+  request:
+    get: "{chapter.url}"
+    headers: { X-Inertia: "true", X-Inertia-Version: "{vars.version}" }
+  body:
+    json: props.chapter.content
+    pipe: [parse_html, { unwrap: [a, span] }, paragraphs]
