@@ -32,6 +32,7 @@ from draft_source import (
     missing,
     run,
 )
+from find_search import look_for_search
 from repair_spec import Repaired, Repairer, Watching, _same, broken, remember, rewrite
 from scraper.exceptions import Blocked
 from scraper.failure import status_code
@@ -41,7 +42,6 @@ from sourcelib.repository import Repository, normalise_host
 from sourcelib.spec.parse import parse_yaml
 from sourcelib.tools.draft import SharingFetcher
 from sourcelib.tools.render import format_trial
-from sourcelib.tools.trial import run_search_trial
 
 PUBLISHED = "https://lncrawl.github.io/sources/manifest.json"
 #: The answers of the report form, by the words that tell them apart.
@@ -76,6 +76,7 @@ def fix(url: str, report: str = "") -> dict[str, Any]:
         if "disabled" in own:
             result = case.turned_off(result, str(own["disabled"]))
         if result["status"] in ("fixed", "moved", "back"):
+            case.search(result)
             case.save(result)
     return result
 
@@ -162,12 +163,25 @@ class Case:
         }
         if self.symptom == "junk" and (reason := accepted().get(self.host)):
             done.doubts.insert(0, reason.partition(". ")[0].rstrip("."))
-        if self.symptom == "search":
-            title = trial.summary.get("title", "")
-            found = run_search_trial(self.path, title, self.site, root=ROOT, text=self.text)
-            self.log.append(format_trial(found))
-            facts["search"] = found.ok
-        return self.result("works", done, **facts)
+        result = self.result("works", done, **facts)
+        # Nobody says so when the novel is found by its link and not by its name.
+        if self.symptom in ("search", ""):
+            self.search(result)
+            if result["changes"]:
+                result["status"] = "fixed"
+        return result
+
+    def search(self, result: dict[str, Any]) -> None:
+        """Try the search, and repair it. One is only added where the report asks for it."""
+        if "search" in result:
+            return
+        add = self.symptom == "search"
+        looked = look_for_search(self.path, self.url, self.site, self.text, add=add)
+        self.text = looked.text
+        result["search"] = looked.answer.verdict
+        result["report"] = "\n".join([result["report"], "", *looked.log])
+        for name, found in (("changes", looked.changes), ("doubts", looked.doubts)):
+            result[name] = [*result.get(name, []), *found]
 
     # --- It does not ----------------------------------------------------------------------------
 

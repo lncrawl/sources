@@ -37,8 +37,8 @@ jobs:
       # --strict in the task fails it when no document was found, so a wrong path cannot pass.
       - run: uv run poe check
 
-      # The checks above use the interpreter in uv.lock. Installed apps have an older one, and a spec
-      # it cannot read is a site they lose.
+      # The checks above use the interpreter in uv.lock. Installed apps have an older one. A spec it
+      # cannot read is a site they lose, and one it merges differently is a site they read wrongly.
       - run: uv run poe compat
 
       # Only publishing runs these two scripts, and there a mistake shows after the tag is made.

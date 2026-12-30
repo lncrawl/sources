@@ -1,5 +1,6 @@
 # Dreame. The pages are a Next.js app over an API that answers without an account, so every stage
-# reads the API. Most of a book is sold by the chapter, and only the free ones are listed.
+# reads the API. Most of a book is sold by the chapter or kept for the site's app, and only what the
+# web gives in full is listed.
 spec: 1
 base_url: https://www.dreame.com/
 
@@ -36,10 +37,12 @@ toc:
     page: novel
   items:
     json: "data.pager.chap_list"
-    # A chapter that has to be bought answers with its first few lines only.
-    require: [free]
+    # A chapter that has to be bought, or that only the site's app shows whole, answers with its
+    # first 800 characters. Either one can be marked as readable by the other field.
+    require: [free, whole]
     fields:
       free: { json: is_free, pipe: [{ reject: { pattern: "^0$" } }] }
+      whole: { json: show_all, pipe: [{ reject: { pattern: "(?i)^false$" } }] }
       chapter_id: { json: id }
       title: { json: title }
       url: { const: "{origin}/story/{vars.book}/{item.chapter_id}" }

@@ -28,7 +28,7 @@ the exception, because it belongs to many sites at once.
 ```bash
 uv run poe try specs/<host>.yaml <novel-url>       # paste this output into the pull request
 uv run poe read specs/<host>.yaml <novel-url>      # the chapter list, and how chapters start and end
-uv run poe search specs/<host>.yaml "<a title>"    # only if the site has a search
+uv run poe find-search specs/<host>.yaml <novel-url>  # the search finds this novel, or how to add one
 uv run poe record specs/<host>.yaml <novel-url>    # save the pages as an offline test
 ```
 
@@ -41,9 +41,9 @@ A wrong source can pass every test, so please look at the result yourself:
 `uv run poe all` runs every check the pull request will run. It takes a few minutes, and you may skip it,
 because the pull request runs the same checks for you.
 
-The pull request also gets a comment that shows the changed specs run on their live sites. It uses the first
-link to that site in your description, or the recorded novel. Some sites block the machine it runs on, so a
-failure there does not prove that the spec is wrong.
+The pull request also gets a comment that shows the changed specs run on their live sites, and whether their
+search finds the novel. It uses the first link to that site in your description, or the recorded novel. Some
+sites block the machine it runs on, so a failure there does not prove that the spec is wrong.
 
 If you used an AI tool, you are still the one who checked the result.
 
@@ -97,6 +97,10 @@ not. Please read it first.
 An installed app may be older than the tools you run here. An app loses a whole site when its spec uses a key
 that the app does not know yet. `uv run poe compat` checks that the oldest supported app can still read every
 spec, and the pull request runs it too. If it complains, leave the new key out.
+
+It also fails when that app would merge a spec with its bases another way, and names the site and the keys. The
+usual cause is a `null` for a key that two bases set: an older app deletes only the nearer one. Give the key a
+value of its own, or extend the base above.
 
 ## Style
 

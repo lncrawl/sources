@@ -1,14 +1,14 @@
 """Ask every searchable host to find the novel this repository already recorded from it.
 
-Nothing else tests a `search` stage. `try` skips it, a recording does not capture it, and CI never
-runs it, so a search that finds nothing looks exactly like a search nobody has used. Sites do not
+Only this and the report on a pull request test a `search` stage. `try` skips it and a recording does
+not hold it, so a search that finds nothing looks exactly like a search nobody has used. Sites do not
 report the failure either: send a renamed form field or select a class the theme dropped and the
 answer is `200` with the empty results page.
 
-That is not hypothetical. On 2026-08-09 seven hosts were returning nothing — a search field renamed
+That is not hypothetical. On 2026-08-09 seven hosts were returning nothing: a search field renamed
 from `searchkey` to `keyword` on one deployment of a family whose siblings still want the old name,
 a heading that lost the class the selector matched on, an endpoint moved under `/novel-list/`, a
-theme replaced wholesale — and every one of them passed every other gate.
+theme replaced wholesale. Every one of them passed every other gate.
 
 **The query comes from the host's own fixture.** A recording stores the title of the novel it was
 made from, so each host is asked for a book it demonstrably carries, and the check needs no list of
@@ -19,55 +19,28 @@ not checked, which is one more reason to record one.
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
+import os
 import pathlib
-import re
 import subprocess
 import sys
+from collections import Counter
+from typing import Any
 
 from parts import add_part
+from reporting import plain
 from sourcelib import Repository
+from sourcelib.tools.fixtures import hosts, load
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
-#: Errors that are the host refusing us rather than the spec being wrong. Reported, never failed on:
-#: a challenge is `health.yml`'s subject, and a spec cannot fix one.
-REFUSALS = (
-    "challenge",
-    "Super Bot Fight",
-    "no detection layer",
-    "Exhausted",
-    "Impassable",
-    "timed out",
-    "the browser exited",
-    "Server Error",
-)
-
-
-def recorded_title(host: str) -> str:
-    path = ROOT / "fixtures" / host / "recording.json.gz"
-    try:
-        with gzip.open(path, "rt", encoding="utf-8") as handle:
-            return str((json.load(handle).get("expected") or {}).get("title") or "")
-    except Exception:
-        return ""
-
-
-def queries(title: str) -> list[str]:
-    """The title, then a shorter piece of it.
-
-    A host that matches on a whole phrase answers the first; one that matches word by word, or
-    that has since renamed the novel slightly, answers a later one. Reporting the best of the
-    three keeps a fuzzy search engine from reading as a broken stage.
-    """
-    words = [word for word in re.split(r"\W+", title) if len(word) > 3]
-    out = [title.strip()]
-    if len(words) >= 2:
-        out.append(" ".join(words[:2]))
-    if words:
-        out.append(max(words, key=len))
-    return [q for q in dict.fromkeys(out) if q]
+#: What the summary says about a host. The other verdicts need nobody to do anything: a refusal is
+#: `health.yml`'s subject, and a spec cannot fix one.
+WORDS = {
+    "nothing": "finds nothing",
+    "others": "gives results, but not the recorded novel",
+    "timeout": "took too long",
+}
 
 
 def searchable(host: str) -> bool:
@@ -81,21 +54,44 @@ def searchable(host: str) -> bool:
     return spec.search is not None and spec.can_search is not False
 
 
-def ask(host: str, query: str, timeout: int) -> tuple[int, str]:
+def ask(host: str, url: str, title: str, timeout: int) -> dict[str, Any]:
+    """What `find_search.py` says, in a process of its own so that a browser that hangs can end."""
+    script = pathlib.Path(__file__).with_name("find_search.py")
+    command = [sys.executable, str(script), "--check", "--json", f"--title={title}"]
     try:
-        result = subprocess.run(
-            [sys.executable, "-m", "sourcelib"]
-            + ["run", "search", f"specs/{host}.yaml", query, "--json"],
+        done = subprocess.run(
+            [*command, f"specs/{host}.yaml", url],
             capture_output=True,
             text=True,
             timeout=timeout,
-            cwd=str(ROOT),
+            cwd=ROOT,
         )
-        report = json.loads(result.stdout)
-    except Exception as error:
-        return -1, f"{type(error).__name__}: {error}"[:160]
-    finding = (report.get("findings") or [{}])[0]
-    return int(finding.get("count") or 0), str(report.get("error") or finding.get("detail") or "")
+    except subprocess.TimeoutExpired:
+        return {"verdict": "timeout", "detail": f"no answer in {timeout} seconds"}
+    try:
+        return json.loads(done.stdout)
+    except ValueError:
+        raise SystemExit(f"{host}: the check itself failed\n{done.stderr}") from None
+
+
+def summarise(rows: list[dict[str, Any]], tally: Counter[str], without: int) -> str:
+    """The hosts somebody should look at, for the page of the run."""
+    lines = [f"### {tally['found']} of {len(rows)} searches find the recorded novel\n"]
+    if wrong := [row for row in rows if row["verdict"] in WORDS]:
+        lines += ["| Host | Its search | Detail |", "|---|---|---|"]
+        lines += [
+            f"| {row['host']} | {WORDS[row['verdict']]} | {plain(row.get('detail', ''))} |"
+            for row in wrong
+        ]
+    if tally["refused"]:
+        lines.append(
+            f"\n{tally['refused']} sites refused this machine, which says nothing about them."
+        )
+    if without:
+        lines.append(
+            f"\n{without} recorded sources have no search. `poe find-search` looks for one."
+        )
+    return "\n".join(lines) + "\n"
 
 
 def main() -> int:
@@ -106,52 +102,35 @@ def main() -> int:
     add_part(parser)
     args = parser.parse_args()
 
-    wanted = args.hosts or sorted(
-        path.parent.name for path in (ROOT / "fixtures").glob("*/recording.json.gz")
-    )
-
-    rows = []
-    for host in wanted[args.part]:
-        if not (ROOT / "specs" / f"{host}.yaml").exists():
-            continue
-        title = recorded_title(host)
+    rows: list[dict[str, Any]] = []
+    # Shared out after the hosts without a search are gone, so that every part gets as many.
+    wanted = [
+        host for host in args.hosts or hosts(ROOT) if (ROOT / "specs" / f"{host}.yaml").exists()
+    ]
+    able = [host for host in wanted if searchable(host)]
+    for host in able[args.part]:
+        recording = load(ROOT, host)
+        title = str(recording.expected.get("title") or "")
         if not title:
             rows.append({"host": host, "verdict": "no-title"})
             continue
-        if not searchable(host):
-            rows.append({"host": host, "verdict": "no-search-stage"})
-            continue
+        answer = ask(host, recording.url, title, args.timeout)
+        rows.append({"host": host, "title": title, **answer})
+        shown = answer.get("query") or str(answer.get("detail", ""))[:60]
+        print(f"{host:34} {answer['verdict']:10} {answer.get('count', 0):>4}  {shown}", flush=True)
 
-        best, detail, used = 0, "", ""
-        for query in queries(title):
-            count, note = ask(host, query, args.timeout)
-            detail = detail or note
-            if count > best:
-                best, used, detail = count, query, note
-            if best:
-                break
-        verdict = "ok" if best else ("refused" if any(w in detail for w in REFUSALS) else "empty")
-        rows.append(
-            {
-                "host": host,
-                "verdict": verdict,
-                "results": best,
-                "query": used,
-                "title": title,
-                "detail": detail[:200],
-            }
-        )
-        print(f"{host:34} {verdict:16} {best:>4}  {used or detail[:60]}", flush=True)
-
-    tally: dict = {}
-    for row in rows:
-        tally[row["verdict"]] = tally.get(row["verdict"], 0) + 1
+    tally = Counter(row["verdict"] for row in rows)
+    report = {"tally": tally, "rows": rows}
     pathlib.Path(args.output).write_text(
-        json.dumps({"tally": tally, "rows": rows}, indent=2, ensure_ascii=False) + "\n"
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as page:
+            page.write(summarise(rows, tally, len(wanted) - len(able)))
     print("\n" + ", ".join(f"{count} {name}" for name, count in sorted(tally.items())))
-    # Only `empty` fails: the stage ran, the host answered, and nothing came back.
-    return 1 if tally.get("empty") else 0
+    # Only this fails: the stage ran, the host answered, and nothing came back. Results without the
+    # recorded novel may mean that the site does not have it any more.
+    return 1 if tally["nothing"] else 0
 
 
 if __name__ == "__main__":

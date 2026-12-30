@@ -26,6 +26,7 @@ have one usual cause.
 | `Chapter() got multiple values for keyword argument 'id'`        | A row field is named `id`, `body`, `images`, `success` or `crawler_version`. Call it `chapter_id` |
 | `schema/source.v1.json is out of date`                           | `uv.lock` was upgraded without generating the schema again. The message has the command      |
 | `lncrawl-sourcelib X refuses N of M served specs`                | A spec uses a key that the oldest supported app does not know. Leave the key out             |
+| `lncrawl-sourcelib X resolves N of M served specs differently`   | Usually a `null` for a key that two bases set. Older apps delete only the nearer one. Give the key a value of its own, or extend the base above |
 
 ## The site asks for a person
 

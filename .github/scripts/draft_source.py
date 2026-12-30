@@ -24,11 +24,12 @@ from urllib.parse import urlsplit
 import yaml
 from bs4 import BeautifulSoup
 from build_spec import SHOWN, Built, build
+from find_search import look_for_search
 from find_text import text_of
 from requests import RequestException
 from scraper.exceptions import Blocked
 from scraper.failure import status_code
-from sourcelib.net.protocol import Fetched
+from sourcelib.net.protocol import Fetched, Fetcher
 from sourcelib.net.scraper import ScraperFetcher, describe_failure
 from sourcelib.repository import normalise_host
 from sourcelib.tools.draft import SharingFetcher
@@ -168,8 +169,23 @@ def draft(url: str) -> dict[str, Any]:
                 # still works.
                 run("run", "record", str(path), url)
             status = "drafted" if works else "partly"
-            return {"status": status, "host": path.stem, "report": report}
-        return from_rules(url, host, build(url, fetcher, ROOT), report)
+            return search_too({"status": status, "host": path.stem, "report": report}, url, fetcher)
+        result = from_rules(url, host, build(url, fetcher, ROOT), report)
+        return search_too(result, url, fetcher) if result["status"] in MADE else result
+
+
+def search_too(result: dict[str, Any], url: str, fetcher: Fetcher) -> dict[str, Any]:
+    """Try the search of a new spec, and add one where it has none. Its base may be wrong about it."""
+    path = ROOT / "specs" / f"{result['host']}.yaml"
+    looked = look_for_search(path, url, fetcher, path.read_text(encoding="utf-8"))
+    if looked.changes:
+        path.write_text(looked.text, encoding="utf-8")
+    found = {
+        "search": looked.answer.verdict,
+        "report": "\n".join([result["report"], "", *looked.log]),
+        "doubts": [*result.get("doubts", []), *looked.doubts],
+    }
+    return result | found
 
 
 def from_rules(url: str, host: str, built: Built, report: str) -> dict[str, Any]:
