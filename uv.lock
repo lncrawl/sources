@@ -397,7 +397,7 @@ wheels = [
 
 [[package]]
 name = "lncrawl-sourcelib"
-version = "0.6.5"
+version = "0.6.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -409,9 +409,9 @@ dependencies = [
     { name = "regex" },
     { name = "soupsieve" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/28/22/e2a5fb87c1b78fef9668b142fbd2303fc671a47ece9da5224965dae8a3e8/lncrawl_sourcelib-0.6.5.tar.gz", hash = "sha256:bf580a854c4f0aa89949b3d2587377a87a7e44f2bd94b23ad1d5129884540e61", size = 352789, upload-time = "2026-12-30T20:29:19.43Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3c/85/a2e7c429cc80e363f50ba36335cf8d941bba6b78663541670898a2370af6/lncrawl_sourcelib-0.6.6.tar.gz", hash = "sha256:64610ae02aa772abb772040e705c8ae2da65129d70f71c0f8b72b918b580d069", size = 353705, upload-time = "2026-12-30T23:26:14.722Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6b/c8/f6abab5d451446fea5d7cb667e889bb6484aaee42ec8a553352a6f8dec81/lncrawl_sourcelib-0.6.5-py3-none-any.whl", hash = "sha256:9c8d4a6a9ecf671a8ffc29d53b651f38804ce9f7a850895813204a977a965dbf", size = 127870, upload-time = "2026-12-30T20:29:18.138Z" },
+    { url = "https://files.pythonhosted.org/packages/76/81/cb66f02ccdabfc0dca4772044d1d9d5d5af8c7be0f09184c0f402a6b9890/lncrawl_sourcelib-0.6.6-py3-none-any.whl", hash = "sha256:2256a5c2e96c6c6450d3cc5258568f9e9b18722cc1b44de15abe2f09f5c6b698", size = 128212, upload-time = "2026-12-30T23:26:13.453Z" },
 ]
 
 [package.optional-dependencies]
