@@ -8,15 +8,12 @@ novel:
 
 toc:
   request:
-    get: "{novel_url}"
-    paginate:
-      last: { css: "a[href*='/chapters/']", attr: href, all: true, pipe: [{ regex: { pattern: "/chapters/(\\d+)" } }, max] }
-      url: "{novel_url}/chapters/{page}"
+    page: novel
   items:
-    css: "main a.group.items-center.border-b[href*='/novel/']"
+    css: "a.item[href]"
     fields:
-      title: { css: "span.block" }
+      title: {}
       url: { attr: href }
 
 chapter:
-  body: { css: "#reader-body" }
+  body: { css: "article.protected", pipe: [{ strip_css: ["p#p0", "p#p2", "p#p4", "p#p6", "p#p8", "p#p10", "p#p12", "p#p14", "p#p16", "p#p18", "p#p20", "p#p22"] }, { unwrap: ["a", "span"] }, paragraphs] }
