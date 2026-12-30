@@ -5,13 +5,19 @@ hooks:
   toc.volumes: hooks/sites/royalroad.com.py
   toc.items: hooks/sites/royalroad.com.py
 
+vars:
+  # Readers also paste the link of a chapter, which has the novel's address in front.
+  fiction: { on: url, regex: "(/fiction/\\d+(?:/(?!chapter/)[^/?#]+)?)" }
+
 novel:
+  request:
+    get: "{origin}{vars.fiction}"
   tags: { css: "span.tags a", all: true }
   status: { css: ".fiction-info span.label-default", all: true }
 
 toc:
   request:
-    get: "{novel_url}"
+    page: novel
 
 chapter:
   body:
