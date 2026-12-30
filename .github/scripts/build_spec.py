@@ -22,12 +22,11 @@ from urllib.parse import parse_qsl, urljoin, urlsplit
 import yaml
 from bs4 import BeautifulSoup, Tag
 from check_recordings import look
-from find_text import best_element, is_prose, readable, text_of
+from find_text import PLAIN, best_element, is_prose, readable, selector_for, text_of
 from sourcelib import Interpreter, Repository
 from sourcelib.core.urls import normalise_host, origin_of
 from sourcelib.net.protocol import Fetcher
 from sourcelib.net.scraper import describe_failure
-from sourcelib.tools.explain import selector_for as shortest
 from sourcelib.tools.trial import Trial, run_trial
 
 #: Lists whose chapters are opened. Each one asks the site for up to three pages.
@@ -39,9 +38,6 @@ SHOWN = 4
 #: Shorter than this is a notice or a locked chapter.
 READABLE = 400
 
-#: A selector made of plain names. They come from a website and end up in a file, so nothing else is
-#: taken. It also leaves out names such as `md:flex`, which a selector would have to escape.
-PLAIN = re.compile(r"[a-z][\w-]*(?:[.#][A-Za-z_][\w-]*)*", re.ASCII)
 #: Text a reader never sees. Some sites mix it into the story to spoil a copy.
 HIDDEN = ["[style*='font-size:0']", "[style*='font-size: 0']", "[style*='display:none']"]
 HIDDEN += ["[style*='display: none']"]
@@ -66,18 +62,6 @@ DATED = re.compile(
     r"|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b",
     re.IGNORECASE,
 )
-
-
-def selector_for(node: Tag) -> str:
-    """The shortest selector for *node*, leaving out names a selector would have to escape."""
-    if not PLAIN.fullmatch(node.name):
-        return "*"  # Broken markup, such as `<liclass="row">`.
-    selector = shortest(node)
-    if PLAIN.fullmatch(selector) and selector != node.name:
-        return selector
-    names = [c for c in node.get("class") or [] if PLAIN.fullmatch(f"{node.name}.{c}")]
-    names = [c for c in names if len(c) <= 40 and not re.search(r"\d{3}|[-_][0-9a-f]{5,}$", c)]
-    return ".".join([node.name, *names[:2]])
 
 
 @dataclass

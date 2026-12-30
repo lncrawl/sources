@@ -9,16 +9,21 @@ surrounds it, and what else is in it that may have to be removed.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 from sourcelib.net.scraper import ScraperFetcher, describe_failure
-from sourcelib.tools.explain import selector_for
+from sourcelib.tools.explain import selector_for as shortest
 
 NOT_TEXT = ["script", "style", "noscript", "template", "head"]
 BLOCKS = ["address", "article", "aside", "blockquote", "div", "dl", "figure", "footer", "form"]
 BLOCKS += ["h1", "h2", "h3", "h4", "h5", "h6", "header", "iframe", "main", "nav", "ol", "p"]
 BLOCKS += ["section", "table", "ul"]
+
+#: A selector made of plain names. They come from a website and end up in a file, so nothing else is
+#: taken. It also leaves out names such as `md:flex`, which a selector would have to escape.
+PLAIN = re.compile(r"[a-z][\w-]*(?:[.#][A-Za-z_][\w-]*)*", re.ASCII)
 
 
 def text_of(node: Tag | NavigableString) -> str:
@@ -44,6 +49,18 @@ def score(node: Tag) -> int:
 
 def snip(text: str, most: int = 90) -> str:
     return text if len(text) <= most else f"{text[: most - 1]}…"
+
+
+def selector_for(node: Tag) -> str:
+    """The shortest selector for *node*, leaving out names a selector would have to escape."""
+    if not PLAIN.fullmatch(node.name):
+        return "*"  # Broken markup, such as `<liclass="row">`.
+    selector = shortest(node)
+    if PLAIN.fullmatch(selector) and selector != node.name:
+        return selector
+    names = [c for c in node.get("class") or [] if PLAIN.fullmatch(f"{node.name}.{c}")]
+    names = [c for c in names if len(c) <= 40 and not re.search(r"\d{3}|[-_][0-9a-f]{5,}$", c)]
+    return ".".join([node.name, *names[:2]])
 
 
 def describe(soup: BeautifulSoup, node: Tag) -> str:
