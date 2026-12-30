@@ -37,8 +37,9 @@ schema = { cmd = "python .github/scripts/check_schema.py", help = "Check every d
 layout = { cmd = "python .github/scripts/check_layout.py", help = "Check the filename, folder and reference invariants" }
 schema-current = { cmd = "python .github/scripts/check_schema_current.py", help = "Check the committed schema is what the interpreter generates" }
 # The interpreter of the oldest app that still has to work: 4.15.0 has 0.5.6. Raise it only to drop
-# that app, never to make a spec pass. `--isolated` keeps it out of this environment.
-compat = { cmd = "uv run --isolated --no-project --with lncrawl-sourcelib==0.5.6 python .github/scripts/check_compat.py", help = "Check the oldest supported app can read every served spec" }
+# that app, never to make a spec pass. Versions 4.15.1 to 4.17.1 merge a spec with its bases in their
+# own code, as 0.5.6 does and whatever interpreter they have, so above 0.6.3 it drops those as well.
+compat = { cmd = "python .github/scripts/check_compat.py 0.5.6", help = "Check the oldest supported app can read every served spec, and reads it the same way" }
 all = { sequence = [
     "lint",
     "layout",
@@ -61,6 +62,7 @@ draft = { cmd = "python .github/scripts/draft_source.py", help = "Do what the bo
 fix = { cmd = "python .github/scripts/fix_source.py", help = "Do what the bot does for a report: read the novel, and repair the spec if the site changed. Takes a novel URL" }
 read = { cmd = "python .github/scripts/read_novel.py", help = "Print the chapter list and how chapters start and end. Takes a path and a novel URL" }
 search = { cmd = "sourcelib run search", help = "Run a spec's search stage. Takes a path and a query" }
+find-search = { cmd = "python .github/scripts/find_search.py", help = "Try the search of a spec with a novel the site has, and work a search stage out where it finds nothing. Takes a path and a novel URL" }
 record = { cmd = "sourcelib run record", help = "Save a site's responses as a fixture. Takes a path and a novel URL" }
 
 # ---------------------------------------------------------------------------- #

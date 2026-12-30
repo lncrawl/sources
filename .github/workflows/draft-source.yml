@@ -2,8 +2,8 @@ name: Draft or fix a source
 
 # Both forms start this, by the label they add. For `new source` it tries every base, and then works
 # a spec out from the pages. For `broken source` it reads the reported novel, finds out what is
-# wrong, and repairs the spec where the pages show how. Either way it ends in a pull request or in a
-# short answer that says why there is none.
+# wrong, and repairs the spec where the pages show how. Either way it tries the search as well, and
+# ends in a pull request or in a short answer that says why there is none.
 #
 # Before that it looks at the issue alone, and closes one that asks for the same as another.
 #

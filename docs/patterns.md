@@ -17,6 +17,7 @@ section. You do not need the whole page.
 | answers a challenge                                     | [The host answers a challenge](#the-host-answers-a-challenge)                       |
 | lists locked chapters or adverts                        | [The list has rows that are not chapters](#the-list-has-rows-that-are-not-chapters) |
 | is a copy of another site                               | [A site that is one of many names](#a-site-that-is-one-of-many-names)               |
+| has a search box                                        | [The site has a search](#the-site-has-a-search)                                     |
 | has a broken search                                     | [The search is broken but the rest works](#the-search-is-broken-but-the-rest-works) |
 | extends a base, and an override does nothing            | [Overriding a base](#overriding-a-base)                                             |
 
@@ -291,6 +292,42 @@ base_url: https://69shu.com/
 ```
 
 A mistake in the original then breaks every mirror, which is usually the right trade.
+
+## The site has a search
+
+`uv run poe find-search specs/<host>.yaml <novel-url>` works the stage out from the search box, so try it first.
+It cannot follow a box that only a script knows how to use. For that, search on the site in a browser, and see
+which address it asks.
+
+A page of results:
+
+```yaml
+search:
+  request: { get: "{origin}/search?q={query|urlencode_plus}" }
+  css: ".result h3 a"
+  fields:
+    title: {}
+    url: { attr: href }
+```
+
+An address that answers with JSON:
+
+```yaml
+search:
+  request: { get: "{origin}/api/search?q={query|urlencode}" }
+  json: data.items
+  fields:
+    title: { json: title }
+    slug: { json: slug }
+    url: "{origin}/novel/{item.slug}"
+```
+
+- A box that sends its words with `post` needs `post:` and `payload: { q: "{query}" }`. When it also sends a
+  token that changes with each visit, name the form, and the token is read from it: `form: "form.search"`.
+- Leave out rows that are chapters or authors. Ask for the folder of the novels in the selector,
+  `a[href*='/novel/']`.
+- Search for nonsense as well. If novels come back, the selector matches a box with popular novels, or the site
+  ignores what is asked.
 
 ## The search is broken but the rest works
 

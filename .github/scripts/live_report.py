@@ -22,8 +22,9 @@ ROOT = Path(__file__).resolve().parents[2]
 #: A change to a base or a hook reaches every spec below it. A few show whether it works.
 MAX_SPECS = 5
 
-#: Seconds for one spec.
+#: Seconds for one spec, and for its search.
 TIME_LIMIT = 300
+SEARCH_LIMIT = 150
 
 
 def changed(base: str) -> list[str]:
@@ -75,6 +76,19 @@ def trial(path: Path, url: str) -> tuple[bool, str]:
     return done.returncode == 0, (done.stdout + done.stderr).strip()
 
 
+def search(path: Path, url: str) -> str:
+    """Whether the search finds the novel, in the one word that `find_search.py` has for it."""
+    script = Path(__file__).with_name("find_search.py")
+    command = [sys.executable, str(script), "--check", "--json", str(path), url]
+    try:
+        done = subprocess.run(
+            command, cwd=ROOT, capture_output=True, text=True, timeout=SEARCH_LIMIT, check=False
+        )
+        return str(json.loads(done.stdout)["verdict"])
+    except (subprocess.TimeoutExpired, ValueError, KeyError):
+        return ""
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True)
@@ -94,8 +108,10 @@ def main() -> None:
         # Reading it here first gives a bad document its own message rather than a stack trace.
         problems = Repository(ROOT).problems(path)
         ok, report = (False, "\n".join(map(str, problems))) if problems else trial(path, url)
-        results.append({"host": host, "ok": ok, "report": report})
-        print(report, end="\n\n")
+        # Nothing above runs the search, and one that is broken looks like one that found nothing.
+        found = search(path, url) if ok else ""
+        results.append({"host": host, "ok": ok, "report": report, "search": found})
+        print(report, f"search: {found or 'not tried'}", sep="\n", end="\n\n")
     data = {
         "pull_request": args.pull_request,
         "results": results,
