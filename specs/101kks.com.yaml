@@ -1,0 +1,69 @@
+# 101看書, the design of 69shuba in UTF-8. The novel page is open to everybody. The chapters and the whole
+# chapter list are behind a check by Cloudflare.
+spec: 1
+base_url: https://101kks.com/
+language: zh
+
+vars:
+  # In the address of the novel, of its list and of a chapter, so a reader may paste any of them.
+  book: { on: url, regex: "/(?:book|txt)/(\\d+)" }
+
+search:
+  request:
+    post: "{origin}/search"
+    payload:
+      searchkey: "{query}"
+      searchtype: all
+  # With one result the site goes to the novel itself, where the heading is the link.
+  css: ".newbox li h3 a[href*='/book/'], .booknav2 h1 a[href*='/book/']"
+  fields:
+    title: {}
+    url: { attr: href }
+
+novel:
+  request:
+    get: "{origin}/book/{vars.book}.html"
+  title: { css: ".booknav2 h1" }
+  cover: { css: ".bookimg2 img", attr: src }
+  # The site writes "anonymous" here for most novels. The hook then asks the newest chapter.
+  authors: { css: ".booknav2 a[href*='/author/']", pipe: [trim, { reject: { pattern: "^佚名$" } }] }
+  # The genre from the page, and the tags that a script would add to it.
+  tags:
+    regex: "sortName: '([^']*'[\\s\\S]*?tags: '[^']*)'"
+    pipe:
+      # What stands between the two.
+      - replace: { pattern: "'[\\s\\S]*'", with: "," }
+      - split: ","
+      - trim
+      - drop_empty
+      - unique
+  # The words after the paragraph are search terms, not part of the synopsis.
+  synopsis: { css: "#tab_info .navtxt > p" }
+  # "全本" is a finished novel, a word the app does not know.
+  status:
+    css: ".booknav2 p:-soup-contains('萬字')"
+    pipe: [text, { replace: { pattern: "全本", with: "完本" } }]
+
+toc:
+  request:
+    # What the button "show all chapters" loads. The page with the button, /book/<id>/index.html, leaves out
+    # the middle of a long list, so it is no fallback for this.
+    get: "{origin}/ajax_novels/chapterlist/{vars.book}.html"
+
+chapter:
+  body:
+    css: "#txtcontent"
+    pipe:
+      - strip_css: [".txtad"]
+      - paragraphs
+      # Lines the site puts among those of the story, with its name or with its address in fancy letters.
+      - replace:
+          pattern: "<p>[^<]*(?:101 ?看書|最快小[説說]站|[\\U0001D400-\\U0001D7FF\\U0001F130-\\U0001F189]{3}\\.)[^<]*</p>\\s*"
+          with: ""
+      # The heading again, which some chapters start with.
+      - replace: { pattern: '^\s*<p>\s*第\s*\d+\s*章[^<]{0,60}</p>\s*', with: "" }
+
+hooks:
+  novel.authors: hooks/sites/101kks.com.py
+  toc.items: hooks/sites/101kks.com.py
+  chapter.request: hooks/sites/101kks.com.py
