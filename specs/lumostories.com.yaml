@@ -1,0 +1,52 @@
+# Lumo Stories, which was app.yoru.world. The pages are built by a script, so everything is read
+# from the site's own API. It lists paid and scheduled chapters beside the free ones with no mark
+# on them, and gives the text of a chapter in two requests. Both are in
+# hooks/sites/lumostories.com.py, which says which chapters a visitor may open.
+spec: 1
+base_url: https://lumostories.com/
+language: en
+
+hooks:
+  toc.items: hooks/sites/lumostories.com.py
+  chapter.request: hooks/sites/lumostories.com.py
+
+vars:
+  book_id: { on: url, regex: "/story/(\\d+)" }
+
+search:
+  request:
+    post: "https://api.lumostories.com/api/v1/books/simple_search/?skip=0&limit=20"
+    payload: { keywords: "{query}" }
+    headers: { content-type: application/json }
+  json: "$"
+  fields:
+    title: { json: title }
+    book_id: { json: id }
+    info: { json: author.display_name }
+    url: "{origin}/en/story/{item.book_id}/"
+
+novel:
+  request:
+    get: "https://api.lumostories.com/api/v1/books/{vars.book_id}"
+  title: { json: title }
+  # The address in `cover.url` is refused without a signature. This one is the same picture, and open.
+  cover: { const: "{origin}/api/og/story-cover/{vars.book_id}/" }
+  authors: { json: author.display_name }
+  tags: { json: "tags.*.name" }
+  # Plain text, with a line for each paragraph.
+  synopsis: { json: summary, pipe: [{ split: "\n" }, trim, { lines_to_html: { tag: p } }] }
+  alt_titles: { json: alt_title }
+  # A boolean, where the format reads a word.
+  status:
+    json: completed
+    pipe:
+      - replace: { pattern: "(?i)^true$", with: completed }
+      - replace: { pattern: "(?i)^false$", with: ongoing }
+
+toc:
+  request: { page: novel }
+
+chapter:
+  # What the hook asks for. The row keeps the address of the page a person reads.
+  url: "https://api.lumostories.com/api/v1/book_chapters/{chapter.chapter_id}/content"
+  body: { css: body }
