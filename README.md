@@ -11,10 +11,10 @@
 [![sourcelib](https://img.shields.io/pypi/v/lncrawl-sourcelib?label=sourcelib&logo=pypi&logoColor=white)](https://pypi.org/project/lncrawl-sourcelib/)
 [![License](https://img.shields.io/github/license/lncrawl/sources)](LICENSE)
 
-[**Supported sites**](https://lncrawl.github.io/sources/) ·
-[**Request a site**](https://github.com/lncrawl/sources/issues/new?template=new-source.yml) ·
-[**Report a broken site**](https://github.com/lncrawl/sources/issues/new?template=broken-source.yml) ·
-[**Add or fix a source**](#add-or-fix-a-source) ·
+[**Supported sites**](https://lncrawl.github.io/sources/) |
+[**Request a site**](https://github.com/lncrawl/sources/issues/new?template=new-source.yml) |
+[**Report a broken site**](https://github.com/lncrawl/sources/issues/new?template=broken-source.yml) |
+[**Add or fix a source**](#add-or-fix-a-source) |
 [**Guides**](docs/README.md)
 
 </div>
@@ -79,8 +79,8 @@ uv sync
 **1. Let the tool try.** Give it the page of one novel, not the front page of the site.
 
 ```bash
-# A new site: try every template, and save a source if one works
-uv run poe new https://example.com/novel/some-book
+# A new site: try every template, and work a source out from the pages if none fits
+uv run poe draft https://example.com/novel/some-book
 
 # A broken site: find the fault, and repair the source if the pages show how
 uv run poe fix https://example.com/novel/some-book
@@ -112,8 +112,9 @@ uv run poe read specs/example.com.yaml https://example.com/novel/some-book
 
 **4. Open a pull request** with one site in it. A comment on it will show what the source read from the live site.
 
-[Adding a source](docs/adding-a-source.md) is the full walkthrough, [troubleshooting](docs/troubleshooting.md) explains
-what a failure means, and [CONTRIBUTING.md](CONTRIBUTING.md) has the rules.
+[Adding a source](docs/adding-a-source.md) and [Fixing a source](docs/fixing-a-source.md) are the full walkthroughs,
+[Troubleshooting](docs/troubleshooting.md) explains what a failure means, and [CONTRIBUTING.md](CONTRIBUTING.md) has
+the rules.
 
 From version 4.15.0 of the app, an admin of a server can also write a source in the web editor, test it, and send it
 here as a pull request.

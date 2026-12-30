@@ -1,6 +1,7 @@
 # Patterns
 
-The shapes real sites come in. Read the section you need, not the whole page.
+The shapes real sites come in, each with an example to copy. Find your case in the table and read that
+section. You do not need the whole page.
 
 | The site                                                | Section                                                                             |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -23,12 +24,12 @@ The shapes real sites come in. Read the section you need, not the whole page.
 
 ## Identifying the shape
 
-`uv run poe new <novel-url>` tries every base, so start there. When it finds nothing, `poe explain` shows which
-one is nearest:
+`uv run poe new --dry-run <novel-url>` tries every base and says which one reads the site, so start there. When
+it finds nothing, `poe explain` shows which one is nearest:
 
 | `explain` shows                              | Start from                                                |
 | -------------------------------------------- | --------------------------------------------------------- |
-| repeated `li.wp-manga-chapter`               | `base/wordpress.yaml`, the Madara theme                   |
+| repeated `li.wp-manga-chapter`               | `base/wordpress.yaml`, the Madara theme. `base/madara.yaml` is a thin layer over it |
 | the same, and the chapters are pictures      | `base/wordpress-manga.yaml`                               |
 | `eplister`, `listupd`, `bixbox`              | `base/mangastream.yaml`                                   |
 | `fictioneer` in class names or files         | `base/fictioneer.yaml`                                    |
@@ -36,7 +37,13 @@ one is nearest:
 | `/tag/<slug>/` in the novel URL              | `base/wptag.yaml`, or `wpcom-tag.yaml` on `*.wordpress.com` |
 | a WordPress page that lists its own chapters | `base/wp-blog.yaml`                                       |
 | `/search/label/<name>` in the novel URL      | `base/blogger.yaml`                                       |
+| a XenForo forum with threadmarks             | `base/xenforo.yaml`                                       |
+| a Wikisource work with pages below it        | `base/wikisource.yaml`                                    |
 | no repeated rows, and a script with data     | `json:` instead of selectors                              |
+
+`base/` also has templates for families of sites that copy each other: `novelfull.yaml` and
+`novelfull-paged.yaml`, `novelmtl.yaml`, `freewebnovel.yaml`, `novellive.yaml`, `novelpub.yaml`, `piaotia.yaml`,
+`banxia.yaml` and `mvlempyr.yaml`. Each file starts with a comment that says which sites it is for.
 
 ## The chapter list is not on the novel page
 
@@ -56,8 +63,8 @@ toc:
 
 An alternative that answers `200` with no rows loses to the next one.
 
-To find the request, open the novel in a browser, open the network panel, and click whatever shows the list. A
-list that loads on a click does not appear when you only load the page.
+To find the request, open the novel in a browser, press F12, choose the Network tab, and click whatever shows
+the list. A list that loads on a click does not appear when you only load the page.
 
 ## The list is paged
 
@@ -127,7 +134,7 @@ fail, because it opens a browser for every chapter:
 
 1. **In the page.** Next.js and Nuxt sites put it in a script such as `script#__NEXT_DATA__`. Read it with
    `css` and `json`, as `specs/wuxia.click.yaml` does. `script` does the same for rows.
-2. **In a script, after an assignment** such as `window.__DATA__ = {…};`. Add a `regex` that matches up to the
+2. **In a script, after an assignment** such as `window.__DATA__ = {...};`. Add a `regex` that matches up to the
    `=`, and `json` for the path, as `specs/ranobes.com.yaml` does.
 3. **From an API.** Watch the network panel while the page loads. `specs/comizy.io.yaml` reads one.
 4. **From an API that needs a token** the page holds. Read the token with a `var` and send it in a `payload`.
@@ -153,8 +160,15 @@ toc:
 `parse_html` and `text` also decode entities such as `&#8211;`. When a value in the JSON is itself HTML, give
 `json` and `css` together: the path picks the value, and the selector runs inside it.
 
-When the rows hold only ids, build the address: `url: { const: "{origin}/novel/{vars.slug}/{item.chapter_id}" }`,
-where `chapter_id` is a field declared above it.
+When the rows hold only ids, build the address from them. A field may be a plain template, and `{item.<name>}`
+is a field declared above it:
+
+```yaml
+fields:
+  title: { json: name }
+  chapter_id: { json: id }
+  url: "{origin}/novel/{vars.slug}/{item.chapter_id}"
+```
 
 ## The request needs a value from somewhere else
 

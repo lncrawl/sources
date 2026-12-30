@@ -1,6 +1,7 @@
 # Troubleshooting
 
-What a failure means, and where to look next.
+What a failure means, and where to look next. A failed run is rarely a dead end: most of the messages below
+have one usual cause.
 
 ## Reading `try` output
 
@@ -32,13 +33,19 @@ The command prints nothing for about 90 seconds, and then names a challenge or a
 the spec, or about whether the site works.** The tool opens a hidden browser, which often cannot pass, and then
 waits for somebody to answer.
 
-Run it on a computer with a screen, on a home network, and answer the check in the window that opens:
+Run it on a computer with a screen, on a home network, and answer the check in the window that opens. The
+setting `SOURCELIB_BROWSER=headed` makes the window visible, for every command that reads a site:
 
 ```bash
+# bash, and the terminal of macOS and Linux
 SOURCELIB_BROWSER=headed uv run poe try specs/<host>.yaml <novel-url>
 ```
 
-In PowerShell, run `$env:SOURCELIB_BROWSER = "headed"` first, and then the rest of the command.
+```powershell
+# PowerShell on Windows
+$env:SOURCELIB_BROWSER = "headed"
+uv run poe try specs/<host>.yaml <novel-url>
+```
 
 - For a request the bot could not open, `uv run poe draft --headed "<novel-url>"` does the bot's work on your
   computer. For a report, `uv run poe fix --headed "<novel-url>"` does. `--headed` opens the window in any shell.

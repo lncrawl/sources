@@ -1,6 +1,6 @@
 ---
 name: add-base
-description: Convert a shared site template into a base spec that many hosts extend — reading the crawler's Python for intent rather than porting it, the flags that are not fields, and verifying against a live host before anything depends on it. Use when writing or changing anything in base/.
+description: Write or change a template in base/ that many hosts extend. Covers finding the sites a change reaches, replaying their fixtures, what a base holds and what stays in a host's file, and proving it on a live host before anything depends on it. Use when working in base/, or when the same fault shows on several sites that share a theme.
 ---
 
 # Writing or changing a base
@@ -10,13 +10,14 @@ a live site before the next.
 
 ## Changing a base that sites already extend
 
-1. List its sites: `grep -l "extends: base/<name>.yaml" specs/*.yaml`.
+1. List its sites: `git grep -l "extends: base/<name>.yaml" -- specs`.
 2. Make the change, then run `uv run poe fixtures`. It replays every recorded site offline and names the ones
    whose result changed.
 3. If you changed a *request*, the recordings hold the old answer and cannot judge it. Run `poe try` on those
    sites and record them again, but only after comparing: the same titles, and at least as many chapters.
 4. A site you cannot reach proves nothing. Copy the old request into its spec, with a comment that says why.
-5. A new entry in the base's `require` does not reach sites that declare their own: `grep -l require specs/*.yaml`.
+5. A new entry in the base's `require` does not reach sites that declare their own:
+   `git grep -l "require:" -- specs`.
 6. Run `uv run poe compat`. A key the oldest app does not know removes every one of these sites from it.
 
 ## Writing a new one
@@ -25,28 +26,11 @@ a live site before the next.
 2. Leave `base_url` out. That is what makes it a base.
 3. Put in what the family shares, its quirks included. What one site does differently goes in that site's file.
 4. Name the body steps `clean_body` under `pipes`, so that a site can add a step without copying them.
-5. Write a spec of three lines that extends it, then run `poe try`, `poe read` and `poe record`.
-6. If no site of the family answers, say so in a comment at the top and **add no spec that extends it**. It would
-   look finished, and is not. `base/novelpub.yaml` is an example.
-
-## When the crawler has a Python template for it
-
-`lncrawl/templates/<name>.py` tells you which page holds what, and which quirks matter. Read its comments first.
-
-- **Never copy or adapt the code.** It is GPL-3.0 and this repository is Apache-2.0. Describing what the site does
-  is fine.
-- It is often out of date. Check every selector on a live page.
-- Its flags are not fields here. Write each as an override of what the flag controlled:
-
-| Flag                          | Here                                                    |
-| ----------------------------- | ------------------------------------------------------- |
-| `madara_body_from_paragraphs` | the site overrides `chapter.body.pipe` with `paragraphs` |
-| `chapter_list_on_novel_page`  | the site overrides `toc.request.from`                   |
-| `madara_search_quote_mode`    | another address in `search`                             |
-| `madara_search_max_results`   | `search.paginate.last` with a number                    |
-| `landing_link_selector`       | another selector                                        |
-
-`auto_create_volumes` and `version = 1` do nothing, so leave them out.
+5. Start the file with a comment that says which theme it is and how to recognise it.
+6. Write a spec of three lines that extends it, then finish that spec with steps 4 and 5 of the `add-source`
+   skill. `poe draft` and `poe new` try the new base from then on.
+7. If no site of the family answers, say so in the comment at the top and **add no spec that extends it**. It
+   would look finished, and is not. `base/novelpub.yaml` is an example.
 
 ## Choices that have cost chapters before
 

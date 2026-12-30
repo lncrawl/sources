@@ -3,8 +3,8 @@ __pycache__/
 .venv/
 .DS_Store
 
-# Pages kept between runs by `--pages pages.gz`.
-/pages.gz
+# Pages kept between runs by `--pages pages.gz`, or `--pages pages-<host>.gz`.
+/pages*.gz
 
 # Build output. The manifest is a published artifact, never committed.
 /dist/

@@ -1,6 +1,6 @@
 # Reference
 
-Every key, placeholder and pipe step, in short. If something is not listed here, it does not exist. The
+Every key, placeholder, pipe step, hook point and command, in short. If something is not listed here, it does not exist. The
 [Source Definition Format](https://github.com/lncrawl/sourcelib/blob/main/docs/format.md) has the exact
 rules, and `schema/source.v1.json` is what the checks use.
 
@@ -57,6 +57,8 @@ chapter:
 extractor in `fields` then reads **inside its row**, so `{}` is the row's own text and `{ attr: href }` its own
 link. A chapter without a `url` is dropped. `require: [title]` drops rows where that field is empty too. `reverse:
 true` flips the order, and `sort_by: <field>` orders by a number.
+
+A field may also be a plain template instead of an extractor: `url: "{origin}/novel/{item.slug}"`.
 
 Do not name a field `id`, `body`, `images`, `success` or `crawler_version`: the app uses those names.
 
@@ -128,3 +130,42 @@ chapter:
   body:
     pipe: [{ strip_css: [".ads"] }, clean_body]
 ```
+
+A spec can name steps of its own under `pipes`, and use the name as a step.
+
+## Hooks
+
+`hooks: hooks/sites/<host>.py` binds every point the file defines. A mapping binds one point to a file:
+`hooks: { chapter.body: hooks/shared/<name>.py }`. The function has the point's name, with `_` for the dot.
+
+| Point                                                               | Replaces or changes                 |
+| ------------------------------------------------------------------- | ----------------------------------- |
+| `search.request`, `novel.request`, `toc.request`, `chapter.request` | How the stage's page is fetched     |
+| `search.items`, `toc.items`, `toc.volumes`                          | The rows of the stage               |
+| `novel.<field>`, `chapter.url`, `chapter.body`                      | One field                           |
+| `login`                                                             | Signing in                          |
+| `check_response`                                                    | Telling a real page from a refusal  |
+
+[Writing a hook](writing-a-hook.md) has the rest.
+
+## Commands
+
+Each starts with `uv run poe`. `uv run poe` alone lists them all.
+
+| Command                              | Does                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------- |
+| `draft <novel-url>`                  | For a new site: tries every base, else works a spec out, and records it. `--headed` shows the browser |
+| `fix <novel-url>`                    | For a broken site: finds the fault, and repairs the spec if the pages show how. `--headed` as above |
+| `new <novel-url>`                    | Tries every base and saves a spec if one fits. `--dry-run` saves nothing |
+| `explain <url>`                      | Describes a page: its size, what repeats, which scripts hold data. `--render` runs its scripts first |
+| `text <chapter-url>`                 | Finds the element that holds a chapter's text. `--render` as above      |
+| `try <spec> <novel-url>`             | Runs a spec on the live site, field by field. `--pages FILE` keeps the pages, `--sample N` reads N chapters, `--toc-pages N` walks only N pages of the list |
+| `read <spec> <novel-url>`            | Prints the chapter list, and how three chapters start and end. `--pages FILE`, and `--chapter N` for one chapter in full |
+| `search <spec> "<words>"`            | Runs the search of a spec                                               |
+| `resolve <spec>`                     | Prints a spec with its base merged in                                   |
+| `record <spec> <novel-url>`          | Saves the pages as an offline test in `fixtures/`                       |
+| `fixtures [host ...]`                | Replays recordings offline, and looks for menus and forms in the text   |
+| `check`, `layout`, `schema`, `compat` | The single checks. `all` runs every one, as a pull request does        |
+| `lint-fix`                           | Formats the Python in `hooks/`                                          |
+
+`uv run sourcelib spec check specs/<host>.yaml` checks one file in a second.

@@ -1,12 +1,12 @@
 # AGENTS.md
 
-The **source definitions** for [Lightnovel Crawler](https://github.com/lncrawl/lightnovel-crawler): one
-YAML file per website, saying where the title, the chapter list and the chapter text are. This repository
-is data. The only Python in it is hooks and CI scripts.
+Source definitions for [Lightnovel Crawler](https://github.com/lncrawl/lightnovel-crawler): one YAML file per
+website, saying where the title, the chapter list and the chapter text are. This repository is data. The only
+Python in it is hooks and CI scripts.
 
 ## Start here
 
-Read the one guide that fits the task and follow its steps in order. Do not read the rest up front.
+Read the one guide that fits the task and follow its steps in order. Read nothing else up front.
 
 | Task                                                  | Guide                                |
 | ----------------------------------------------------- | ------------------------------------ |
@@ -15,14 +15,16 @@ Read the one guide that fits the task and follow its steps in order. Do not read
 | Write or change a template in `base/`                 | `.claude/skills/add-base/SKILL.md`   |
 | Write Python for a site YAML cannot describe          | `.claude/skills/write-hook/SKILL.md` |
 
-Look these up when a step needs them, and read only the section you need:
+Look these up only when a step needs them, one section at a time:
 
-| Question                                        | File                                                                    |
-| ----------------------------------------------- | ----------------------------------------------------------------------- |
-| Which keys, placeholders and pipe steps exist   | [docs/reference.md](docs/reference.md)                                  |
-| How a list, a pager, JSON or comics are written | [docs/patterns.md](docs/patterns.md), which has an index                |
-| What an error message means                      | [docs/troubleshooting.md](docs/troubleshooting.md)                      |
-| The exact rule                                  | [the format](https://github.com/lncrawl/sourcelib/blob/main/docs/format.md) |
+| Question                                        | Where                                                                        |
+| ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| Which keys, placeholders and pipe steps exist   | `docs/reference.md`                                                          |
+| How a list, a pager, JSON or comics are written | `docs/patterns.md`. Its first table is the index                             |
+| What an error message means                     | `docs/troubleshooting.md`                                                    |
+| The exact rule, when the reference is not enough | [the format](https://github.com/lncrawl/sourcelib/blob/main/docs/format.md) |
+
+The other pages in `docs/`, `README.md` and `CONTRIBUTING.md` say the same things at length for people. Skip them.
 
 ## Rules
 
@@ -38,33 +40,62 @@ Look these up when a step needs them, and read only the section you need:
 6. **One host per pull request**, with the `try` output pasted in.
 7. **Do not change a base to fix one host.** Override it in that host's file.
 8. **One spec serves every novel on its site.** Nothing in it may name one novel. Test it on two.
-9. **Go easy on the site.** Keep pages with `--pages`, and never download a whole novel to check it.
-   `--sample 10` is enough.
+9. **Go easy on the site.** Never download a whole novel to check it. `--sample 10` is enough.
+10. **Stop after three changes in a row that do not help**, and say what you tried and what you saw.
+
+## Spend little
+
+Each of these saves most of what the wrong choice costs, in tokens and in requests to the site.
+
+- **Never open raw HTML.** `poe explain` and `poe text` say the same in a hundredth of the length.
+- **Keep the pages.** Give `try` and `read` the same `--pages pages-<host>.gz` on every run. Git ignores it.
+  Delete it when the host is done.
+- **Work on a short novel**, a few dozen chapters. Run a long one once at the end. On a long paged list,
+  `try --toc-pages 2` while you iterate.
+- **Check one file, not all.** `uv run sourcelib spec check specs/<host>.yaml` takes a second. `poe all` takes
+  minutes, and CI runs it on every pull request. Do not run it to iterate.
+- **Read one section.** `grep -n "^## " docs/patterns.md`, then read that range. The same for the format.
+- **Copy from a spec that works.** `git grep -l "<key>:" -- specs` finds one that uses a key. Read one, not five.
+- **Never open** `fixtures/`, `manifest.json`, `uv.lock` or `schema/source.v1.json`. `docs/reference.md` has
+  what the schema has.
+- **Several hosts:** check first which ones answer, then one host per agent, each with its own `--pages`
+  file and its own `SCRAPER_DATA_DIR`.
 
 ## Commands
 
-Setup is `uv sync`, with [uv](https://docs.astral.sh/uv/). `uv run poe` lists every task.
+Setup is `uv sync`, with [uv](https://docs.astral.sh/uv/). They work the same in bash and PowerShell.
 
 ```bash
-uv run poe new <novel-url>                          # try every base, and save a spec if one fits
-uv run poe draft <novel-url>                        # what the bot does: `new`, else work a spec out by rules
-uv run poe fix <novel-url>                          # what the bot does for a report: find the fault, repair the spec
-uv run poe explain <novel-url>                      # describe a page: what repeats, which scripts hold data
-uv run poe text <chapter-url>                       # find the element that holds a chapter's text
-uv run sourcelib spec check specs/<host>.yaml       # check one file, in a second
-uv run poe try specs/<host>.yaml <novel-url>        # run a spec on the live site, field by field
-uv run poe read specs/<host>.yaml <novel-url>       # the chapter list, and how chapters start and end
+uv run poe draft <novel-url>                        # a new site: try every base, else build a spec by rules, and record it
+uv run poe fix <novel-url>                          # a reported site: find the fault, repair the spec if the pages show how
+uv run poe new --dry-run <novel-url>                # which base reads this site. Saves nothing
+uv run poe explain <novel-url>                      # describe a page: size, what repeats, which scripts hold data
+uv run poe text <chapter-url>                       # the element that holds a chapter's text, and what else is in it
+uv run sourcelib spec check specs/<host>.yaml       # validate one file
+uv run poe try specs/<host>.yaml <novel-url>        # run on the live site, field by field
+uv run poe read specs/<host>.yaml <novel-url>       # the chapter list, and how three chapters start and end
 uv run poe search specs/<host>.yaml "<a title>"     # the only test of a `search` stage
 uv run poe resolve specs/<host>.yaml                # the spec with its base merged in
 uv run poe record specs/<host>.yaml <novel-url>     # save the pages as an offline test
-uv run poe all                                      # everything CI checks. Takes a minute or two
+uv run poe fixtures <host>                          # replay that recording, and look for menus in the text
+uv run poe layout                                   # filenames, `extends`, hook imports
+uv run poe compat                                   # the oldest supported app can read every spec
 ```
+
+| Flag                           | On                    | Does                                                      |
+| ------------------------------ | --------------------- | --------------------------------------------------------- |
+| `--pages FILE`                 | `try`, `read`         | Keeps the pages, and answers from them on the next run    |
+| `--sample N`                   | `try`                 | Reads N chapters, spread over the list                    |
+| `--toc-pages N`                | `try`                 | Walks only N pages of the list. The count is then short   |
+| `--chapter N`                  | `read`                | Prints chapter N whole                                    |
+| `--render`                     | `explain`, `text`     | Runs the page's scripts first, for a page that is empty   |
+| `--headed`                     | `draft`, `fix`        | Shows the browser, so that a person can answer a check    |
 
 A novel URL is one novel's own page, never the site's front page.
 
-**Give a command that reads a site at least three minutes before you stop it.** When a site asks for a person, the
-command prints nothing for about 90 seconds and then says so. See
-[troubleshooting](docs/troubleshooting.md#the-site-asks-for-a-person).
+**Give a command that reads a site three minutes before you stop it.** When a site asks for a person, the
+command prints nothing for about 90 seconds and then says so. See "The site asks for a person" in
+`docs/troubleshooting.md`.
 
 ## Layout
 
@@ -99,8 +130,10 @@ command prints nothing for about 90 seconds and then says so. See
 
 - A comment in a spec records why something is odd: the site's behaviour, not what the selector says.
 - Commit subjects are imperative, with no type prefix and **no AI attribution trailers**.
-- Prose is plain and short, with few em-dashes. Python is formatted by `poe lint-fix`.
+- Text that people read (docs, `disabled:` reasons, pull requests) is plain and short, with no em-dashes, no
+  curly quotes and no symbols a keyboard lacks.
+- Python is formatted by `uv run poe lint-fix`.
 - Merging reaches nobody by itself. A maintainer runs the **Release** workflow, which runs every
   check on `main` again, and tags and publishes it only when they pass.
-- To test an unreleased interpreter, run `poe link ../sourcelib`, then call `.venv/bin/sourcelib` directly.
-  `uv run` and `poe` put the locked version back.
+- To test an unreleased interpreter, run `uv run poe link ../sourcelib`, then call the `sourcelib` program in
+  `.venv` directly (`.venv/bin/` or `.venv\Scripts\`). `uv run` and `poe` put the locked version back.
