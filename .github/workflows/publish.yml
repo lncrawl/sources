@@ -78,8 +78,13 @@ jobs:
           (cd dist && zip -qr sources.zip manifest.json VERSION specs base hooks)
 
       - uses: actions/configure-pages@v6
+      # Named after the attempt. A job that is re-run keeps the upload of the attempt before it, and
+      # two of one name are refused.
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
