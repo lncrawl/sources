@@ -1,10 +1,90 @@
+# The chapter list and the text of a chapter are not in their pages. The site loads both with a script,
+# and says on the page that this is meant to keep its translations from being copied by programs.
+# Its lists also hold links to /baca/arsip/ that no reader can see. They are traps, not chapters, so
+# no selector here may take them.
+#
+# The text of a chapter holds runs of invisible characters that may tell visitors apart. So this site
+# has no recording here, and none should be added.
+#
+# The addresses name the host, because meionovel.id extends this file and only forwards to it.
 spec: 1
-extends: base/madara.yaml
 base_url: https://meionovels.com/
+# The site takes 30 requests a minute for lists, and as many for chapters.
+rate_limit: 0.5
+
+vars:
+  csrf: { css: 'meta[name="csrf-token"]', attr: content }
+  novel_id: { regex: '\\u0022novel\\u0022:(\d+)' }
+  # Good for 99 seconds, so a list of more than about 49 pages of 100 may not be read to its end.
+  list_token: { regex: '\\u0022novel\\u0022:\d+,\\u0022token\\u0022:\\u0022([\w.-]+)' }
+
+search:
+  request:
+    get: "https://meionovels.com/jelajahi?q={query|urlencode_plus}"
+  css: "main article"
+  fields:
+    title: { css: "h3 a" }
+    url: { css: "h3 a", attr: href }
+    info: { css: "a:has(time) span.font-semibold" }
 
 novel:
+  title:
+    css: "main h1"
+  authors:
+    css: 'main h1 ~ p a[href*="/novel-author/"]'
+    all: true
   tags:
-    css: ".genres a"
+    css: 'main h1 ~ div a[href*="/novel-genre/"]'
     all: true
   synopsis:
-    css: ".summary__content"
+    css: "#sinopsis"
+  status:
+    css: "main div:has(+ h1)"
+  alt_titles:
+    css: 'main h1 ~ div > span:-soup-contains("Judul alternatif") ~ span'
+    all: true
+
+toc:
+  request:
+    # The page number would work in the payload too. In the address it keeps the pages apart in a
+    # recording, which knows them by their address alone.
+    post: "https://meionovels.com/baca/daftar?params%5Bpage%5D={page}"
+    payload:
+      novel: "{vars.novel_id}"
+      token: "{vars.list_token}"
+      _token: "{vars.csrf}"
+    paginate:
+      # A novel with volumes comes whole, without a box to choose a page from.
+      last: { json: html, pipe: [{ regex: { pattern: '(?s).*<option[^>]*[?&;]page=(\d+)' } }] }
+  items:
+    json: html
+    # A chapter that costs coins has a badge with the title "Chapter terkunci".
+    css: '[data-chapter-scroll] a[id^="ch-"]:not(:has(span[title*="terkunci"]))'
+    fields:
+      # The rows of a volume count from 1 again, and only the address repeats the volume. An afterword
+      # has no volume there either.
+      volume_name:
+        attr: href
+        pipe:
+          - regex: { pattern: '/volume-(\d+(?:-\d+)*)-chapter-' }
+          - replace: { pattern: "-", with: "." }
+          - replace: { pattern: "^(.+)$", with: 'Volume \1 ' }
+        default: ""
+      # Some names repeat the number: "Chapter 1710" and "Chapter 1710 Tamat".
+      name:
+        css: "span.font-bold, span.font-semibold"
+        all: true
+        pipe:
+          - trim
+          - drop_empty
+          - join: " "
+          - replace: { pattern: '^(Chapter [\d.]+) \1(?![\d.])', with: '\1' }
+      title: { const: "{item.volume_name}{item.name}" }
+      url: { attr: href }
+
+chapter:
+  request:
+    render: true
+    wait_for: ".reader-body > :not(.reader-skeleton)"
+  body:
+    css: ".reader-body"

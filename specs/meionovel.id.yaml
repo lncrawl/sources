@@ -1,10 +1,12 @@
+# The older address of meionovels.com. Every path forwards there, so the pass for the check in front of
+# it belongs to the other host, and a plain request to this one is refused every time.
 spec: 1
-extends: base/madara.yaml
+extends: specs/meionovels.com.yaml
 base_url: https://meionovel.id/
 
+vars:
+  path: { on: url, regex: "^https?://[^/]+(/.*)$" }
+
 novel:
-  tags:
-    css: ".genres a"
-    all: true
-  synopsis:
-    css: ".summary__content"
+  request:
+    get: "https://meionovels.com{vars.path}"
