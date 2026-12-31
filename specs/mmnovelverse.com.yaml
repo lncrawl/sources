@@ -1,0 +1,44 @@
+spec: 1
+base_url: https://mmnovelverse.com/
+language: en
+
+search:
+  request: { get: "{origin}/browse?q={query|urlencode}" }
+  css: "article.book-card"
+  fields:
+    title: { css: "a.card-title-link" }
+    url: { css: "a.card-title-link", attr: href }
+    info: { css: ".book-details span" }
+
+novel:
+  title: { css: ".story-page-info h1" }
+  # The cover is a CSS variable in a style, and og:image is one picture for the whole site.
+  cover:
+    css: ".story-large-cover"
+    attr: style
+    pipe: [{ regex: { pattern: "url\\(['\"]?([^'\")]+)" } }]
+  translators: { css: '.story-by:-soup-contains("Translated by") a', all: true }
+  tags: { css: ".story-tags a", all: true }
+  status:
+    css: '.story-stats span:has(small:-soup-contains("status"))'
+    pipe: [{ strip_tags: [small] }, text, trim]
+  synopsis:
+    css: ".story-description"
+    pipe: [text, { split: "\n" }, trim, drop_empty, lines_to_html]
+
+toc:
+  request: { page: novel }
+  items:
+    # A paid chapter has a lock picture and a price in Blush, the site's coin.
+    css: ".story-chapter-list a:not(:has(svg.lucide-lock-keyhole))"
+    fields:
+      title: { css: strong }
+      url: { attr: href }
+
+chapter:
+  # In a novel rated 18+, or not rated yet, every chapter asks for the reader's age in place of its text.
+  # The button "I'm 18 or older" only sets this cookie.
+  request:
+    get: "{chapter.url}"
+    headers: { Cookie: mmn_adult=1 }
+  body: { css: ".reading-body" }
