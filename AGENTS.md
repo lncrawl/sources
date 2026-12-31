@@ -58,8 +58,26 @@ Each of these saves most of what the wrong choice costs, in tokens and in reques
 - **Copy from a spec that works.** `git grep -l "<key>:" -- specs` finds one that uses a key. Read one, not five.
 - **Never open** `fixtures/`, `manifest.json`, `uv.lock` or `schema/source.v1.json`. `docs/reference.md` has
   what the schema has.
-- **Several hosts:** check first which ones answer, then one host per agent, each with its own `--pages`
-  file and its own `SCRAPER_DATA_DIR`.
+- **Several hosts:** one agent per host, in parallel. See the next section.
+
+## Several hosts at once
+
+Fix or add them in parallel whenever you can. One agent with three hosts took 43 minutes. Agents with one host
+each took 3 to 6.
+
+1. **Sort them first**, with one script that asks all hosts at the same time: works, moved, redesigned, only the
+   search is broken, blocked, or dead. A host that does not answer gets no agent.
+2. **One agent per host.** Two hosts that are one site, because one redirects to the other or extends it, go to
+   the same agent. Start each agent as soon as its host is clear, and do not wait for the rest.
+3. **Tell each agent** what is known already, which guide to follow, and which files it may touch. It gets its
+   own `--pages` file and its own `SCRAPER_DATA_DIR`, and `SOURCELIB_BROWSER=headless` so that no window opens.
+4. **Agents share one checkout.** They do not commit, push, stash, switch branches or run `git add`. They report
+   a host that should be turned off, and do not do it themselves.
+5. **One host per solver at a time.** The solver service runs one browser by default. Requests that overlap end in
+   "No browser was free", which looks like a site that refuses. To go faster, start more of them, as many as the
+   free memory allows: each takes about half a gigabyte. Give each a name and a port of its own on `127.0.0.1`,
+   set `SOLVER_WINDOW=0`, and remove them at the end. Leave a solver that was running before alone.
+6. **Check together at the end:** `uv run poe layout` and `uv run poe compat`, once for all hosts.
 
 ## Commands
 
