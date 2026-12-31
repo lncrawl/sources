@@ -2,6 +2,20 @@ spec: 1
 extends: base/novelmtl.yaml
 base_url: https://soafp.com/
 
+search:
+  # The site's own search box misses novels it has, even by a word of their title. WordPress finds
+  # them, and `subtype` keeps the chapters out.
+  request:
+    get: "{origin}/wp-json/wp/v2/search?search={query|urlencode}&per_page=20&_fields=title,url&subtype=novel"
+    form: null
+    payload: null
+  css: null
+  json: "$"
+  fields:
+    title: { css: null, json: title, pipe: [parse_html, text, trim] }
+    url: { attr: null, json: url }
+    info: null
+
 novel:
   status: { css: ".status-badge" }
 
