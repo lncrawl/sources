@@ -2,6 +2,35 @@ spec: 1
 extends: base/novelmtl.yaml
 base_url: https://vritrascans.com/
 
+search:
+  css: null
+  request:
+    form: null
+    payload: null
+    get: '{origin}/wp-json/wp/v2/categories?search={query|urlencode}&per_page=20&_fields=id,name,slug,count,parent,link'
+  json: $
+  require: [parent, posts]
+  fields:
+    title:
+      css: null
+      json: name
+      pipe: [parse_html, text, trim]
+    url: {attr: null, json: link}
+    info:
+      css: null
+      all: null
+      json: count
+      pipe:
+        - replace: {pattern: $, with: ' chapters'}
+    parent:
+      json: parent
+      pipe:
+        - reject: {pattern: '^[1-9]'}
+    posts:
+      json: count
+      pipe:
+        - reject: {pattern: ^0$}
+
 novel:
   cover: { css: ".novel-header__cover img", attr: [data-src, src] }
   status: { css: ".novel-meta .badge" }
