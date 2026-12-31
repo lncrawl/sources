@@ -1,6 +1,7 @@
 spec: 1
 extends: base/novelfull.yaml
 base_url: https://www.r18novel.com/
+disabled: "The domain is parked on parklogic. Checked 2026-12-31."
 
 toc:
   request:

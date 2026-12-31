@@ -1,6 +1,7 @@
 spec: 1
 extends: base/mangastream.yaml
 base_url: https://fuyu-novel.my.id/
+disabled: "The domain no longer exists. Checked 2026-12-31."
 
 toc:
   items:
