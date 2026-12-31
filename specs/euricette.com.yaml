@@ -5,6 +5,10 @@ spec: 1
 base_url: https://www.euricette.com/
 language: en
 
+hooks:
+  # Adds the chapters that are out and not in the site's list yet.
+  toc.request: hooks/sites/euricette.com.py
+
 search:
   request:
     # The site's own search shows the ten newest matches, which are the announcements of chapters. A
@@ -34,11 +38,20 @@ toc:
   request:
     page: novel
   items:
-    # Measured at 667 rows on one novel. The category archive reaches three.
-    css: ".entry-content a[href*='-chapter-']"
+    # Measured at 679 rows on one novel. The category archive reaches three. Prologues, side stories and
+    # some chapters have no "-chapter-" in their address, so every link to the site itself is taken. Only
+    # the pages that list the titles of a volume's chapters are not part of the novel.
+    css: ".entry-content a[href*='euricette.com/']:not([href*='#'], [href*='-titles-'])"
     fields:
       title: {}
-      url: { attr: href }
+      link: { attr: href }
+      # The site can link a chapter to the one before it: "Chapter 26" led to "-chapter-25/". The number in
+      # the text is right, so the address takes it from there.
+      url:
+        const: "{item.title} {item.link}"
+        pipe:
+          - replace: { pattern: '^Chapter (\d+) (\S+-chapter-)\d+(/?)$', with: '\2\1\3' }
+          - replace: { pattern: '(?s)^.* (?=\S+$)', with: "" }
 
 chapter:
   body:
