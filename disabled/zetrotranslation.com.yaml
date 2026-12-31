@@ -1,6 +1,7 @@
 spec: 1
 extends: base/wordpress.yaml
 base_url: https://zetrotranslation.com/
+disabled: "The site moved to konkon.ink, a paid platform where most chapters cannot be read without paying. Checked 2026-12-31."
 
 chapter:
   body:
