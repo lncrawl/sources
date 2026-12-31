@@ -5,10 +5,18 @@ language: es
 search:
   request:
     get: "{origin}/?s={query|urlencode_plus}&post_type=product&title=1&excerpt=1&content=0&ixwps=1"
-  css: ".wf-cell[data-post-id]"
+  # A search with one result opens that novel at once instead of a list, so its whole page is the row.
+  css: '.wf-cell[data-post-id], html:has(h1.product_title)'
   fields:
-    title: { attr: data-name }
-    url: { css: "a.alignnone", attr: href }
+    title:
+      attr: data-name
+      fallback:
+        - { css: "h1.product_title" }
+    url:
+      css: "a.alignnone"
+      attr: href
+      fallback:
+        - { css: 'meta[property="og:url"]', attr: content }
 
 novel:
   title: { css: "h1.product_title" }
