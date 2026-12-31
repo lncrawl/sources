@@ -29,6 +29,8 @@ import base64
 from html import escape
 from typing import Any
 
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
 #: Both as the reader's script gives them to `CryptoJS.enc.Hex.parse`.
 KEY = bytes.fromhex("e11adc3949ba59abbe56e057f20f883e")
 IV = bytes.fromhex("1234567890abcdef1234567890abcdef")
@@ -56,13 +58,8 @@ def chapter_body(value: Any, document: Any, ctx: Any) -> str:
 
 def _decrypt(blob: str) -> str:
     try:
-        from Crypto.Cipher import AES  # type: ignore[import-not-found]
-    except ImportError as error:  # pragma: no cover - depends on the host environment
-        raise RuntimeError(
-            "mangago sends the pages of a chapter encrypted and needs pycryptodome to read them"
-        ) from error
-    try:
-        data = AES.new(KEY, AES.MODE_CBC, iv=IV).decrypt(base64.b64decode(blob))
+        cipher = Cipher(algorithms.AES(KEY), modes.CBC(IV)).decryptor()
+        data = cipher.update(base64.b64decode(blob)) + cipher.finalize()
     except ValueError as error:
         raise ValueError("the chapter's data is not the encrypted shape") from error
     # Zero padding: the last block is filled out with null bytes.

@@ -34,6 +34,9 @@ import re
 from typing import Any
 from urllib.parse import urljoin
 
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
 READER = "https://wtr-lab.com/api/reader/get"
 
 #: The key the reader chunk hands to `crypto.subtle.importKey`, verbatim and in the clear.
@@ -134,10 +137,8 @@ def _decrypt(blob: str) -> list:
 
 
 def _aesgcm(iv: bytes, ciphertext: bytes, tag: bytes) -> str:
+    cipher = Cipher(algorithms.AES(KEY), modes.GCM(iv, tag)).decryptor()
     try:
-        from Crypto.Cipher import AES  # type: ignore[import-not-found]
-    except ImportError as error:  # pragma: no cover - depends on the host environment
-        raise RuntimeError(
-            "wtr-lab sends its chapters encrypted and needs pycryptodome to read them"
-        ) from error
-    return AES.new(KEY, AES.MODE_GCM, nonce=iv).decrypt_and_verify(ciphertext, tag).decode("utf-8")
+        return (cipher.update(ciphertext) + cipher.finalize()).decode("utf-8")
+    except InvalidTag as error:
+        raise ValueError("the chapter does not decrypt with the key of the reader") from error

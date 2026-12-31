@@ -25,6 +25,7 @@ from typing import Any
 from urllib.parse import parse_qs, quote, urlsplit
 
 from bs4 import BeautifulSoup, Comment, NavigableString
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 #: The word the reader's script names, as the key and again as the IV.
 KEY = b"Plz__contact__us"
@@ -107,13 +108,8 @@ def search_items(value: Any, document: Any, ctx: Any) -> list[dict[str, str]]:
 
 
 def _decrypt(blob: str) -> str:
-    try:
-        from Crypto.Cipher import AES  # type: ignore[import-not-found]
-    except ImportError as error:  # pragma: no cover - depends on the host environment
-        raise RuntimeError(
-            "purrfiction sends its chapters encrypted and needs pycryptodome to read them"
-        ) from error
-    data = AES.new(KEY, AES.MODE_CBC, iv=KEY).decrypt(base64.b64decode(blob))
+    cipher = Cipher(algorithms.AES(KEY), modes.CBC(KEY)).decryptor()
+    data = cipher.update(base64.b64decode(blob)) + cipher.finalize()
     # PKCS#7: the last byte says how many bytes of padding there are.
     return data[: -data[-1]].decode("utf-8")
 

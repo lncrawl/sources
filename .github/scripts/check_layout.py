@@ -23,13 +23,15 @@ HOOK_DIRS = ("shared", "sites")
 #: What a hook may import, with every module under each: text, codecs, parsing and the errors of
 #: the scraper. Nothing that reaches the disk, another program or the network, since a request goes
 #: through `ctx.session`, which paces it and keeps it off private addresses. A hook that needs
-#: another module adds it here in the same pull request, where review sees it.
+#: another module adds it here in the same pull request, where review sees it. The packaged app
+#: holds only the modules that the app itself uses, so one that is missing there, as
+#: `cryptography`'s `ciphers.aead` is, fails for whoever installed that.
 HOOK_IMPORTS = frozenset(
     {"__future__", "base64", "binascii", "bisect", "collections", "dataclasses", "datetime"}
     | {"decimal", "enum", "functools", "hashlib", "hmac", "heapq", "html", "itertools", "json"}
     | {"math", "operator", "re", "string", "struct", "textwrap", "threading", "time", "typing"}
     | {"unicodedata", "urllib.parse", "uuid", "zlib"}
-    | {"bs4", "Crypto.Cipher", "Crypto.Util.Padding"}
+    | {"bs4", "cryptography.exceptions", "cryptography.hazmat.primitives.ciphers"}
     | {"sourcelib.core", "sourcelib.extract", "sourcelib.models", "sourcelib.spec"}
     | {"scraper.exceptions", "scraper.layers"}
     | {"hooks.lib", "hooks.shared"}
