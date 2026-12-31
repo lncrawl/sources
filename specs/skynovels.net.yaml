@@ -1,65 +1,71 @@
-# SkyNovels. An Angular reader in front of its own JSON API on a second host. The pages render
-# nothing a spec can read, so every field is taken from the API.
+# SkyNovels. A reader built by scripts, in front of its own JSON API on a second host. The novel, the
+# chapter list and the search come from the API. It leaves the text out of a chapter, so that is read
+# from the page of the chapter, in a browser.
 spec: 1
 base_url: https://www.skynovels.net/
 language: es
 
-hooks:
-  chapter.body: hooks/sites/skynovels.net.py
-
 vars:
   # Everything the API takes is keyed on the numeric id, and only the URL carries it.
   novel_id: { on: url, regex: "/novelas/(\\d+)" }
-  # The API names the cover by file only. Its image route wants the name, a collection and a flag,
-  # in that order, and answers 404 for the name alone.
-  cover_file: { on: novel, json: "novel.0.image" }
+  novel_slug: { on: novel, json: slug }
+  # The API names the cover by file only. Its media route wants the name without the extension.
+  cover_file: { on: novel, json: image, pipe: [{ regex: { pattern: '^([\w-]+)' } }] }
 
 search:
   request:
-    # A hundred rows is the most it gives, whatever `limit` asks for.
-    get: "https://api.skynovels.net/api/novels?limit=100&q={query|urlencode}"
-  json: novels
+    # A hundred rows is the most it gives.
+    get: "https://api.skynovels.net/v1/novels?q={query|urlencode}&limit=100&page=1"
+  json: items
   fields:
-    title: { json: nvl_title }
+    title: { json: title }
     # Not `id`, for the reason given under `toc`.
     novel_id: { json: id }
-    slug: { json: nvl_name }
+    slug: { json: slug }
     url: "{origin}/novelas/{item.novel_id}/{item.slug}"
-    info: { json: nvl_writer }
+    info: { json: writer }
 
 novel:
   request:
-    get: "https://api.skynovels.net/api/novel/{vars.novel_id}/reading"
-  title: { json: "novel.0.nvl_title" }
-  cover: { const: "https://api.skynovels.net/api/get-image/{vars.cover_file}/novels/true" }
-  synopsis: { json: "novel.0.nvl_content" }
-  authors: { json: "novel.0.nvl_writer" }
+    get: "https://api.skynovels.net/v1/novels/{vars.novel_id}"
+  title: { json: title }
+  cover: { const: "https://api.skynovels.net/v1/media/a/{vars.cover_file}/w900.webp" }
+  synopsis: { json: synopsis }
+  authors: { json: writer }
   # `genres` is a list of objects and a dotted path reaches only one of them, so taking the first
   # would be worse than taking none.
   tags: { const: [] }
 
 toc:
   request:
-    # The reading endpoint carries the same chapters nested one level deeper, under `volumes`, where
-    # a path cannot reach them: there is no wildcard. This one is the flat list.
-    get: "https://api.skynovels.net/api/novel-chapters/{vars.novel_id}"
+    get: "https://api.skynovels.net/v1/novels/{vars.novel_id}/chapters"
   items:
-    json: "novel.0.chapters"
+    json: "$"
+    # Chapters for members only are left out.
+    require: [free, open]
     fields:
-      title: { json: "chp_index_title" }
+      title: { json: index_title }
       # Named for the row rather than `id`: `id` is a field the chapter model already has, and a row
       # that carries it collides with the one the interpreter sets.
-      chapter_id: { json: "id" }
-      slug: { json: "chp_name" }
-      number: { json: "chp_number" }
-      # The address a person opens. The API is a second host and its endpoints are not pages.
-      url: { const: "{origin}/novelas/{vars.novel_id}/{item.slug}" }
+      chapter_id: { json: id }
+      slug: { json: slug }
+      number: { json: number }
+      free: { json: min_tier, pipe: [{ reject: { pattern: "^(?!none$)" } }] }
+      open: { json: is_vip, pipe: [{ reject: { pattern: "(?i)^true$" } }] }
+      url: { const: "{origin}/novelas/{vars.novel_id}/{vars.novel_slug}/{item.chapter_id}/{item.slug}" }
     sort_by: number
 
 chapter:
   request:
-    get: "https://api.skynovels.net/api/novel-chapter/{chapter.chapter_id}"
+    render: true
+    # The box is there before the text is.
+    wait_for: ".skn-chp-chapter-content p"
   body:
-    json: "chapter.0.chp_content"
-    # Plain text with CRLF breaks, not markup.
-    pipe: [{ split: { separator: "\n" } }, drop_empty, lines_to_html]
+    css: ".skn-chp-chapter-content"
+    pipe:
+      # Some chapters hold made-up sentences that the page hides from its readers. The buttons open
+      # the comments on a paragraph.
+      - strip_css: ["[hidden]", button, app-paragraph-comments]
+      - paragraphs
+      # Runs of invisible characters inside the sentences, which a screen reader stumbles over.
+      - replace: { pattern: '[\u200b-\u200f\u2060-\u2064\ufeff]{8,}', with: "" }
