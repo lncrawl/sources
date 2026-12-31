@@ -13,10 +13,17 @@ search:
       searchtype: all
   # Each result carries three links to the same book — the title, its latest chapter and a "read"
   # button — so the row is the title's own container.
-  css: "div.bookname a[href$='/']"
+  # With one result the site opens that novel at once instead of a list, so its whole page is the row.
+  css: "div.bookname a[href$='/'], html:has(h1.booktitle)"
   fields:
-    title: {}
-    url: { attr: href }
+    title:
+      css: h1.booktitle
+      fallback:
+        - {}
+    url:
+      attr: href
+      fallback:
+        - { css: 'meta[property="og:novel:read_url"]', attr: content }
 
 novel:
   title: { css: "h1.booktitle" }
