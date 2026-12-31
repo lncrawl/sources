@@ -1,3 +1,6 @@
 spec: 1
 extends: specs/truyenfull.vn.yaml
 base_url: https://truyenfull.live/
+
+# The search works here, and the file this extends has it turned off.
+can_search: true

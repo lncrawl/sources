@@ -3,6 +3,10 @@ base_url: https://www.novelhall.com/
 language: en
 has_mtl: true
 
+# The site's own search does not answer (HTTP 522), neither here nor at /search?q=, which its search box
+# asks now. The novels open. Seen 2026-12-31.
+can_search: false
+
 search:
   request:
     get: "{origin}/index.php?s=so&module=book&keyword={query|lower|urlencode_plus}"

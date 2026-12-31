@@ -4,6 +4,10 @@ base_url: https://novelfire.net/
 language: en
 rate_limit: 3
 
+# The server behind the site does not answer (HTTP 522), from any network tried. Seen 2026-12-24
+# to 2026-12-31.
+can_search: false
+
 search:
   request:
     get: "{origin}/search?keyword={query|plus}&type=title"

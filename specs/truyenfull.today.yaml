@@ -1,3 +1,7 @@
 spec: 1
 extends: specs/truyenfull.vn.yaml
 base_url: https://truyenfull.today/
+
+# The server behind the site does not answer (HTTP 522), from any network tried. Seen 2026-12-24
+# to 2026-12-31.
+can_search: false

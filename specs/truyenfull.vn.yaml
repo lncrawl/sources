@@ -7,6 +7,10 @@ spec: 1
 base_url: https://truyenfull.vn/
 language: vi
 
+# The search leads to truyenfull.vision, which does not answer (HTTP 522). Seen 2026-12-24 to
+# 2026-12-31.
+can_search: false
+
 search:
   request:
     get: "{origin}/tim-kiem/?tukhoa={query|urlencode}"

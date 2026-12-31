@@ -2,6 +2,9 @@ spec: 1
 base_url: https://indowebnovel.com/
 language: id
 
+# The server does not accept a connection from any network tried. Seen 2026-12-31.
+can_search: false
+
 search:
   request:
     get: "{origin}/?s={query|urlencode}"

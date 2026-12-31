@@ -6,6 +6,9 @@ spec: 1
 base_url: https://www.novelcool.com/
 language: en
 
+# The site cannot be reached. Its name servers do not answer. Seen 2026-12-24 to 2026-12-31.
+can_search: false
+
 search:
   request:
     get: "{origin}/search/?name_sel=contain&name={query|urlencode}"
