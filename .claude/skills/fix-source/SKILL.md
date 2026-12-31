@@ -69,8 +69,9 @@ often works for people at home.
 3. If only this network is refused, leave the spec alone.
 
 When the user confirms that the site is dead, `git mv` the spec to `disabled/` and add what was seen:
-`disabled: "Parked. Redirects to /lander on every path."` Its recording can stay. If other specs extend it,
-the checks fail on purpose, so decide about those first.
+`disabled: "Parked. Redirects to /lander on every path."` Delete its recording with `git rm -r fixtures/<host>`,
+since the checks fail for a site that is turned off and still has one. If other specs extend it, the checks
+fail on purpose, so decide about those first.
 
 **To bring a site back**, `git mv` it to `specs/`, delete the `disabled:` line, and go to step 5. The reason
 written there may never have been right.
