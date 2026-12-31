@@ -1,16 +1,37 @@
+# Madara's plugin and its chapter list, behind a theme of the site's own. The cover on the page is a
+# thumbnail, so none is named here and the full one comes from the metadata.
 spec: 1
 extends: base/madara.yaml
 base_url: https://sonicmtl.com/
 
 has_mtl: true
 
+search:
+  request: { get: "{origin}/?s={query|urlencode_plus}&post_type=wp-manga" }
+  css: ".m-card__body"
+  fields:
+    title: { css: ".m-card__title a" }
+    url: { css: ".m-card__title a" }
+    # "Completed" or "OnGoing".
+    info: { css: ".m-card__meta .m-tag" }
+
+novel:
+  title: { css: "h1.novel-title" }
+  authors: { css: '.novel-meta__row:has(.novel-meta__k:-soup-contains("Author")) a' }
+  tags: { css: '.novel-meta__row:has(.novel-meta__k:-soup-contains("Genre")) a' }
+  synopsis: { css: ".novel-summary__body" }
+  status: { css: '.novel-meta__row:has(.novel-meta__k:-soup-contains("Status")) .novel-meta__v' }
+  alt_titles: { css: '.novel-meta__row:has(.novel-meta__k:-soup-contains("Alternative")) .novel-meta__v' }
+
 chapter:
   body:
+    css: "div.reader-body"
     pipe:
       # This deployment inlines its ad slots into the reader.
       - strip_css:
           [
             ".ad",
+            ".ad-slot",
             ".c-ads",
             ".custom-code",
             ".body-top-ads",
