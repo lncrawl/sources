@@ -7,16 +7,19 @@ language: en
 
 search:
   request:
-    get: "{origin}/?s={query|urlencode}"
-  css: "h2.entry-title a, h1.entry-title a"
+    # The site's own search shows the ten newest matches, which are the announcements of chapters. A
+    # novel's page is older than all of them. Chapters are pages as well, so they are left out by title.
+    from:
+      - get: "{origin}/wp-json/wp/v2/pages?search={query|urlencode}%20-chapter&search_columns=post_title&per_page=100&_fields=link,title,excerpt"
+      # WordPress takes ten words or more for one phrase, and "-chapter" for a part of it.
+      - get: "{origin}/wp-json/wp/v2/pages?search={query|urlencode}&search_columns=post_title&per_page=100&_fields=link,title,excerpt"
+  json: "$"
   fields:
-    title: {}
-    url: { attr: href }
-    # A chapter post is titled for its chapter and lives at its own address; only a novel's table
-    # of contents has no `-chapter-` in the slug.
-    novel:
-      attr: href
-      pipe: [{ reject: { pattern: "-chapter-" } }]
+    title: { json: "title.rendered", pipe: [parse_html, text, trim] }
+    url: { json: link }
+    # Side stories, lists of chapter titles, artwork and policies are pages too. Only a novel's page
+    # opens with its author and where the raws are from.
+    novel: { json: "excerpt.rendered", pipe: [{ regex: { pattern: '(?i)\b((?:author|raws)\s*:)' } }] }
   require: [novel]
 
 novel:
