@@ -2,7 +2,7 @@
 
 The site lists every chapter, and gives a visitor about 2,000 characters of each until a check in
 the browser has passed. It tells readers to sign in to a free account instead. The login is the
-cookie that "Remember me" leaves, and YAML cannot build a request from a login.
+site's session cookie, and YAML cannot build a request from a login.
 
 A chapter that is cut off looks like any other, and only a mark beside the text tells. YAML has no
 `if` to refuse it by, which is the `chapter.body` point.
@@ -17,13 +17,14 @@ from sourcelib.core.document import Document
 
 from hooks.lib import cookie_login
 
-#: Laravel's own name for it. The site's other cookie, `hnsess1`, is given to visitors too.
-COOKIE = "remember_web_59ba36addc2b2f9401580f014c7f58ea4e30989d"
+#: Visitors have one too, so only the site can tell whether it is a login. Signing in also leaves a
+#: `remember_web_...` cookie, which the site ignores.
+COOKIE = "hnsess1"
 
 BROWSER_LOGIN = cookie_login.browser_login("https://hostednovel.com/login", COOKIE)
 LOGIN_FORM = cookie_login.login_form(
     COOKIE,
-    "A free account is enough. Tick 'Remember me' when you sign in, or there is no such cookie.",
+    "A free account is enough. The site ends a login that is not used for two weeks.",
 )
 
 
