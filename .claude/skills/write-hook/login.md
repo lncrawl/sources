@@ -15,8 +15,15 @@
 
 ## The login is a token in local storage
 
-Give `storage` (how its key starts) and `field` (its name in the JSON kept there) in place of `cookie`, as
-`hooks/sites/wuxiaworld.com.py` does. The `url` must be on the subdomain that keeps it.
+Look at the value in the local storage of the site, and give this in `BROWSER_LOGIN` in place of `cookie`:
+
+| The value is | Give                                                               | Example                         |
+| ------------ | ------------------------------------------------------------------ | ------------------------------- |
+| JSON         | `storage` (how its key starts) and `field` (the name of the token) | `hooks/sites/wuxiaworld.com.py` |
+| only a token | `storage_key` (the whole key)                                      | `hooks/sites/cindertl.com.py`   |
+
+The `url` must be on the subdomain that keeps it. Never give `storage` without `field`. Apps up to 4.19.1 do not know
+`storage_key`: there the reader still copies the token, so keep the `help` in `LOGIN_FORM`.
 
 ## The username or the password is something else
 

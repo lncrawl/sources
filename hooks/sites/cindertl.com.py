@@ -21,6 +21,11 @@ from sourcelib.extract import extract
 
 API = "https://www.cindertl.com/api"
 
+BROWSER_LOGIN = {
+    "url": "https://www.cindertl.com/login",
+    "storage_key": "cinder_jwt_token",
+    "username": "token",
+}
 LOGIN_FORM = {
     "password": "Access token",
     "help": "Sign in to the site in your browser and open its developer tools. The token is in the "
