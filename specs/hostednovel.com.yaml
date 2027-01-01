@@ -1,51 +1,53 @@
+# Hosted Novel. A page carries its data as JSON in a script, and builds itself from that in the
+# browser. Each chapter shows a visitor its first lines only, so reading one needs a login, which
+# is a free account's cookie. See hooks/sites/hostednovel.com.py.
 spec: 1
 base_url: https://hostednovel.com/
+# The site takes 40 chapters a minute from one address, and then refuses it for a while.
+rate_limit: 0.5
+
+hooks:
+  login: hooks/sites/hostednovel.com.py
+  chapter.body: hooks/sites/hostednovel.com.py
 
 novel:
-  # The document title appends the site's name, and the metadata chain would record it.
-  title: { css: "h1" }
-  # The sidebar lists every other novel with the same cover markup, so the one that belongs
-  # to this page is identified by its size rather than by a class of its own.
-  cover: { css: "img.w-\\[300px\\]", attr: [data-src, src] }
-  status: { css: 'dt:-soup-contains("Status") + dd' }
+  title: { css: "script[data-page]", json: props.novel.name, pipe: [parse_html, text, trim] }
+  cover: { css: "script[data-page]", json: props.novel.cover_url }
+  authors: { css: "script[data-page]", json: props.novel.author }
+  translators: { css: "script[data-page]", json: "props.novel.translators.*.username" }
+  tags: { css: "script[data-page]", json: "props.novel.genres.*.name" }
+  synopsis:
+    css: "script[data-page]"
+    json: props.novel.synopsis
+    pipe: [parse_html, { unwrap: [a, span] }, paragraphs]
+  status: { css: "script[data-page]", json: props.novel.status }
 
 toc:
   request:
-    get: "{novel_url}"
-    # A hundred rows a page, and the pager's "Last" link carries the bound.
+    page: novel
     paginate:
       url: "{novel_url}?page={page}"
-      last:
-        css: "#chapters a[href*='page=']"
-        attr: href
-        all: true
-        pipe: [{ regex: { pattern: "page=(\\d+)" } }]
+      last: { css: "script[data-page]", json: props.chapters.last_page }
   items:
-    # Scoped to the chapter list and to chapter links within it. The panel also holds the
-    # pager and a sort control, and the page's other grids are the sidebar's novel list,
-    # which is what an unscoped selector read instead: 28 novels in place of 4000 chapters.
-    css: "#chapters a[href*='/chapter-']"
-    # A row rejected below has no title left, so naming it here is what drops the row rather
-    # than storing it with an empty one.
-    require: [title]
+    script: "script[data-page]"
+    json: props.chapters.data
+    # The list ends with one row for each paid membership, which names the next of its chapters.
+    # The reader cannot open those, and the row says so.
+    require: [title, readable]
     fields:
-      # The row prints the name and a relative date in one element with no separator, so the
-      # date is cut by its own shape rather than by position: a chapter name can end in a
-      # number, and "Chapter 7: 100 Years Later" would lose its tail to anything simpler.
-      title:
-        css: "div.truncate"
-        pipe:
-          - text
-          - regex: { pattern: "^\\s*•?\\s*(.*?)\\s*\\d+\\s+\\w+(?:\\s+\\d+\\s+\\w+)?\\s+ago\\s*$" }
-          # The list ends with one advert per membership tier, worded like a chapter and
-          # linked like one: "Chapter 2210 - 2230 Gold (40 chapters)". Their pages carry a
-          # title marked "(Teaser)" and no prose at all, so a crawl that keeps them ends with
-          # half a dozen empty chapters. Only the row says what they are; the chapter page
-          # looks like any other until it is fetched.
-          - reject: "\\(\\d+ chapters\\)\\s*$"
-          - trim
-      url: { attr: href }
+      title: { json: title, pipe: [parse_html, text, trim] }
+      url: { json: link }
+      readable: { json: is_readable, pipe: [{ regex: { pattern: "(?i)^(true)$" } }] }
+      volume: { json: volume }
 
 chapter:
+  # How the page itself asks for the rest of a chapter. The page holds its first lines only.
+  request:
+    get: "{chapter.url}"
+    headers:
+      Accept: application/json
+      X-Requested-With: XMLHttpRequest
+      X-Infinite-Chapter: "1"
   body:
-    css: "#chapter-content"
+    json: chapter.parsed_content
+    pipe: [parse_html, { unwrap: [a, span] }, paragraphs]
