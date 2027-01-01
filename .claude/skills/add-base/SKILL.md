@@ -1,42 +1,37 @@
 ---
 name: add-base
-description: Write or change a template in base/ that many hosts extend. Covers finding the sites a change reaches, replaying their fixtures, what a base holds and what stays in a host's file, and proving it on a live host before anything depends on it. Use when working in base/, or when the same fault shows on several sites that share a theme.
+description: Write or change a template in base/ of lncrawl/sources. Use when the same fault shows on several sites that share a theme, or when two or more new sites do.
 ---
 
 # Writing or changing a base
 
-A mistake in a base reaches every site that extends it, dozens for some. Work on one at a time, and check it on
-a live site before the next.
+A mistake in a base reaches every site that extends it. Work on one at a time, and check it on a live site before
+the next.
 
-## Changing a base that sites already extend
+## Change a base
 
 1. List its sites: `git grep -l "extends: base/<name>.yaml" -- specs`.
-2. Make the change, then run `uv run poe fixtures`. It replays every recorded site offline and names the ones
-   whose result changed.
-3. If you changed a *request*, the recordings hold the old answer and cannot judge it. Run `poe try` on those
-   sites and record them again, but only after comparing: the same titles, and at least as many chapters.
-4. A site you cannot reach proves nothing. Copy the old request into its spec, with a comment that says why.
-5. A new entry in the base's `require` does not reach sites that declare their own:
+2. Make the change, then run `uv run poe fixtures`. It replays every recorded site, and names those whose result
+   changed.
+3. Did you change a *request*? Then the recordings hold the old answer. Run `poe try` on those sites. Record them
+   again only when the titles are the same and there are at least as many chapters.
+4. Can you not reach a site? Then copy the old request into its spec, with a comment that says why.
+5. Did you add to `require`? It does not reach sites that have a `require` of their own. Find them with
    `git grep -l "require:" -- specs`.
-6. Run `uv run poe compat`. A key the oldest app does not know removes every one of these sites from it.
+6. Run `uv run poe compat`.
 
-## Writing a new one
+## Write a new base
 
-1. Find two or more sites that share the theme. For a single site, write a spec instead.
-2. Leave `base_url` out. That is what makes it a base.
-3. Put in what the family shares, its quirks included. What one site does differently goes in that site's file.
-4. Name the body steps `clean_body` under `pipes`, so that a site can add a step without copying them.
-5. Start the file with a comment that says which theme it is and how to recognise it.
-6. Write a spec of three lines that extends it, then finish that spec with steps 4 and 5 of the `add-source`
-   skill. `poe draft` and `poe new` try the new base from then on.
-7. If no site of the family answers, say so in the comment at the top and **add no spec that extends it**. It
-   would look finished, and is not. `base/novelpub.yaml` is an example.
+1. You need two or more sites with the same theme. For one site, write a spec.
+2. Start the file with a comment: which theme it is, and how to recognise it.
+3. Leave `base_url` out. Put in what the sites share. What only one site does goes in the file of that site.
+4. Name the steps for the body `clean_body` under `pipes`, so that a site can add a step to them.
+5. Write a spec of three lines that extends it, and finish it with steps 4 and 5 of the `add-source` skill.
+6. If no site with this theme answers, say so in the comment at the top, and add **no** spec that extends it.
+   `base/novelpub.yaml` is an example.
 
-## Choices that have cost chapters before
+## Mistakes that lost chapters before
 
-- **Put `page: novel` first** in `toc.request.from`. It costs no request, and newer versions of several themes have
-  the list in the page, while the old address answers `404`.
-- **Set `first` from the site's second page.** Wrong by one, it loses a page of chapters and still passes.
-- **Prefer `last` to `while` and `next`.** An empty page cannot cut the list short, and the pages load in parallel:
-  one site went from 120 seconds to 52.
-- To replace an inherited key, set the old one to `null`. Mappings merge.
+- **Put `page: novel` first** in `toc.request.from`. It costs no request, and newer themes have the list there.
+- **Take `first` from the address of the site's second page.** Wrong by one loses a page, and still passes.
+- **Prefer `last` to `while` and `next`.** An empty page cannot cut the list short, and pages load in parallel.

@@ -1,12 +1,12 @@
 ---
 name: add-source
-description: Add a website that has no source definition yet. Covers the draft tool, reading a page with explain when no base fits, the smallest spec that works, checking it against the live site, and recording a fixture. Use when asked to add or support a site, or when creating a file in specs/. For a file that exists in specs/ or disabled/, use fix-source.
+description: Add a website to lncrawl/sources that has no file yet in specs/ or disabled/. Use when asked to add or support a site. If it has a file, use fix-source.
 ---
 
 # Adding a site
 
-Do the steps in order. Each says when to stop. You need the address of **one novel**, best one with a few
-dozen chapters. If you only have a front page, ask for a novel. `<host>` is the domain, lowercase, without `www.`.
+Do the steps in order. You need the address of **one novel**, best one with a few dozen chapters. If you only have
+the front page, ask for a novel. `<host>` is the domain in lowercase, without `www.`.
 
 ## 1. Let the tool try
 
@@ -14,41 +14,38 @@ dozen chapters. If you only have a front page, ask for a novel. `<host>` is the 
 uv run poe draft <novel-url>
 ```
 
-It looks for an existing file, tries every base, and otherwise builds a spec from the pages by rules. Then it
-tries the search, and adds one where the spec has none. Act on its **last line**:
+Act on its **last line**:
 
-| Last line                       | Do                                                                                  |
-| ------------------------------- | ----------------------------------------------------------------------------------- |
-| `drafted: specs/<host>.yaml`    | A base reads it. Go to step 4, and check every `look:` line it printed              |
-| `built: specs/<host>.yaml`      | Built by rules. Go to step 4, and check every `look:` line it printed               |
-| `partly: specs/<host>.yaml`     | A base found the chapters and could not read them. Go to step 2 for `chapter.body` only |
-| `unread`                        | No spec. It lists links that may be the chapters. Go to step 2                      |
-| `known`                         | The file exists. Use the `fix-source` skill                                         |
-| `disabled`, `back`, `fixed`     | The file was in `disabled/`, and the tool tried it again. Use the `fix-source` skill, step 4 |
-| `unreachable`                   | A challenge, a `403` or no answer. **Stop** and tell the user to run `uv run poe draft --headed <novel-url>` on their own computer, and answer the check in the window |
-| `gone`                          | The novel's address is wrong or deleted. Ask for another                            |
+| Last line                   | Do                                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| `drafted:` or `built:`      | There is a spec. Check every `look:` line it printed, then go to step 4                   |
+| `partly:`                   | A base found the chapters, but not their text. Do step 2 for `chapter.body` only          |
+| `unread`                    | No spec. Go to step 2. The links it lists may be the chapters                             |
+| `known`                     | The file exists. Use the `fix-source` skill                                               |
+| `disabled`, `back`, `fixed` | The file was in `disabled/`. Use step 4 of the `fix-source` skill                         |
+| `unreachable`               | **Stop.** Ask the user to run `uv run poe draft --headed <novel-url>` on their own computer, and to answer the check in the window |
+| `gone`                      | The address of the novel is wrong. Ask for another                                        |
 
-## 2. Read the two pages
+## 2. Look at the two pages
 
 ```bash
 uv run poe explain <novel-url>    # find the chapter rows
-uv run poe text <chapter-url>     # find the element that holds the text, and what to strip from it
+uv run poe text <chapter-url>     # find the element with the text, and what to strip from it
 ```
 
-| `explain` shows                                      | Do                                                                   |
-| ---------------------------------------------------- | -------------------------------------------------------------------- |
-| Rows that link to chapters, as many as the novel has | Use that selector for `toc.items`                                    |
-| Fewer rows, and the novel has volumes                | It counts one volume. Use the selector: it often matches all of them |
-| Fewer rows, and links to more pages of the list      | "The list is paged" in `docs/patterns.md`                            |
-| No chapter rows, and a script that holds JSON        | "The page is an app shell" there                                     |
-| No chapter rows, and no such script                  | "The chapter list is not on the novel page" there                    |
-| A page of a few kilobytes                            | A challenge or an error page, not the site. Stop and tell the user   |
-
-`--render` on either command runs the page's scripts first. Try it once when the page looks empty.
+| `explain` shows                                      | Do                                                                |
+| ---------------------------------------------------- | ----------------------------------------------------------------- |
+| Rows that link to chapters, as many as the novel has | Use that selector for `toc.items`                                 |
+| Fewer rows, and the novel has volumes                | Use the selector. It often matches all volumes                    |
+| Fewer rows, and links to more pages of the list      | Read "The list is paged" in `docs/patterns.md`                    |
+| No chapter rows, and a script that holds JSON        | Read "The page is an app shell" there                             |
+| No chapter rows, and no such script                  | Read "The chapter list is not on the novel page" there            |
+| A page of a few kilobytes                            | Not the real page. Try `--render` once. Still small? Stop and tell the user |
 
 ## 3. Write the smallest spec that could work
 
-Only the title, the rows and the body are needed. Fields you leave out come from the page's metadata.
+Save this as `specs/<host>.yaml`, and change the address and the selectors. Title, rows and body are enough: other
+fields come from the metadata of the page.
 
 ```yaml
 spec: 1
@@ -69,17 +66,17 @@ chapter:
   body: { css: "#chapter-content" }
 ```
 
-Save it as `specs/<host>.yaml`. Use only keys and steps from `docs/reference.md`.
-
-- Avoid class names that look generated, such as `css-1x2y3z` or `List_row__yAf4E`. They change with the next
-  update of the site. Prefer an `id`, a plain class, or an attribute: `a[href*='/chapter/']`.
-- Without a base there is no `clean_body`. When such a spec needs a body `pipe`, end it with the default steps:
+- Use only keys and steps that are in `docs/reference.md`.
+- Avoid class names that look generated, such as `css-1x2y3z`. Prefer an `id`, a plain class, or
+  `a[href*='/chapter/']`.
+- To remove things from the body without a base:
   `pipe: [{ strip_css: [...] }, { unwrap: [a, span] }, paragraphs]`.
 
-When you extend a base instead, write only what differs:
+If the spec **extends a base**, write only what differs:
 
-- Keys merge. If the base has `url: { css: a, attr: href }` and your row is the link, write `css: null`.
-- A `pipe` or `require` replaces the base's own. Add to the body with `pipe: [{ strip_css: [...] }, clean_body]`.
+- Keys merge. If the base has `url: { css: a, attr: href }` and your row is the link itself, write `css: null`.
+- A `pipe` or a `require` replaces that of the base. Add to the body with
+  `pipe: [{ strip_css: [...] }, clean_body]`.
 - `uv run poe resolve specs/<host>.yaml` shows what really runs.
 
 ## 4. Run it and read the result
@@ -90,41 +87,38 @@ uv run poe try specs/<host>.yaml <novel-url> --pages pages-<host>.gz
 uv run poe read specs/<host>.yaml <novel-url> --pages pages-<host>.gz
 ```
 
-**Check every line below.** `PASSED` proves none of them.
+**Check every line.** `PASSED` proves none of them.
 
-- [ ] The title is the novel's name, not the site's, with nothing added.
+- [ ] The title is the name of the novel, not of the site, with nothing added.
 - [ ] Every field that says `none` is really missing from the page.
 - [ ] The number of chapters is what the site says. If you cannot tell, ask the user.
 - [ ] The first and last rows are the first and last chapters, in order, with no menu links among them.
 - [ ] A chapter starts and ends with the story: no adverts, share buttons, "next chapter" or comments.
 - [ ] No chapter is empty or much shorter than the others.
 
-| What is wrong                       | Fix                                                                          |
-| ----------------------------------- | ---------------------------------------------------------------------------- |
-| Too many rows                       | A narrower selector, or a `regex` in the `url` pipe that only chapters match |
-| Too few, or short by one page       | Paging. Open the site's second page and see what number it has               |
-| Newest first                        | `reverse: true`                                                              |
-| Locked or paid chapters in the list | By a mark in the row: `li a:not(:has(.lock-icon))`. By words in the title: `reject`, with `require: [title]` |
-| `none` for a field the page shows   | Add it. A label beside its value: `css: "dt:-soup-contains('Author') + dd"`  |
-| Extra text in a chapter             | `strip_css`. If only its words give it away, `strip_matching`                |
-| An error message                    | Its row in the table of `docs/troubleshooting.md`                            |
+| What is wrong                     | Fix                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| Too many rows                     | A narrower selector, or a `regex` in the `url` pipe that only chapters match   |
+| Too few, or short by one page     | Paging. Open the second page of the site, and see what number its address has  |
+| Newest first                      | `reverse: true`                                                                |
+| Locked or paid chapters           | A mark in the row: `li a:not(:has(.lock-icon))`. Words in the title: `reject`, with `require: [title]` |
+| `none` for a field the page shows | Add it. A label beside its value: `css: "dt:-soup-contains('Author') + dd"`    |
+| Extra text in a chapter           | `strip_css`. If only its words give it away, `strip_matching`                  |
+| An error message                  | Find it in `docs/troubleshooting.md`                                           |
 
-Change one thing at a time and run the three commands again. Delete the `--pages` file only when you changed a
-request, since everything else is answered from it.
+Change one thing, then run the three commands again. Delete the `--pages` file only after you changed a request.
 
 ## 5. Finish
 
-1. `uv run poe read` on **a second novel** of the site, with another `--pages` file. Nothing in the spec may
-   name one novel: no title, no author, no chapter words that only this novel uses.
-2. `uv run poe try specs/<host>.yaml <novel-url> --sample 10`, since odd chapters come in groups.
-3. `uv run poe find-search specs/<host>.yaml <second novel-url>`. It says whether the search finds that novel.
-   Where there is no search, or it finds nothing, it works a stage out: run it again with `--save` to keep that,
-   and read the titles it printed. If it finds no way and the site has a search box, write the stage by hand:
-   "The site has a search" in `docs/patterns.md`.
-4. `uv run poe record specs/<host>.yaml <novel-url>`, on the short novel. Skip it when the spec uses `render`
-   and the list is long.
-5. `uv run poe layout` and `uv run poe fixtures <host>`. Add `uv run poe compat` when the spec uses a key or a
-   step that no other spec has. CI runs the rest.
+1. **A second novel** of the site, with another `--pages` file: `uv run poe read ...`.
+2. `uv run poe try specs/<host>.yaml <novel-url> --sample 10`.
+3. `uv run poe find-search specs/<host>.yaml <second novel-url>`. If the search is missing or finds nothing, run it
+   again with `--save`, and read the titles it prints. If it finds no way and the site has a search box, read "The
+   site has a search" in `docs/patterns.md`.
+4. `uv run poe record specs/<host>.yaml <novel-url>`, on the short novel. Skip it when the spec uses `render` and
+   the list is long.
+5. `uv run poe layout`, then `uv run poe fixtures <host>`. Also `uv run poe compat`, if the spec uses a key or a
+   step that no other spec has.
 6. Delete the `--pages` files, report as below, and wait. Do not commit.
 
 ```text
@@ -137,4 +131,4 @@ Could not check: <what, and why>
 <the output of `poe try`>
 ```
 
-If the site needs an `if`, arithmetic or decryption, read the `write-hook` skill before writing Python.
+If the site needs an `if`, arithmetic or decryption, read the `write-hook` skill before you write Python.
